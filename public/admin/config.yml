@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.5.0/schema/sveltia-cms.json
+# Sveltia CMS configuration. Docs: https://sveltiacms.app/docs
+
+backend:
+  name: github
+  repo: Lillestrom-Showkor/lillestrom-showkor-homepage
+  branch: main
+  # Editors sign in with their own fine-grained GitHub access token (Contents and Pull requests
+  # read/write on this repo). "Sign in with GitHub" is hidden because it needs an OAuth client, such as
+  # sveltia-cms-auth on Cloudflare Workers, set as `base_url`. Without one it opens Netlify's and fails.
+  auth_methods: [token]
+  # The ruleset on main allows only squash merges, and Sveltia makes a merge commit by default.
+  squash_merges: true
+
+site_url: https://lillestromshowkor.no
+
+# Every new or edited post gets its own `cms/...` branch and pull request. Publishing merges it.
+publish_mode: editorial_workflow
+
+media_folder: /public/images
+public_folder: /images
+
+media_libraries:
+  all:
+    # Avoids spaces and æøå in image filenames, which break Markdown image links.
+    slugify_filename: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  transliterate_locale: nb
+
+collections:
+  - name: posts
+    label: Innlegg
+    label_singular: Innlegg
+    folder: data/posts
+    extension: md
+    format: frontmatter
+    create: true
+    # Matches the existing `YYYY-MM-DD-slug.md` filenames. The date comes from the `date` field.
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{date}} – {{title}}'
+    # Each post's images go in their own folder, as described in the README. Paths are written as
+    # absolute `/images/posts/<slug>/file.jpg`, which src/lib/markdown.ts accepts as is.
+    media_folder: /public/images/posts/{{filename}}
+    public_folder: /images/posts/{{filename}}
+    preview_path: posts/{{filename}}
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: Tittel
+        widget: string
+      - name: date
+        label: Dato
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+      - name: image
+        label: Forsidebilde
+        hint: Valgfritt. Uten forsidebilde brukes det første bildet i teksten.
+        widget: image
+        required: false
+      - name: body
+        label: Tekst
+        widget: markdown
+        editor_components: [image, youtube]
+
+output:
+  yaml:
+    quote: single
