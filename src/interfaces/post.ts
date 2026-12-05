@@ -1,13 +1,14 @@
-import type Author from 'src/interfaces/author';
+import type { Root } from 'hast';
 
 type PostType = {
   slug: string;
   title: string;
   date: string;
   image: string;
+  headerImage: string | null;
   embeddedYouTube?: string;
   excerpt: string;
-  content: string;
+  content: Root;
 };
 
 export default PostType;

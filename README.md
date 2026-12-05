@@ -1,3 +1,38 @@
 # Hjemmesiden til Lillestrøm Showkor
 
 Her er koden til hjemmesiden til Lillestrøm Showkor. Siden er laget i Next.js, med Typescript og Sass.
+
+## Innlegg og bilder
+
+Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`.
+
+Bilder til et innlegg legges i en egen mappe med samme navn som innlegget: `public/images/posts/<slug>/`.
+I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen de står i teksten:
+
+```md
+---
+title: 'Julekonsert 2026'
+date: '2026-12-01'
+image: 'forside.jpg' # valgfritt
+---
+
+Teksten i innlegget ...
+
+![Koret på scenen](scenen.jpg 'Koret på scenen')
+
+Mer tekst ...
+
+![Publikum](publikum.jpg)
+```
+
+- `image` i frontmatter er bildet øverst i innlegget, og forsidebildet i lister og når innlegget deles i sosiale medier.
+- Uten `image` brukes det første bildet i teksten som forsidebilde, og ingen bilde vises øverst i innlegget. Har innlegget ingen bilder i det hele tatt, brukes standardbildet som er satt i `defaultPostImage` i `data/info.json` (nå logoen).
+- Bilder som brukes flere steder (i flere innlegg eller andre steder på siden) legges i `public/images/` og hentes med hele stien, som starter med `/`. Da trenger de bare å lastes opp én gang:
+
+  ```md
+  ![Koret](/images/koret.jpg)
+  ```
+
+  Det samme gjelder `image` i frontmatter, for eksempel `image: '/images/koret.jpg'`.
+
+- Bildene optimaliseres med `next/image`. Et bilde som ikke finnes, stopper bygget med en feilmelding.

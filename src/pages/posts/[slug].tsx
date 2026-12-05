@@ -29,7 +29,7 @@ export default function PostPage({ post }: Props) {
       ) : (
         <Post
           title={post.title}
-          image={post.image}
+          image={post.headerImage}
           date={post.date}
           content={post.content}
           embeddedYouTube={post.embeddedYouTube}
