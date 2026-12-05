@@ -6,7 +6,6 @@ type PostType = {
   date: string;
   image: string;
   headerImage: string | null;
-  embeddedYouTube?: string;
   excerpt: string;
   content: Root;
 };

@@ -15,10 +15,9 @@ type PostProps = {
   image: string | null;
   date: string;
   content: Root;
-  embeddedYouTube?: string;
 };
 
-const Post = ({ title, image, date, content, embeddedYouTube }: PostProps) => {
+const Post = ({ title, image, date, content }: PostProps) => {
   return (
     <article className={style.post} title={title}>
       <h2 className={style.title}>{title}</h2>
@@ -37,17 +36,6 @@ const Post = ({ title, image, date, content, embeddedYouTube }: PostProps) => {
         />
       )}
       <PostContent className={cn(style.content, markdownStyles.markdown)} content={content} />
-      {embeddedYouTube && (
-        <iframe
-          className={style.embedded}
-          width="560"
-          height="315"
-          src={embeddedYouTube}
-          title="YouTube video player"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        ></iframe>
-      )}
     </article>
   );
 };
