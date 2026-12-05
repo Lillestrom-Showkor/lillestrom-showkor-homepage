@@ -14,6 +14,13 @@ backend:
 
 site_url: https://lillestromshowkor.no
 
+# The site's own icon, used by Sveltia as the favicon, on the login page and in the header.
+logo:
+  src: /favicon/android-chrome-512x512.png
+
+# Shown on the login page and in the browser tab, instead of "Sveltia CMS".
+app_title: Lillestrøm Showkor Admin
+
 # Every new or edited post gets its own `cms/...` branch and pull request. Publishing merges it.
 publish_mode: editorial_workflow
 
