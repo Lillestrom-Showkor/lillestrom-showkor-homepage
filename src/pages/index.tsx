@@ -15,7 +15,7 @@ import PostType from 'src/interfaces/post';
 import Link from 'next/link';
 
 type IndexProps = {
-  latestPost?: PostType;
+  latestPost?: Omit<PostType, 'content'>;
 };
 
 export default function Index({ latestPost }: IndexProps) {
@@ -26,7 +26,13 @@ export default function Index({ latestPost }: IndexProps) {
         <div className={style.content}>
           <h1>Lillestrøm Showkor</h1>
         </div>
-        <Image alt={'Lillestrøm Showkor på byfesten'} src={coverImg} className={style.coverImg} />
+        <Image
+          alt={'Lillestrøm Showkor på byfesten'}
+          src={coverImg}
+          className={style.coverImg}
+          loading="eager"
+          fetchPriority="high"
+        />
       </section>
       <IndexLayoutSection
         className={style.about}
@@ -118,7 +124,8 @@ export const getStaticProps = async () => {
     return next.date > prev.date ? next : prev;
   }, allPosts[0]);
 
+  const { content, ...latestPost } = latest;
   return {
-    props: { latestPost: latest },
+    props: { latestPost },
   };
 };
