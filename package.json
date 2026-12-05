@@ -5,6 +5,7 @@
     "build": "next build",
     "start": "next start",
     "prettier": "prettier --write .",
+    "format:check": "prettier --check .",
     "validate": "eslint ."
   },
   "dependencies": {
