@@ -44,3 +44,6 @@ Koden formateres med Prettier. Hver pull request sjekkes automatisk for formater
 - `npm run prettier` formaterer alle filene.
 - `npm run format:check` sjekker formateringen uten å endre noe, slik som sjekken på pull requests.
 - `npm run validate` kjører ESLint.
+- `npm run typecheck` sjekker TypeScript-typene.
+
+Pull requests kjører formatering, lint, typesjekk og bygg, og må være grønne før de kan flettes inn i `main`.
