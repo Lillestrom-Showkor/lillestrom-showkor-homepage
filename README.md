@@ -43,7 +43,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
 
 - Du logger inn med «Sign In Using Access Token» og en egen GitHub-token. Du må ha skrivetilgang til repoet. Slik lager du tokenen:
   1. Åpne [denne lenken](https://github.com/settings/personal-access-tokens/new?name=Lillestr%C3%B8m%20Showkor%20CMS&description=Innlogging%20i%20CMS-et%20p%C3%A5%20%2Fadmin&target_name=Lillestrom-Showkor&expires_in=366&contents=write&pull_requests=write). Den fyller ut navn, organisasjonen `Lillestrom-Showkor`, ett års varighet og tilgangene CMS-et trenger. Ikke bruk lenken i CMS-et: den velger din egen konto, og tilgangene forsvinner hvis du bytter.
-  2. Under «Repository access», velg «Only select repositories» og dette repoet.
+  2. Under «Repository access», velg «Only select repositories» og dette repoet (Lillestrom-Showkor/lillestrom-showkor-homepage).
   3. Trykk «Generate token», kopier tokenen og lim den inn i CMS-et.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
 - Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
