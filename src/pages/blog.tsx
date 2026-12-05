@@ -9,7 +9,7 @@ import style from 'src/styles/pages/blog.module.scss';
 import ContentMeta from 'src/components/ContentMeta';
 
 type Props = {
-  allPosts: Post[];
+  allPosts: Omit<Post, 'content'>[];
 };
 
 export default function Blog({ allPosts }: Props) {
@@ -32,7 +32,8 @@ export default function Blog({ allPosts }: Props) {
 }
 
 export const getStaticProps = async () => {
-  const allPosts = await getAllPosts();
+  // The list only shows previews, so leave the post bodies out of the page data.
+  const allPosts = (await getAllPosts()).map(({ content, ...post }) => post);
 
   return {
     props: { allPosts },
