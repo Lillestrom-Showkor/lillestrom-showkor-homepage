@@ -9,7 +9,6 @@ type Props = {
   content: Root;
 };
 
-/** Local images from the post body get width and height at build time, so they can go through next/image. */
 const PostImage = ({ src, alt, title, width, height }: ComponentProps<'img'>) => {
   if (typeof src === 'string' && width && height) {
     return (
@@ -23,7 +22,7 @@ const PostImage = ({ src, alt, title, width, height }: ComponentProps<'img'>) =>
       />
     );
   }
-  // Remote images have no known size and are not in images.remotePatterns, so they stay plain <img> tags.
+  // Remote images
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt ?? ''} title={title} />;
 };

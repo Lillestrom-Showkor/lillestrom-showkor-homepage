@@ -17,10 +17,8 @@ import type { VFile } from 'vfile';
 import PostType from 'src/interfaces/post';
 import info from 'data/info.json';
 
-/** Folder (under public/) holding one sub-folder of images per post, named after the post's slug. */
 export const POST_IMAGES_PATH = '/images/posts';
 
-/** Featured image used when a post has neither a frontmatter image nor any image in its body. Set in data/info.json. */
 export const DEFAULT_POST_IMAGE = info.defaultPostImage;
 
 export default async function parseMarkdown(slug: string, markdown: string): Promise<PostType> {
@@ -63,10 +61,6 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
   };
 }
 
-/**
- * Resolves an image reference from a post. Absolute paths (`/images/x.jpg`) and remote URLs are kept as-is,
- * while bare file names (`bilde.jpg`) point into the post's own image folder: `/images/posts/<slug>/bilde.jpg`.
- */
 export function resolveImageSrc(slug: string, src: string): string {
   if (src.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(src)) return src;
   return `${POST_IMAGES_PATH}/${slug}/${src.replace(/^\.\//, '')}`;
@@ -76,10 +70,6 @@ function isLocalImage(src: string) {
   return src.startsWith('/') && !src.startsWith('//');
 }
 
-/**
- * Resolves the `src` of every image in the post, adds its intrinsic `width`/`height` (needed by next/image),
- * and stores the local image paths in `file.data.images`. A missing image fails the build.
- */
 function rehypePostImages({ slug }: { slug: string }) {
   return async (tree: Root, file: VFile) => {
     const nodes: Element[] = [];
@@ -108,7 +98,6 @@ function rehypePostImages({ slug }: { slug: string }) {
   };
 }
 
-/** Compiles to the hast tree itself, without source positions, so it can be passed through getStaticProps. */
 function rehypeSerializable() {
   this.compiler = (tree: Root) =>
     JSON.parse(JSON.stringify(tree, (key, value) => (key === 'position' ? undefined : value)));

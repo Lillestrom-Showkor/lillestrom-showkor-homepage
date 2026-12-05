@@ -32,7 +32,6 @@ export default function Blog({ allPosts }: Props) {
 }
 
 export const getStaticProps = async () => {
-  // The list only shows previews, so leave the post bodies out of the page data.
   const allPosts = (await getAllPosts()).map(({ content, ...post }) => post);
 
   return {
