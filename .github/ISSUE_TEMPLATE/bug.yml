@@ -1,6 +1,6 @@
 name: Bug
 description: Something on the site is broken or looks wrong
-labels: ["bug"]
+labels: ['bug']
 body:
   - type: textarea
     id: what

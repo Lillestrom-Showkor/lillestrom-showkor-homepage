@@ -1,6 +1,6 @@
 name: Feature or improvement
 description: Something you'd like to add or change on the site
-labels: ["enhancement"]
+labels: ['enhancement']
 body:
   - type: textarea
     id: what

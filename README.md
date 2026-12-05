@@ -36,3 +36,11 @@ Mer tekst ...
   Det samme gjelder `image` i frontmatter, for eksempel `image: '/images/koret.jpg'`.
 
 - Bildene optimaliseres med `next/image`. Et bilde som ikke finnes, stopper bygget med en feilmelding.
+
+## Formatering og linting
+
+Koden formateres med Prettier. Hver pull request sjekkes automatisk for formatering og linting.
+
+- `npm run prettier` formaterer alle filene.
+- `npm run format:check` sjekker formateringen uten å endre noe, slik som sjekken på pull requests.
+- `npm run validate` kjører ESLint.
