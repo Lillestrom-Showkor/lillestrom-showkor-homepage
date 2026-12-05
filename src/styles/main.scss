@@ -6,6 +6,12 @@
   box-sizing: border-box;
 }
 
+body {
+  font-family: 'Cabinet Grotesk', system-ui, sans-serif;
+  color: colors.$text;
+  background-color: colors.$background;
+}
+
 html,
 body,
 #__next,
@@ -22,6 +28,13 @@ article {
 }
 
 a {
-  color: colors.$themeOrange;
+  color: currentColor;
   font-weight: bold;
+  text-decoration-color: colors.$accent;
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 0.25em;
+  }
 }

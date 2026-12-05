@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import cn from 'classnames';
 
-import logo from 'public/images/logo.jpg';
+import logo from 'public/images/logo/logo-horizontal.svg';
 import style from 'src/styles/components/Header.module.scss';
 import MenuIcon from 'src/components/icons/MenuIcon';
 
@@ -23,15 +23,7 @@ const Header = ({ className }: HeaderProps) => {
     <header className={cn(className, style.headerWrapper)}>
       <div className={style.header}>
         <Link className={style.homelink} href="/">
-          <div className={style.logowrapper}>
-            <Image
-              className={style.logo}
-              src={logo}
-              alt={`${info.name} – til forsiden`}
-              fill={true}
-              sizes={'(min-width: 40rem) 128px, 80px'}
-            />
-          </div>
+          <Image className={style.logo} src={logo} alt={`${info.name} – til forsiden`} loading="eager" />
         </Link>
         <Navigation isOpen={isMenuOpen} onClose={() => setMenuOpen(false)} />
         <MenuIcon

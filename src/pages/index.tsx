@@ -74,7 +74,6 @@ export default function Index({ latestPost }: IndexProps) {
         className={style.booking}
         imageSrc={bookingImg}
         imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
-        imageLeft={true}
         title={'Konserter og Opptredener'}
       >
         <p>
@@ -98,6 +97,7 @@ export default function Index({ latestPost }: IndexProps) {
         className={style.join}
         imageSrc={joinImg}
         imageAlt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
+        imageLeft={true}
         title={'Bli med i koret?'}
       >
         <p>

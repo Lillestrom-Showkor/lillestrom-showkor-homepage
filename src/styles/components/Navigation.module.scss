@@ -1,4 +1,5 @@
 @use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/colors' as colors;
 
 .navigation {
   position: fixed;
@@ -7,15 +8,15 @@
   top: 0;
   right: -20rem;
   width: 20rem;
-  border-left: 1px solid #ccc;
+  border-left: none;
   overflow-y: auto;
   transition: right 300ms;
-  background-color: #fff;
+  background-color: colors.$brandBlue;
   padding: 0.5rem 4rem 0.5rem 1.5rem;
 
   &.open {
     right: 0;
-    box-shadow: 0.25rem 0 0.5rem black;
+    box-shadow: 0 0 1rem rgba(colors.$brandBrown, 0.5);
   }
 
   @media screen and (min-width: constants.$mobileMaxWidth) {
@@ -58,10 +59,19 @@
     .item {
       cursor: pointer;
 
+      &.current {
+        font-weight: bold;
+        text-decoration-line: underline;
+        text-decoration-color: colors.$accent;
+        text-decoration-thickness: 0.15em;
+        text-underline-offset: 0.3em;
+      }
+
       a {
         color: currentColor;
         font-weight: normal;
         text-decoration-line: none;
+        text-underline-offset: 0.3em;
         width: 100%;
 
         &:hover {

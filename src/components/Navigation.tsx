@@ -4,7 +4,7 @@ import Image from 'next/image';
 import cn from 'classnames';
 
 import info from 'data/info.json';
-import logo from 'public/images/logoimg.png';
+import logo from 'public/images/logo/flower.svg';
 import style from 'src/styles/components/Navigation.module.scss';
 import CloseIcon from 'src/components/icons/CloseIcon';
 import { usePathname } from 'next/navigation';
@@ -20,7 +20,7 @@ const NavItem = ({ path, title, currentPath, onClose }: NavItemProps) => {
   if (path === currentPath) {
     return (
       <li
-        className={style.item}
+        className={cn(style.item, style.current)}
         onClick={() => {
           onClose && onClose();
         }}
