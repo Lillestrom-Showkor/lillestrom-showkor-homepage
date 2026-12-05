@@ -21,7 +21,7 @@ export default function AboutPage() {
         description={
           'Vil du synge i kor i Lillestrøm? Lillestrøm Showkor tar opp nye sangere hver august. Les om åpen øvelse, prøvesang og prøveperiode, og meld interesse.'
         }
-        path={'/join'}
+        path={'/opptak'}
       />
       <article className={style.join}>
         <h1>Bli med i Lillestrøm Showkor!</h1>

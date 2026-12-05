@@ -90,7 +90,7 @@ export default function Index({ latestPost }: IndexProps) {
           Er du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler
           av koret, gitt at repertoaret vårt passer. Ta kontakt, så forsøker vi å finne noe som passer!
         </p>
-        <Link as={`/contact`} href="/contact" aria-label={'Kontakt Lillestrøm Showkor'} className={style.bookLink}>
+        <Link as={`/kontakt`} href="/kontakt" aria-label={'Kontakt Lillestrøm Showkor'} className={style.bookLink}>
           {'BOOKING'}
         </Link>
       </IndexLayoutSection>
@@ -106,7 +106,7 @@ export default function Index({ latestPost }: IndexProps) {
           for alle som ønsker å synge i et sosialt og kreativt miljø.
         </p>
         <p>Gå til opptakssiden vår og registrer deg, så kontakter vi deg for mulig prøvesang eller åpen øvelse!</p>
-        <Link as={`/join`} href="/join" aria-label={'Bli med i Lillestrøm Showkor'} className={style.joinLink}>
+        <Link as={`/opptak`} href="/opptak" aria-label={'Bli med i Lillestrøm Showkor'} className={style.joinLink}>
           {'OPPTAK'}
         </Link>
       </IndexLayoutSection>

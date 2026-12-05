@@ -16,7 +16,7 @@ export default function BookingPage() {
         description={
           'Kontakt Lillestrøm Showkor om booking av koret til konserter og arrangementer, sponsing, medier eller andre henvendelser.'
         }
-        path={'/contact'}
+        path={'/kontakt'}
       />
       <article className={style.contact}>
         <h1>Kontakt Lillestrøm Showkor</h1>

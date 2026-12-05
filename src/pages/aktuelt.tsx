@@ -18,7 +18,7 @@ export default function Blog({ allPosts }: Props) {
       <ContentMeta
         title={`Aktuelt`}
         description={'Nytt fra Lillestrøm Showkor: konserter, åpne øvelser og opptak av nye sangere.'}
-        path={'/blog'}
+        path={'/aktuelt'}
       />
       <h1 className={style.heading}>Aktuelt</h1>
       {allPosts.map((post) => (

@@ -14,6 +14,14 @@ const nextConfig = {
       'process.env.BUILD_YEAR': String(new Date().getFullYear()),
     },
   },
+  // The pages moved to Norwegian addresses in December 2026. Keep these so old links and search results work.
+  async redirects() {
+    return [
+      { source: '/join', destination: '/opptak', permanent: true },
+      { source: '/contact', destination: '/kontakt', permanent: true },
+      { source: '/blog', destination: '/aktuelt', permanent: true },
+    ];
+  },
   // The CMS is a static page in public/admin. Next doesn't serve index.html for a folder path.
   async rewrites() {
     return [

@@ -20,4 +20,4 @@ Denne kvelden får du:
 
 Det er helt uforpliktende å delta – du trenger bare å ta med deg godt humør (og gjerne en vannflaske). Vi stiller ingen forkunnskapskrav og du trenger ikke å kunne noter.
 
-Vi håper at vi ser deg der! Ved spørsmål, send oss gjerne en melding med [kontaktskjemaet vårt](/contact).
+Vi håper at vi ser deg der! Ved spørsmål, send oss gjerne en melding med [kontaktskjemaet vårt](/kontakt).
