@@ -16,7 +16,7 @@
     "region": "Akershus",
     "country": "NO"
   },
-  "areaServed": ["Lillestrøm", "Romerike"],
+  "areaServed": ["Lillestrøm", "Romerike", "Oslo", "Akershus"],
   "socialLinks": [
     {
       "label": "Instagram",
