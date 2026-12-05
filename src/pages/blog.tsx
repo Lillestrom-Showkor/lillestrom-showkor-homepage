@@ -16,6 +16,7 @@ export default function Blog({ allPosts }: Props) {
   return (
     <Layout className={style.blog}>
       <ContentMeta title={`Aktuelt`} path={'/blog'} />
+      <h1 className={style.heading}>Aktuelt</h1>
       {allPosts.map((post) => (
         <PostPreview
           className={style.postPrev}

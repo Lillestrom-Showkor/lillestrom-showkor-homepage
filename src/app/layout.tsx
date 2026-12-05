@@ -20,13 +20,8 @@ export const metadata: Metadata = {
     ],
     shortcut: '/favicon/favicon.ico',
     apple: { url: '/favicon/apple-touch-icon.png', sizes: '180x180' },
-    other: { rel: 'mask-icon', url: '/favicon/safari-pinned-tab.svg', color: '#ffffff' },
   },
   manifest: '/favicon/site.webmanifest',
-  other: {
-    'msapplication-TileColor': '#ffffff',
-    'msapplication-config': '/favicon/browserconfig.xml',
-  },
 };
 
 export const viewport: Viewport = {
@@ -35,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nb">
+    <html lang={info.language}>
       <body>
         <div className={cn('fontwrapper', font.className)}>{children}</div>
       </body>

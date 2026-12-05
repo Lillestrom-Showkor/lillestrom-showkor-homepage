@@ -1,9 +1,11 @@
 import React from 'react';
 import { Html, Head, Main, NextScript } from 'next/document';
 
+import info from 'data/info.json';
+
 export default function Document() {
   return (
-    <Html lang="nb">
+    <Html lang={info.language}>
       <Head />
       <body>
         <Main />

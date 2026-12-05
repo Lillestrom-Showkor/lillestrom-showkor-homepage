@@ -1,6 +1,10 @@
 @use 'src/styles/abstracts/_constants' as constants;
 
 .blog {
+  .heading {
+    font-size: 1.5em;
+  }
+
   .coverimg {
     width: constants.$mobileMaxWidth;
     height: constants.$mobileMaxWidth * 0.35;
@@ -11,7 +15,7 @@
     }
   }
 
-  .postPrev:first-child {
+  .postPrev:first-of-type {
     margin-top: 1rem;
   }
 

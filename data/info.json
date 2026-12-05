@@ -1,6 +1,24 @@
 {
   "name": "Lillestrøm Showkor",
   "url": "https://lillestromshowkor.no",
+  "description": "Det kuleste koret på Romerike. Basert i Lillestrøm er vi et kor for folk som elsker å synge, formidle og la alle få skinne sammen på scenen.",
+  "language": "nb",
+  "locale": "nb_NO",
+  "timeZone": "Europe/Oslo",
+  "logo": "/images/logo.jpg",
+  "image": "/images/cover.jpg",
   "defaultPostImage": "/images/logo.jpg",
-  "description": "Det kuleste koret på Romerike. Basert i Lillestrøm er vi et kor for folk som elsker å synge, formidle og la alle få skinne sammen på scenen."
+  "foundingDate": "2019-01",
+  "orgNumber": "922985022",
+  "address": {
+    "locality": "Lillestrøm",
+    "region": "Akershus",
+    "country": "NO"
+  },
+  "areaServed": ["Lillestrøm", "Romerike"],
+  "sameAs": [
+    "https://www.instagram.com/lillestromshowkor/",
+    "https://www.facebook.com/lillestromshowkor/",
+    "https://www.youtube.com/@lillestrmshowkor4322"
+  ]
 }

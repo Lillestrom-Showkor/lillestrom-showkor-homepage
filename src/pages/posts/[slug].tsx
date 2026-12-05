@@ -1,15 +1,14 @@
 import React from 'react';
 import { useRouter } from 'next/router';
 import ErrorPage from 'next/error';
-import Head from 'next/head';
 
 import Post from 'src/components/Post';
 import Layout from 'src/components/DefaultLayout';
 import { getPostBySlug, getPostSlugs } from 'src/lib/api';
 import type PostType from 'src/interfaces/post';
 
-import details from 'data/info.json';
 import ContentMeta from 'src/components/ContentMeta';
+import { postJsonLd } from 'src/lib/structuredData';
 
 type Props = {
   post: PostType;
@@ -23,7 +22,14 @@ export default function PostPage({ post }: Props) {
   }
   return (
     <Layout>
-      <ContentMeta title={post.title} description={post.excerpt} path={`/posts/${post.slug}`} image={post.image} />
+      <ContentMeta
+        title={post.title}
+        description={post.excerpt}
+        path={`/posts/${post.slug}`}
+        image={post.image}
+        article={{ publishedTime: post.date }}
+        jsonLd={postJsonLd(post)}
+      />
       {router.isFallback ? (
         <h1>Loading…</h1>
       ) : (

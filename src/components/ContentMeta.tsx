@@ -2,26 +2,44 @@ import React from 'react';
 import Head from 'next/head';
 
 import info from 'data/info.json';
+import { absoluteUrl } from 'src/lib/structuredData';
 
 type ContentMetaProps = {
   title?: string;
   description?: string;
   path?: string;
   image?: string;
+  /** `article` for posts, with the date they were published. */
+  article?: { publishedTime: string };
+  /** schema.org data, rendered as JSON-LD. */
+  jsonLd?: object;
 };
 
-const ContentMeta = ({ description, title, path, image = '/images/logo.jpg' }: ContentMetaProps) => {
-  const compositeTitle = title ? `Lillestrøm Showkor | ${title}` : 'Lillestrøm Showkor';
+const ContentMeta = ({ description, title, path, image = info.logo, article, jsonLd }: ContentMetaProps) => {
+  const compositeTitle = title ? `${info.name} | ${title}` : info.name;
   const desc = description ?? info.description;
+  const url = path !== undefined ? absoluteUrl(path) : undefined;
   return (
     <Head>
-      {path !== undefined && <link rel={'canonical'} href={`${info.url}${path}`} />}
+      <title>{compositeTitle}</title>
       <meta name="description" content={desc} />
-      <meta property="og:image" content={new URL(image, info.url).href} />
+      {url && <link rel="canonical" href={url} />}
+      <meta property="og:site_name" content={info.name} />
+      <meta property="og:locale" content={info.locale} />
+      <meta property="og:type" content={article ? 'article' : 'website'} />
       <meta property="og:title" content={compositeTitle} />
       <meta property="og:description" content={desc} />
-      <meta property="og:type" content={'website'} />
-      <title>{compositeTitle}</title>
+      {url && <meta property="og:url" content={url} />}
+      <meta property="og:image" content={absoluteUrl(image)} />
+      {article && <meta property="article:published_time" content={article.publishedTime} />}
+      <meta name="twitter:card" content="summary_large_image" />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // `<` is escaped so text in the data can't close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
+      )}
     </Head>
   );
 };

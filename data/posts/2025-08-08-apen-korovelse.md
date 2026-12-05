@@ -2,6 +2,10 @@
 title: 'Bli med på åpen korøvelse!'
 date: '2025-08-08'
 image: '/images/apen_ovelse.jpg'
+events:
+  - name: 'Åpen korøvelse'
+    start: '2025-08-26T18:30'
+    location: 'Sagdalen skole (bygg 2)'
 ---
 
 Liker du å synge, men er usikker på hvordan det er å være med i kor? Nå har du sjansen! Lillestrøm Showkor inviterer til åpen øvelse 26.august kl. 18\:30 på Sagdalen Skole (bygg 2).
