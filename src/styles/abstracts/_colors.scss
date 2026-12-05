@@ -1,8 +1,18 @@
-$themeOrange: #f05c24;
-$themeBlue: #082d45;
-$themeDarkGrey: #343434;
-$themeLightGrey: #cccccc;
-$themeWhite: #ffffff;
+// Brand palette, from brand/02. FARGER/Brand Colors.pdf.
+$brandBrown: #351e28;
+$brandBlue: #d8efff;
+$brandOrange: #ff5b35;
+$brandPink: #ffc1d1;
+$brandYellow: #eaf156;
+$brandCream: #fdf8ce;
+$white: #ffffff;
 
-$warningBorder: #ff8800;
-$warningBackground: #ffc000;
+// Roles. Orange is too light for text on light backgrounds (about 3:1 on white), so text stays brown
+// and orange is used for accents: underlines, buttons and the logo.
+$text: $brandBrown;
+$background: $white;
+$accent: $brandOrange;
+$divider: rgba($brandBrown, 0.2);
+
+$warningBorder: $brandOrange;
+$warningBackground: $brandYellow;

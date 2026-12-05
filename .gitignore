@@ -37,3 +37,6 @@ next-env.d.ts
 
 #idea
 /.idea/
+
+# brand source files from the designer (fonts, PDFs, logo masters); see public/images/logo for what the site uses
+/brand/

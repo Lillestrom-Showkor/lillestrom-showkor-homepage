@@ -15,7 +15,7 @@ type ContentMetaProps = {
   jsonLd?: object;
 };
 
-const ContentMeta = ({ description, title, path, image = info.logo, article, jsonLd }: ContentMetaProps) => {
+const ContentMeta = ({ description, title, path, image = info.shareImage, article, jsonLd }: ContentMetaProps) => {
   const compositeTitle = title ? `${info.name} | ${title}` : info.name;
   const desc = description ?? info.description;
   const url = path !== undefined ? absoluteUrl(path) : undefined;

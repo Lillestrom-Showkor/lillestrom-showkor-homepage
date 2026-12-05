@@ -5,10 +5,10 @@
 .footer {
   @include mixins.content-wrapper-row;
   height: auto;
-  color: colors.$themeWhite;
-  background-color: colors.$themeBlue;
-  border-top: 1px solid grey;
+  color: colors.$brandBlue;
+  background-color: colors.$brandBrown;
   font-weight: 300;
+  padding: 1rem 0;
 
   .content {
     @include mixins.content-wrapper-content;
@@ -49,7 +49,11 @@
       margin-right: 0.25rem;
     }
     a {
-      text-decoration: none;
+      text-decoration-line: none;
+
+      &:hover {
+        text-decoration-line: underline;
+      }
     }
   }
 }
