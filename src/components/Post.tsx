@@ -32,6 +32,8 @@ const Post = ({ title, image, date, content, embeddedYouTube }: PostProps) => {
           height={315}
           alt={title}
           sizes="(max-width: 40rem) 40rem, 64rem"
+          loading="eager"
+          fetchPriority="high"
         />
       )}
       <PostContent className={cn(style.content, markdownStyles.markdown)} content={content} />

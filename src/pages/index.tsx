@@ -26,7 +26,13 @@ export default function Index({ latestPost }: IndexProps) {
         <div className={style.content}>
           <h1>Lillestrøm Showkor</h1>
         </div>
-        <Image alt={'Lillestrøm Showkor på byfesten'} src={coverImg} className={style.coverImg} />
+        <Image
+          alt={'Lillestrøm Showkor på byfesten'}
+          src={coverImg}
+          className={style.coverImg}
+          loading="eager"
+          fetchPriority="high"
+        />
       </section>
       <IndexLayoutSection
         className={style.about}
