@@ -9,6 +9,8 @@ backend:
   # read/write on this repo). "Sign in with GitHub" is hidden because it needs an OAuth client, such as
   # sveltia-cms-auth on Cloudflare Workers, set as `base_url`. Without one it opens Netlify's and fails.
   auth_methods: [token]
+  # The ruleset on main allows only squash merges, and Sveltia makes a merge commit by default.
+  squash_merges: true
 
 site_url: https://lillestromshowkor.no
 
