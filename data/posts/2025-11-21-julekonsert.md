@@ -2,6 +2,14 @@
 title: 'Julekonserter 2025'
 date: '2025-11-21'
 image: '/images/koret_20251118.jpg'
+events:
+  - name: 'Julekonsert med Syng med oss'
+    start: '2025-12-01T18:00'
+    location: 'Øvre Rælingen kirke'
+    city: 'Rælingen'
+  - name: 'Julekonsert på Lillestrøm Torv'
+    start: '2025-12-09T18:00'
+    location: 'Lillestrøm Torv'
 ---
 
 Endelig er julesesongen her! Vi i Lillestrøm Showkor, ledet av dirigent Julie Vestrheim, skal naturligvis ut og spre juleglede med to planlagte julekonserter.

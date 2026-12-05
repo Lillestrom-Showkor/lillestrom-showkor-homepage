@@ -7,9 +7,20 @@ const nextConfig = {
   // fails with "Cannot read properties of null (reading 'useState')".
   // Bundling it makes it share the page's React.
   transpilePackages: ['@formspree/react'],
+  compiler: {
+    define: {
+      // The year the site was built, for the footer's copyright. Replaced once at build so the prerendered
+      // HTML and the browser agree, instead of each calling new Date() and differing over New Year.
+      'process.env.BUILD_YEAR': String(new Date().getFullYear()),
+    },
+  },
   // The CMS is a static page in public/admin. Next doesn't serve index.html for a folder path.
   async rewrites() {
-    return [{ source: '/admin', destination: '/admin/index.html' }];
+    return [
+      { source: '/admin', destination: '/admin/index.html' },
+      // Browsers and crawlers ask for /favicon.ico even when the page links another icon.
+      { source: '/favicon.ico', destination: '/favicon/favicon.ico' },
+    ];
   },
 };
 

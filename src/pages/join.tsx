@@ -18,7 +18,7 @@ export default function AboutPage() {
     <Layout>
       <ContentMeta title={`Begynne i koret?`} path={'/join'} />
       <article className={style.join}>
-        <h2>Bli med i Lillestrøm Showkor!</h2>
+        <h1>Bli med i Lillestrøm Showkor!</h1>
         <p>Så hyggelig at du vurderer å bli en del av Lillestrøm Showkor!</p>
         <p>
           Hvis du allerede vet at du ønsker å bli med, kan du registrere interessen din i skjemaet nederst på siden. Vil
@@ -28,7 +28,7 @@ export default function AboutPage() {
 
         <Image alt={'Korsangere'} src={korsangImg} className={style.imageKorsang} />
 
-        <h3>Opptak</h3>
+        <h2>Opptak</h2>
         <p>
           Lillestrøm Showkor har ett hovedopptak hvert år i august. Dersom vi har ledige plasser i flere stemmegrupper,
           gjennomfører vi også et opptak i januar.
@@ -51,7 +51,7 @@ export default function AboutPage() {
           prøveperioden.
         </p>
         <p>Etter prøveperioden, dersom alt fungerer godt, blir du fullverdig medlem av Lillestrøm Showkor.</p>
-        <h3>Prøvesang</h3>
+        <h2>Prøvesang</h2>
         <p>
           Vi vet at prøvesang kan føles litt skummelt. De aller fleste av oss har kjent på nervene før vår egen
           prøvesang, men erfaringen er at den er langt hyggeligere enn mange ser for seg.
@@ -62,7 +62,7 @@ export default function AboutPage() {
           stemmen din og hvilken stemmegruppe du vil fungere i. Du trenger ikke å være perfekt eller prestere feilfritt.
           Det viktigste for oss er å høre stemmen din og bli kjent med ditt musikalske potensial.
         </p>
-        <h3>Passer Lillestrøm Showkor for deg?</h3>
+        <h2>Passer Lillestrøm Showkor for deg?</h2>
         <p>
           Vi er et kor med høye ambisjoner og et sterkt ønske om å utvikle oss sammen. Derfor ser vi etter sangere som
           ikke bare liker å synge, men som også ønsker å bidra til fellesskapet.
@@ -78,7 +78,7 @@ export default function AboutPage() {
         </p>
         <p>Vi gleder oss til å bli kjent med deg!</p>
 
-        <h3>Meld interesse her:</h3>
+        <h2>Meld interesse her:</h2>
         <ContactForm subject={'Innmelding Lillestrøm Showkor'} showPhoneEntry={true} id={'form'} />
       </article>
     </Layout>

@@ -61,6 +61,43 @@ collections:
         hint: Valgfritt. Uten forsidebilde brukes det første bildet i teksten.
         widget: image
         required: false
+      - name: events
+        label: Arrangementer
+        label_singular: Arrangement
+        hint: >-
+          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Google kan vise dem med dato og sted i
+          søkeresultatene.
+        widget: list
+        required: false
+        summary: '{{fields.start}} – {{fields.location}}'
+        fields:
+          - name: name
+            label: Navn
+            hint: Valgfritt. Uten navn brukes tittelen på innlegget.
+            widget: string
+            required: false
+          - name: start
+            label: Starter
+            widget: datetime
+            format: YYYY-MM-DDTHH:mm
+          - name: end
+            label: Slutter
+            widget: datetime
+            format: YYYY-MM-DDTHH:mm
+            required: false
+          - name: location
+            label: Sted
+            hint: For eksempel Lillestrøm kultursenter.
+            widget: string
+          - name: address
+            label: Gateadresse
+            widget: string
+            required: false
+          - name: city
+            label: By
+            hint: Valgfritt. Lillestrøm hvis tomt.
+            widget: string
+            required: false
       - name: body
         label: Tekst
         widget: markdown

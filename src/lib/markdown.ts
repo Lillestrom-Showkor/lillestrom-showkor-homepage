@@ -14,7 +14,7 @@ import { join } from 'path';
 import type { Element, Root } from 'hast';
 import type { VFile } from 'vfile';
 
-import PostType from 'src/interfaces/post';
+import PostType, { PostEvent } from 'src/interfaces/post';
 import info from 'data/info.json';
 
 export const POST_IMAGES_PATH = '/images/posts';
@@ -57,8 +57,33 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
     image: headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE,
     headerImage,
     excerpt: file.data.excerpt as string,
+    events: parseEvents(slug, meta.events),
     slug: slug,
   };
+}
+
+function parseEvents(slug: string, events: unknown): PostEvent[] {
+  if (events == null) return [];
+  if (!Array.isArray(events)) throw new Error(`\`events\` in post \`${slug}\` must be a list`);
+  return events.map((event, i) => {
+    const time = (value: unknown) => (value instanceof Date ? value.toISOString().slice(0, 16) : value);
+    const start = time(event?.start);
+    const end = time(event?.end);
+    if (typeof start !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start)) {
+      throw new Error(`events[${i}].start in post \`${slug}\` must be a time like 2026-12-01T18:00`);
+    }
+    if (typeof event.location !== 'string' || event.location === '') {
+      throw new Error(`events[${i}].location in post \`${slug}\` is missing`);
+    }
+    return {
+      name: event.name || null,
+      start,
+      end: typeof end === 'string' && end !== '' ? end : null,
+      location: event.location,
+      address: event.address || null,
+      city: event.city || null,
+    };
+  });
 }
 
 export function resolveImageSrc(slug: string, src: string): string {

@@ -30,11 +30,11 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug }: Prop
           sizes={'(min-width: 40rem) 22rem, 40rem'}
         />
       </Link>
-      <h3 className={style.title}>
+      <h2 className={style.title}>
         <Link as={`/posts/${slug}`} href="/posts/[slug]" aria-label={title}>
           {title}
         </Link>
-      </h3>
+      </h2>
       <span className={style.meta}>{formatDate(date)}</span>
       <p className={style.excerpt}>{excerpt}</p>
     </section>

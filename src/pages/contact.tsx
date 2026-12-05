@@ -13,7 +13,7 @@ export default function BookingPage() {
     <Layout>
       <ContentMeta title={'Kontakt Oss'} path={'/contact'} />
       <article className={style.contact}>
-        <h2>Kontakt Lillestrøm Showkor</h2>
+        <h1>Kontakt Lillestrøm Showkor</h1>
         <Image alt={'Korsangere'} src={oppdragImg} className={style.image} width={320} />
         <p>
           Om du har en forespørsel relatert til booking, sponsing, medier eller noe helt annet kan du kontakte oss her.

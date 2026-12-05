@@ -13,6 +13,7 @@ import ContentMeta from 'src/components/ContentMeta';
 import { getAllPosts } from 'src/lib/api';
 import PostType from 'src/interfaces/post';
 import Link from 'next/link';
+import { organizationJsonLd } from 'src/lib/structuredData';
 
 type IndexProps = {
   latestPost?: Omit<PostType, 'content'>;
@@ -21,7 +22,7 @@ type IndexProps = {
 export default function Index({ latestPost }: IndexProps) {
   return (
     <Layout className={style.index}>
-      <ContentMeta title={'Det mest gøyale koret på Romerike!'} path={'/'} />
+      <ContentMeta title={'Det mest gøyale koret på Romerike!'} path={'/'} jsonLd={organizationJsonLd()} />
       <section className={cn(style.title, style.collage)}>
         <div className={style.content}>
           <h1>Lillestrøm Showkor</h1>

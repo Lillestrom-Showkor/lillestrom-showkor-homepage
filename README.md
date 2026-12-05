@@ -37,6 +37,20 @@ Mer tekst ...
 
 - Bildene optimaliseres med `next/image`. Et bilde som ikke finnes, stopper bygget med en feilmelding.
 
+### Konserter og arrangementer
+
+Forteller innlegget om en konsert eller åpen øvelse, kan du legge dem til under `events` i frontmatter (i CMS-et: «Arrangementer»). Da får Google vite dato og sted, og kan vise arrangementet i søkeresultatene. Tidspunkt skrives i norsk tid, og `name`, `end`, `address` og `city` er valgfrie (uten `city` brukes Lillestrøm):
+
+```yaml
+events:
+  - name: 'Julekonsert'
+    start: '2026-12-01T18:00'
+    end: '2026-12-01T19:30'
+    location: 'Konsertsalen'
+    address: 'Eksempelgata 1'
+    city: 'Lillestrøm'
+```
+
 ## Publiseringsverktøy (CMS)
 
 Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Oppsettet ligger i `public/admin/`.

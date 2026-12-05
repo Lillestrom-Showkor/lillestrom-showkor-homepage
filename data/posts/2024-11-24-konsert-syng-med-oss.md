@@ -2,6 +2,10 @@
 title: 'Julekonsert sammen med "Syng med oss"-koret'
 date: '2024-11-24'
 image: '/images/julekonsert_syng_med_oss.jpg'
+events:
+  - start: '2024-12-16T18:00'
+    location: 'Øvre Rælingen kirke'
+    city: 'Rælingen'
 ---
 
 16.desember er det klart for julekonsert med Lillestrøm Showkor og sangkoret "Syng med oss"! Konserten blir 16.desember kl. 18:00 i Øvre Rælingen Kirke.
