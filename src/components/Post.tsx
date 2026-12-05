@@ -1,5 +1,4 @@
 import React from 'react';
-import Head from 'next/head';
 import Image from 'next/image';
 import cn from 'classnames';
 
@@ -20,9 +19,6 @@ type PostProps = {
 const Post = ({ title, image, date, content, embeddedYouTube }: PostProps) => {
   return (
     <article className={style.post} title={title}>
-      <Head>
-        <meta property="og:image" content={image} />
-      </Head>
       <h2 className={style.title}>{title}</h2>
       <div className={style.meta}>{formatDate(date)}</div>
       <Image

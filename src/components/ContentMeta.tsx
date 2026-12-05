@@ -7,16 +7,17 @@ type ContentMetaProps = {
   title?: string;
   description?: string;
   path?: string;
+  image?: string;
 };
 
-const ContentMeta = ({ description, title, path }: ContentMetaProps) => {
+const ContentMeta = ({ description, title, path, image = '/images/logo.jpg' }: ContentMetaProps) => {
   const compositeTitle = title ? `Lillestrøm Showkor | ${title}` : 'Lillestrøm Showkor';
   const desc = description ?? info.description;
   return (
     <Head>
-      {path !== undefined && <link rel={'canonical'} href={`https://lillestromshowkor.no${path}`} />}
+      {path !== undefined && <link rel={'canonical'} href={`${info.url}${path}`} />}
       <meta name="description" content={desc} />
-      <meta property="og:image" content={'/images/logo.jpg'} />
+      <meta property="og:image" content={new URL(image, info.url).href} />
       <meta property="og:title" content={compositeTitle} />
       <meta property="og:description" content={desc} />
       <meta property="og:type" content={'website'} />

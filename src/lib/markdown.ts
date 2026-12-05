@@ -2,7 +2,8 @@ import remarkParse from 'remark-parse';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkDirective from 'remark-directive';
 import remarkRehype from 'remark-rehype';
-import rehypeMinify from 'rehype-preset-minify';
+import rehypeMinifyWhitespace from 'rehype-minify-whitespace';
+import rehypeRemoveComments from 'rehype-remove-comments';
 import rehypeStringify from 'rehype-stringify';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { unified } from 'unified';
@@ -27,7 +28,8 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
         iframe: ['src', 'width', 'height', 'frameBorder', 'allow', 'allowFullScreen'],
       },
     })
-    .use(rehypeMinify)
+    .use(rehypeRemoveComments)
+    .use(rehypeMinifyWhitespace)
     .use(rehypeStringify)
     .process(markdown);
 

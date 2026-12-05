@@ -23,7 +23,7 @@ export default function PostPage({ post }: Props) {
   }
   return (
     <Layout>
-      <ContentMeta title={post.title} description={post.excerpt} path={`/${post.slug}`} />
+      <ContentMeta title={post.title} description={post.excerpt} path={`/posts/${post.slug}`} image={post.image} />
       {router.isFallback ? (
         <h1>Loading…</h1>
       ) : (

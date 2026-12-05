@@ -1,29 +1,19 @@
 import type { MetadataRoute } from 'next';
 
-function url(suffix: string): string {
-  return `https://lillestrømshowkor.no${suffix}`;
+import info from 'data/info.json';
+import { getAllPosts } from 'src/lib/api';
+
+function url(path: string): string {
+  return `${info.url}${path}`;
 }
 
-function post(slug: string, date: string) {
-  return {
-    slug,
-    date,
-  };
-}
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = [
-    post('2024-05-30-byfesten-lillestrøm', '2024-05-30'),
-    post('2024-06-01-rekruttere-menn', '2024-06-01'),
-    post('2024-06-21-hverdag-i-koret', '2024-06-21'),
-  ].map((post) => {
-    return {
-      url: url(`/${post.slug}`),
-      lastModified: '2024-08-01',
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    };
-  }) as MetadataRoute.Sitemap;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts: MetadataRoute.Sitemap = (await getAllPosts()).map((post) => ({
+    url: url(`/posts/${encodeURIComponent(post.slug)}`),
+    lastModified: post.date,
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  }));
 
   return [
     {
