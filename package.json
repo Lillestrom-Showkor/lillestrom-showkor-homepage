@@ -7,7 +7,7 @@
     "prettier": "prettier --write .",
     "format:check": "prettier --check .",
     "validate": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",
