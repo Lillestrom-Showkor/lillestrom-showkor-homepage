@@ -13,11 +13,12 @@ import markdownStyles from 'src/styles/components/markdown-styles.module.scss';
 type PostProps = {
   title: string;
   image: string | null;
+  imageAlt: string | null;
   date: string;
   content: Root;
 };
 
-const Post = ({ title, image, date, content }: PostProps) => {
+const Post = ({ title, image, imageAlt, date, content }: PostProps) => {
   return (
     <article className={style.post} title={title}>
       <h1 className={style.title}>{title}</h1>
@@ -29,7 +30,7 @@ const Post = ({ title, image, date, content }: PostProps) => {
           src={image}
           width={560}
           height={315}
-          alt={title}
+          alt={imageAlt ?? title}
           sizes="(max-width: 40rem) 40rem, 64rem"
           loading="eager"
           fetchPriority="high"

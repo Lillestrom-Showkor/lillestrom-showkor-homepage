@@ -56,6 +56,7 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
     title: meta.title,
     image: headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE,
     headerImage,
+    imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
     excerpt: file.data.excerpt as string,
     events: parseEvents(slug, meta.events),
     slug: slug,

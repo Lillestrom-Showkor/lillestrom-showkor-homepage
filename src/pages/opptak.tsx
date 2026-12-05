@@ -16,7 +16,13 @@ import Alert, { AlertType } from 'src/components/Alert';
 export default function AboutPage() {
   return (
     <Layout>
-      <ContentMeta title={`Begynne i koret?`} path={'/join'} />
+      <ContentMeta
+        title={`Begynne i koret?`}
+        description={
+          'Vil du synge i kor i Lillestrøm? Lillestrøm Showkor tar opp nye sangere hver august. Les om åpen øvelse, prøvesang og prøveperiode, og meld interesse.'
+        }
+        path={'/opptak'}
+      />
       <article className={style.join}>
         <h1>Bli med i Lillestrøm Showkor!</h1>
         <p>Så hyggelig at du vurderer å bli en del av Lillestrøm Showkor!</p>
@@ -26,7 +32,11 @@ export default function AboutPage() {
           nedenfor.
         </p>
 
-        <Image alt={'Korsangere'} src={korsangImg} className={style.imageKorsang} />
+        <Image
+          alt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
+          src={korsangImg}
+          className={style.imageKorsang}
+        />
 
         <h2>Opptak</h2>
         <p>

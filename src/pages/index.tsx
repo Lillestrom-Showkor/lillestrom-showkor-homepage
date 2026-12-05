@@ -28,7 +28,7 @@ export default function Index({ latestPost }: IndexProps) {
           <h1>Lillestrøm Showkor</h1>
         </div>
         <Image
-          alt={'Lillestrøm Showkor på byfesten'}
+          alt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
           src={coverImg}
           className={style.coverImg}
           loading="eager"
@@ -38,7 +38,7 @@ export default function Index({ latestPost }: IndexProps) {
       <IndexLayoutSection
         className={style.about}
         imageSrc={coverImg}
-        imageAlt={'Lillestrøm Showkor'}
+        imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
         title={'Hvem er vi?'}
       >
         <p>
@@ -56,7 +56,7 @@ export default function Index({ latestPost }: IndexProps) {
         <IndexLayoutSection
           className={style.latest}
           imageSrc={{ src: latestPost!.image, width: 256, height: 256 }}
-          imageAlt={latestPost?.title}
+          imageAlt={latestPost?.imageAlt ?? latestPost?.title}
           imageLeft={true}
           title={
             <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
@@ -73,7 +73,7 @@ export default function Index({ latestPost }: IndexProps) {
       <IndexLayoutSection
         className={style.booking}
         imageSrc={bookingImg}
-        imageAlt={'Lillestrøm Showkor i konsert'}
+        imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
         imageLeft={true}
         title={'Konserter og Opptredener'}
       >
@@ -90,14 +90,14 @@ export default function Index({ latestPost }: IndexProps) {
           Er du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler
           av koret, gitt at repertoaret vårt passer. Ta kontakt, så forsøker vi å finne noe som passer!
         </p>
-        <Link as={`/contact`} href="/contact" aria-label={'Kontakt Lillestrøm Showkor'} className={style.bookLink}>
+        <Link as={`/kontakt`} href="/kontakt" aria-label={'Kontakt Lillestrøm Showkor'} className={style.bookLink}>
           {'BOOKING'}
         </Link>
       </IndexLayoutSection>
       <IndexLayoutSection
         className={style.join}
         imageSrc={joinImg}
-        imageAlt={'Sangere i ulike farger'}
+        imageAlt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
         title={'Bli med i koret?'}
       >
         <p>
@@ -106,7 +106,7 @@ export default function Index({ latestPost }: IndexProps) {
           for alle som ønsker å synge i et sosialt og kreativt miljø.
         </p>
         <p>Gå til opptakssiden vår og registrer deg, så kontakter vi deg for mulig prøvesang eller åpen øvelse!</p>
-        <Link as={`/join`} href="/join" aria-label={'Bli med i Lillestrøm Showkor'} className={style.joinLink}>
+        <Link as={`/opptak`} href="/opptak" aria-label={'Bli med i Lillestrøm Showkor'} className={style.joinLink}>
           {'OPPTAK'}
         </Link>
       </IndexLayoutSection>

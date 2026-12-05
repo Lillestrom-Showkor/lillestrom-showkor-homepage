@@ -33,7 +33,13 @@ export default function PostPage({ post }: Props) {
       {router.isFallback ? (
         <h1>Loading…</h1>
       ) : (
-        <Post title={post.title} image={post.headerImage} date={post.date} content={post.content} />
+        <Post
+          title={post.title}
+          image={post.headerImage}
+          imageAlt={post.imageAlt}
+          date={post.date}
+          content={post.content}
+        />
       )}
     </Layout>
   );

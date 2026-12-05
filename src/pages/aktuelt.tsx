@@ -15,7 +15,11 @@ type Props = {
 export default function Blog({ allPosts }: Props) {
   return (
     <Layout className={style.blog}>
-      <ContentMeta title={`Aktuelt`} path={'/blog'} />
+      <ContentMeta
+        title={`Aktuelt`}
+        description={'Nytt fra Lillestrøm Showkor: konserter, åpne øvelser og opptak av nye sangere.'}
+        path={'/aktuelt'}
+      />
       <h1 className={style.heading}>Aktuelt</h1>
       {allPosts.map((post) => (
         <PostPreview
@@ -26,6 +30,7 @@ export default function Blog({ allPosts }: Props) {
           date={post.date}
           slug={post.slug}
           excerpt={post.excerpt}
+          imageAlt={post.imageAlt}
         />
       ))}
     </Layout>

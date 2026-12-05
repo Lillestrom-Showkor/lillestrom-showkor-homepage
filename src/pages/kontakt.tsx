@@ -11,10 +11,21 @@ import ContentMeta from 'src/components/ContentMeta';
 export default function BookingPage() {
   return (
     <Layout>
-      <ContentMeta title={'Kontakt Oss'} path={'/contact'} />
+      <ContentMeta
+        title={'Kontakt Oss'}
+        description={
+          'Kontakt Lillestrøm Showkor om booking av koret til konserter og arrangementer, sponsing, medier eller andre henvendelser.'
+        }
+        path={'/kontakt'}
+      />
       <article className={style.contact}>
         <h1>Kontakt Lillestrøm Showkor</h1>
-        <Image alt={'Korsangere'} src={oppdragImg} className={style.image} width={320} />
+        <Image
+          alt={'Gruppebilde av Lillestrøm Showkor i fargerike jakker på en scene'}
+          src={oppdragImg}
+          className={style.image}
+          width={320}
+        />
         <p>
           Om du har en forespørsel relatert til booking, sponsing, medier eller noe helt annet kan du kontakte oss her.
         </p>

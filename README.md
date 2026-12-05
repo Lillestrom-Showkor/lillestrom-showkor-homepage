@@ -14,6 +14,7 @@ I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen d
 title: 'Julekonsert 2026'
 date: '2026-12-01'
 image: 'forside.jpg' # valgfritt
+imageAlt: 'Koret på scenen' # valgfritt, beskriver forsidebildet
 ---
 
 Teksten i innlegget ...
@@ -26,6 +27,7 @@ Mer tekst ...
 ```
 
 - `image` i frontmatter er bildet øverst i innlegget, og forsidebildet i lister og når innlegget deles i sosiale medier.
+- `imageAlt` beskriver forsidebildet for de som ikke ser det (skjermlesere og Google). Uten den brukes tittelen.
 - Uten `image` brukes det første bildet i teksten som forsidebilde, og ingen bilde vises øverst i innlegget. Har innlegget ingen bilder i det hele tatt, brukes standardbildet som er satt i `defaultPostImage` i `data/info.json` (nå logoen).
 - Bilder som brukes flere steder (i flere innlegg eller andre steder på siden) legges i `public/images/` og hentes med hele stien, som starter med `/`. Da trenger de bare å lastes opp én gang:
 
