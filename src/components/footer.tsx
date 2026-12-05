@@ -36,7 +36,7 @@ const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps
     <footer className={cn(className, style.footer)}>
       <section className={style.content}>
         <section className={style.basedata}>
-          <span>{`${String.fromCodePoint(0x000a9)} 2024 - ${info.name}`}</span>
+          <span>{`${String.fromCodePoint(0x000a9)} ${process.env.BUILD_YEAR} - ${info.name}`}</span>
           <span>{`Org. nr.: ${groupDigits(info.orgNumber)}`}</span>
           <span>{`Vipps: ${groupDigits(info.vippsNumber)}`}</span>
         </section>
