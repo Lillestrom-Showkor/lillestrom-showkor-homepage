@@ -4,6 +4,11 @@ h2,
 h3 {
   font-family: var(--font-heading), system-ui, sans-serif;
   font-weight: 400;
+
+  // Links are bold site-wide; inside a heading they keep the heading's single weight.
+  a {
+    font-weight: inherit;
+  }
 }
 
 p,
