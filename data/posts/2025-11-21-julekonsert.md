@@ -6,8 +6,7 @@ image: '/images/koret_20251118.jpg'
 
 Endelig er julesesongen her! Vi i Lillestrøm Showkor, ledet av dirigent Julie Vestrheim, skal naturligvis ut og spre juleglede med to planlagte julekonserter.
 
-
-1.desember skal vi ha julekonsert sammen med sangkoret "Syng med oss"! Konserten starter kl. 18:00 i Øvre Rælingen Kirke. Alle under 16 år, ledsagere og NFU-medlemmer kommer inn gratis, mens resterende må betale 100 kroner. 
+1.desember skal vi ha julekonsert sammen med sangkoret "Syng med oss"! Konserten starter kl. 18:00 i Øvre Rælingen Kirke. Alle under 16 år, ledsagere og NFU-medlemmer kommer inn gratis, mens resterende må betale 100 kroner.
 
 Sangkoret "Syng med oss" er et inkluderingskor, hvor personer med nedsatt funksjonsevne møtes i et kjærlig miljø for å lage musikk i fellesskap. Vi i Lillestrøm er stolte av å få holde konsert sammen med denne herlige gjengen! Vi kan garantere en kveld med god stemning og mye sangglede.
 

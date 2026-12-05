@@ -52,11 +52,9 @@ export default function Index({ latestPost }: IndexProps) {
           imageAlt={latestPost?.title}
           imageLeft={true}
           title={
-            <Link
-              as={`/posts/${latestPost!.slug}`}
-              href="/posts/[slug]"
-              aria-label={latestPost!.title}
-            >{latestPost!.title}</Link>
+            <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
+              {latestPost!.title}
+            </Link>
           }
         >
           <p>{latestPost!.excerpt}</p>
