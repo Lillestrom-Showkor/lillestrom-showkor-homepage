@@ -32,7 +32,7 @@ slug:
 collections:
   - name: posts
     label: Innlegg
-    label_singular: innlegg
+    label_singular: Innlegg
     folder: data/posts
     extension: md
     format: frontmatter

@@ -44,6 +44,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
 - Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen.
+- CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
 - Innlegg i `data/posts/` sjekkes ikke av Prettier, fordi CMS-et formaterer Markdown på sin egen måte.
 
