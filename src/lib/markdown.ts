@@ -15,12 +15,13 @@ import type { Element, Root } from 'hast';
 import type { VFile } from 'vfile';
 
 import PostType from 'src/interfaces/post';
+import info from 'data/info.json';
 
 /** Folder (under public/) holding one sub-folder of images per post, named after the post's slug. */
 export const POST_IMAGES_PATH = '/images/posts';
 
-/** Featured image used when a post has neither a frontmatter image nor any image in its body. */
-export const DEFAULT_POST_IMAGE = '/images/logo.jpg';
+/** Featured image used when a post has neither a frontmatter image nor any image in its body. Set in data/info.json. */
+export const DEFAULT_POST_IMAGE = info.defaultPostImage;
 
 export default async function parseMarkdown(slug: string, markdown: string): Promise<PostType> {
   const file = await unified()
@@ -47,6 +48,9 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
   const meta = file.data.matter as any;
   const headerImage = meta.image ? resolveImageSrc(slug, meta.image) : null;
   const bodyImages = (file.data.images as string[]) ?? [];
+  if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE))) {
+    throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE}\` in data/info.json not found in public/`);
+  }
 
   return {
     content: file.result as Root,
