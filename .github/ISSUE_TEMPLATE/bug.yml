@@ -1,0 +1,21 @@
+name: Bug
+description: Something on the site is broken or looks wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+      description: What happens, and what did you expect instead?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page URL, and browser/device if it matters.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Steps to reproduce, screenshots.

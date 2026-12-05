@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Features and bugs live in GitHub Issues
+
+Planned work is tracked as issues in `Lillestrom-Showkor/lillestrom-showkor-homepage` (labels `enhancement` and `bug`). When asked to work on an issue, read it first with `gh issue view <number> --comments`. Treat its "Done when" list as the acceptance criteria. Reference it in the PR with `Closes #<number>`.

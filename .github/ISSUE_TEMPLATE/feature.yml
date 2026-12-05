@@ -1,0 +1,28 @@
+name: Feature or improvement
+description: Something you'd like to add or change on the site
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What should be added or changed?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What problem does it solve, or who benefits?
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How will we know it's finished? A short checklist works well.
+      placeholder: |
+        - [ ] ...
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Links, screenshots, decisions already made, things to avoid.
