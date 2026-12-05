@@ -27,7 +27,7 @@ const Header = ({ className }: HeaderProps) => {
             <Image
               className={style.logo}
               src={logo}
-              alt={`${info.name} Logo`}
+              alt={`${info.name} – til forsiden`}
               fill={true}
               sizes={'(min-width: 40rem) 128px, 80px'}
             />

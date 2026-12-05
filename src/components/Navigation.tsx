@@ -60,7 +60,7 @@ export const Navigation = ({ className, isOpen, onClose }: NavigationProps) => {
   });
   return (
     <nav ref={root} className={cn(className, style.navigation, isOpen && style.open)}>
-      <Image className={style.navtitle} src={logo} alt={`${info.name} Logo`} width={64} />
+      <Image className={style.navtitle} src={logo} alt={info.name} width={64} />
       <ul className={style.menu}>
         <NavItem path="/" currentPath={currentPath} title={'Hjem'} onClose={onClose} />
         <NavItem path="/blog" currentPath={currentPath} title={'Aktuelt'} onClose={onClose} />

@@ -61,6 +61,13 @@ collections:
         hint: Valgfritt. Uten forsidebilde brukes det første bildet i teksten.
         widget: image
         required: false
+      - name: imageAlt
+        label: Bildebeskrivelse
+        hint: >-
+          Valgfritt. Beskriv forsidebildet kort for de som ikke ser det, for eksempel «Koret synger på scenen i
+          fargerike jakker». Brukes også av Google. Uten beskrivelse brukes tittelen.
+        widget: string
+        required: false
       - name: events
         label: Arrangementer
         label_singular: Arrangement

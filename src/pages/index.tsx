@@ -28,7 +28,7 @@ export default function Index({ latestPost }: IndexProps) {
           <h1>Lillestrøm Showkor</h1>
         </div>
         <Image
-          alt={'Lillestrøm Showkor på byfesten'}
+          alt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
           src={coverImg}
           className={style.coverImg}
           loading="eager"
@@ -38,7 +38,7 @@ export default function Index({ latestPost }: IndexProps) {
       <IndexLayoutSection
         className={style.about}
         imageSrc={coverImg}
-        imageAlt={'Lillestrøm Showkor'}
+        imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
         title={'Hvem er vi?'}
       >
         <p>
@@ -56,7 +56,7 @@ export default function Index({ latestPost }: IndexProps) {
         <IndexLayoutSection
           className={style.latest}
           imageSrc={{ src: latestPost!.image, width: 256, height: 256 }}
-          imageAlt={latestPost?.title}
+          imageAlt={latestPost?.imageAlt ?? latestPost?.title}
           imageLeft={true}
           title={
             <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
@@ -73,7 +73,7 @@ export default function Index({ latestPost }: IndexProps) {
       <IndexLayoutSection
         className={style.booking}
         imageSrc={bookingImg}
-        imageAlt={'Lillestrøm Showkor i konsert'}
+        imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
         imageLeft={true}
         title={'Konserter og Opptredener'}
       >
@@ -97,7 +97,7 @@ export default function Index({ latestPost }: IndexProps) {
       <IndexLayoutSection
         className={style.join}
         imageSrc={joinImg}
-        imageAlt={'Sangere i ulike farger'}
+        imageAlt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
         title={'Bli med i koret?'}
       >
         <p>

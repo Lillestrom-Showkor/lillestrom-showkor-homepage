@@ -2,6 +2,7 @@
 title: 'Bli med på åpen korøvelse!'
 date: '2025-08-08'
 image: '/images/apen_ovelse.jpg'
+imageAlt: 'Plakat for åpen øvelse med noter over en bysilhuett'
 events:
   - name: 'Åpen korøvelse'
     start: '2025-08-26T18:30'

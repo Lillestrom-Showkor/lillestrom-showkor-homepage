@@ -14,9 +14,10 @@ type Props = {
   date: string;
   excerpt: string;
   slug: string;
+  imageAlt: string | null;
 };
 
-const PostPreview = ({ className, title, coverImage, date, excerpt, slug }: Props) => {
+const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageAlt }: Props) => {
   return (
     <section className={cn(className, style.postPreview)}>
       <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" aria-label={title}>
@@ -26,7 +27,7 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug }: Prop
           src={coverImage}
           width={360}
           height={270}
-          alt={title}
+          alt={imageAlt ?? title}
           sizes={'(min-width: 40rem) 22rem, 40rem'}
         />
       </Link>

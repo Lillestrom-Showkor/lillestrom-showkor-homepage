@@ -16,6 +16,8 @@ type PostType = {
   date: string;
   image: string;
   headerImage: string | null;
+  /** Describes `image` for those who can't see it. */
+  imageAlt: string | null;
   excerpt: string;
   events: PostEvent[];
   content: Root;
