@@ -1,54 +1,54 @@
 import React from 'react';
 import cn from 'classnames';
-
-import style from 'src/styles/components/footer.module.scss';
 import Image from 'next/image';
 
-import instagramLogo from 'public/images/instagram_logo.png';
-import facebookLogo from 'public/images/facebook_logo.png';
-import youtubeLogo from 'public/images/youtube_logo.png';
-import ntLogo from 'public/images/norsk_tipping_logo.png';
+import info from 'data/info.json';
+
+import style from 'src/styles/components/footer.module.scss';
 
 type FooterProps = {
   className?: string;
 };
+
+type FooterLinkProps = {
+  label: string;
+  url: string;
+  icon: string;
+};
+
+// The icons are shown at 1rem (see footer.module.scss); 32px covers high-density screens.
+const FooterLink = ({ label, url, icon }: FooterLinkProps) => (
+  <span className={style.footerLink}>
+    <a href={url} target={'_blank'}>
+      <Image src={icon} alt={''} width={32} height={32} />
+      {label}
+    </a>
+  </span>
+);
+
+/** Formats 922985022 as 922 985 022. */
+function formatOrgNumber(orgNumber: string): string {
+  return orgNumber.replace(/(\d{3})(?=\d)/g, '$1 ');
+}
 
 const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps) => {
   return (
     <footer className={cn(className, style.footer)}>
       <section className={style.content}>
         <section className={style.basedata}>
-          <span>{`${String.fromCodePoint(0x000a9)} 2024 - Lillestrøm Showkor`}</span>
-          <span>{'Org. nr.: 922 985 022'}</span>
+          <span>{`${String.fromCodePoint(0x000a9)} 2024 - ${info.name}`}</span>
+          <span>{`Org. nr.: ${formatOrgNumber(info.orgNumber)}`}</span>
           <span>{'Vipps: 766 577'}</span>
         </section>
         <section className={style.socialMedia}>
-          <span className={style.footerLink}>
-            <a href={'https://www.instagram.com/lillestromshowkor/'} target={'_blank'}>
-              <Image src={instagramLogo} alt={'Instagram Logo'} />
-              {'Instagram'}
-            </a>
-          </span>
-          <span className={style.footerLink}>
-            <a href={'https://www.facebook.com/lillestromshowkor/'} target={'_blank'}>
-              <Image src={facebookLogo} alt={'Facebook Logo'} />
-              {'Facebook'}
-            </a>
-          </span>
-          <span className={style.footerLink}>
-            <a href={'https://www.youtube.com/@lillestrmshowkor4322'} target={'_blank'}>
-              <Image src={youtubeLogo} alt={'Youtube Logo'} />
-              {'Youtube'}
-            </a>
-          </span>
+          {info.socialLinks.map((link) => (
+            <FooterLink key={link.url} {...link} />
+          ))}
         </section>
         <section className={style.grasrotandelen}>
-          <span className={style.footerLink}>
-            <a href={'https://www.norsk-tipping.no/grasrotandelen/din-mottaker/922985022'} target={'_blank'}>
-              <Image src={ntLogo} alt={'Norsk Tipping Logo'} />
-              {'Grasrotandelen'}
-            </a>
-          </span>
+          {info.supportLinks.map((link) => (
+            <FooterLink key={link.url} {...link} />
+          ))}
         </section>
       </section>
     </footer>

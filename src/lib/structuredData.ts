@@ -29,7 +29,7 @@ function organization() {
     },
     areaServed: info.areaServed,
     identifier: { '@type': 'PropertyValue', propertyID: 'Organisasjonsnummer', value: info.orgNumber },
-    sameAs: info.sameAs,
+    sameAs: info.socialLinks.map((link) => link.url),
   };
 }
 

@@ -16,9 +16,28 @@
     "country": "NO"
   },
   "areaServed": ["Lillestrøm", "Romerike"],
-  "sameAs": [
-    "https://www.instagram.com/lillestromshowkor/",
-    "https://www.facebook.com/lillestromshowkor/",
-    "https://www.youtube.com/@lillestrmshowkor4322"
+  "socialLinks": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/lillestromshowkor/",
+      "icon": "/images/instagram_logo.png"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/lillestromshowkor/",
+      "icon": "/images/facebook_logo.png"
+    },
+    {
+      "label": "Youtube",
+      "url": "https://www.youtube.com/@lillestrmshowkor4322",
+      "icon": "/images/youtube_logo.png"
+    }
+  ],
+  "supportLinks": [
+    {
+      "label": "Grasrotandelen",
+      "url": "https://www.norsk-tipping.no/grasrotandelen/din-mottaker/922985022",
+      "icon": "/images/norsk_tipping_logo.png"
+    }
   ]
 }
