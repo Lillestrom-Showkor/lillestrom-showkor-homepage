@@ -50,11 +50,13 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
     throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE}\` in data/info.json not found in public/`);
   }
 
+  const image = headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE;
   return {
     content: file.result as Root,
     date: meta.date,
     title: meta.title,
-    image: headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE,
+    image,
+    imageSize: isLocalImage(image) ? await localImageSize(image) : null,
     headerImage,
     imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
     excerpt: file.data.excerpt as string,
@@ -96,6 +98,14 @@ function isLocalImage(src: string) {
   return src.startsWith('/') && !src.startsWith('//');
 }
 
+/** The displayed size of an image in public/. */
+async function localImageSize(src: string): Promise<{ width: number; height: number }> {
+  const size = await imageSizeFromFile(join(process.cwd(), 'public', src));
+  // EXIF orientations 5-8 are rotated 90 degrees, so the displayed width and height are swapped.
+  const rotated = (size.orientation ?? 1) >= 5;
+  return rotated ? { width: size.height, height: size.width } : { width: size.width, height: size.height };
+}
+
 function rehypePostImages({ slug }: { slug: string }) {
   return async (tree: Root, file: VFile) => {
     const nodes: Element[] = [];
@@ -113,11 +123,9 @@ function rehypePostImages({ slug }: { slug: string }) {
       if (!existsSync(path)) {
         file.fail(`Image \`${src}\` not found in public/`, node);
       }
-      const size = await imageSizeFromFile(path);
-      // EXIF orientations 5-8 are rotated 90 degrees, so the displayed width and height are swapped.
-      const rotated = (size.orientation ?? 1) >= 5;
-      node.properties.width = rotated ? size.height : size.width;
-      node.properties.height = rotated ? size.width : size.height;
+      const { width, height } = await localImageSize(src);
+      node.properties.width = width;
+      node.properties.height = height;
       images.push(src);
     }
     file.data.images = images;
