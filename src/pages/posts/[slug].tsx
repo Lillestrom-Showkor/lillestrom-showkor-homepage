@@ -26,7 +26,7 @@ export default function PostPage({ post }: Props) {
         title={post.title}
         description={post.excerpt}
         path={`/posts/${post.slug}`}
-        image={post.image}
+        image={{ src: post.image, ...post.imageSize, alt: post.imageAlt ?? post.title }}
         article={{ publishedTime: post.date }}
         jsonLd={postJsonLd(post)}
       />

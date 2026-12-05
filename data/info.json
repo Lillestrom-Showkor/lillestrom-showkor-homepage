@@ -7,7 +7,12 @@
   "timeZone": "Europe/Oslo",
   "logo": "/images/logo/logo.png",
   "image": "/images/cover.jpg",
-  "shareImage": "/images/logo/share.png",
+  "shareImage": {
+    "src": "/images/logo/share.png",
+    "width": 1200,
+    "height": 630,
+    "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
+  },
   "defaultPostImage": "/images/logo/share.png",
   "foundingDate": "2019-01",
   "orgNumber": "922985022",
