@@ -41,6 +41,7 @@ Mer tekst ...
 
 Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Oppsettet ligger i `public/admin/`.
 
+- Du logger inn med «Sign In Using Access Token» og en egen GitHub-token. Lag en [fine-grained token](https://github.com/settings/personal-access-tokens/new) med tilgang til dette repoet og lese- og skrivetilgang til Contents og Pull requests. Du må ha skrivetilgang til repoet.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
 - Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen.

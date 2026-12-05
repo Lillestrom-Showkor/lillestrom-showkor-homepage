@@ -5,11 +5,10 @@ backend:
   name: github
   repo: Lillestrom-Showkor/lillestrom-showkor-homepage
   branch: main
-  # Sign-in: until an OAuth client is deployed, sign in with a GitHub access token (Contents and
-  # Pull requests read/write on this repo). For "Sign in with GitHub", deploy sveltia-cms-auth to
-  # Cloudflare Workers and set its URL here. For editors without GitHub accounts, deploy Sveltia CMS
-  # Additions instead and also set `auth_type: additions`.
-  # base_url: https://sveltia-cms-auth.<account>.workers.dev
+  # Editors sign in with their own fine-grained GitHub access token (Contents and Pull requests
+  # read/write on this repo). "Sign in with GitHub" is hidden because it needs an OAuth client, such as
+  # sveltia-cms-auth on Cloudflare Workers, set as `base_url`. Without one it opens Netlify's and fails.
+  auth_methods: [token]
 
 site_url: https://lillestromshowkor.no
 
