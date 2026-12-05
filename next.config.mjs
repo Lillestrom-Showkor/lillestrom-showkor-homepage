@@ -7,6 +7,10 @@ const nextConfig = {
   // fails with "Cannot read properties of null (reading 'useState')".
   // Bundling it makes it share the page's React.
   transpilePackages: ['@formspree/react'],
+  // The CMS is a static page in public/admin. Next doesn't serve index.html for a folder path.
+  async rewrites() {
+    return [{ source: '/admin', destination: '/admin/index.html' }];
+  },
 };
 
 export default nextConfig;

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Innlegg – Lillestrøm Showkor</title>
+  </head>
+  <body>
+    <!-- Pinned so a new Sveltia release can't change the CMS under us. Bump deliberately. -->
+    <script src="https://unpkg.com/@sveltia/cms@5.5.0/dist/sveltia-cms.js"></script>
+    <script>
+      // Matches the `::youtube[title]{#id}` leaf directive that src/lib/markdown.ts turns into an iframe.
+      const YOUTUBE_ID = /^[\w-]{11}$/;
+
+      // Editors will paste a link more often than an ID, so accept both.
+      function toYouTubeId(value) {
+        const input = (value || '').trim();
+        if (YOUTUBE_ID.test(input)) return input;
+        try {
+          const url = new URL(input);
+          if (url.hostname === 'youtu.be') return url.pathname.slice(1);
+          if (url.searchParams.has('v')) return url.searchParams.get('v');
+          const parts = url.pathname.split('/');
+          return parts[parts.length - 1];
+        } catch {
+          return input;
+        }
+      }
+
+      CMS.registerEditorComponent({
+        id: 'youtube',
+        label: 'YouTube-video',
+        icon: 'youtube_activity',
+        fields: [
+          { name: 'id', label: 'Lenke eller video-ID', widget: 'string' },
+          { name: 'title', label: 'Tittel', widget: 'string', required: false },
+        ],
+        pattern: /^::youtube(?:\[(?<title>[^\]\n]*)\])?\{(?:#|id="?)(?<id>[\w-]+)"?\}$/m,
+        toBlock: ({ id, title }) => {
+          const videoId = toYouTubeId(id);
+          if (!videoId) return '';
+          const label = (title || '').replace(/[\[\]]/g, '').trim();
+          return `::youtube${label ? `[${label}]` : ''}{#${videoId}}`;
+        },
+        toPreview: ({ id }) => {
+          const videoId = toYouTubeId(id);
+          return YOUTUBE_ID.test(videoId)
+            ? `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}" width="560" height="315" allowfullscreen></iframe>`
+            : '';
+        },
+      });
+    </script>
+  </body>
+</html>

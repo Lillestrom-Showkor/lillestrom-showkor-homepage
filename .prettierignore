@@ -2,3 +2,5 @@ node_modules
 public
 .next
 next-env.d.ts
+# Written by the CMS (public/admin), whose Markdown style differs from Prettier
+data/posts

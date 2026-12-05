@@ -37,6 +37,16 @@ Mer tekst ...
 
 - Bildene optimaliseres med `next/image`. Et bilde som ikke finnes, stopper bygget med en feilmelding.
 
+## Publiseringsverktøy (CMS)
+
+Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Oppsettet ligger i `public/admin/`.
+
+- Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
+- Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
+- YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen.
+- Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
+- Innlegg i `data/posts/` sjekkes ikke av Prettier, fordi CMS-et formaterer Markdown på sin egen måte.
+
 ## Formatering og linting
 
 Koden formateres med Prettier. Hver pull request sjekkes automatisk for formatering og linting.
