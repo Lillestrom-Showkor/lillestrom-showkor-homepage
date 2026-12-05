@@ -26,9 +26,9 @@ const FooterLink = ({ label, url, icon }: FooterLinkProps) => (
   </span>
 );
 
-/** Formats 922985022 as 922 985 022. */
-function formatOrgNumber(orgNumber: string): string {
-  return orgNumber.replace(/(\d{3})(?=\d)/g, '$1 ');
+/** Groups digits in threes, as in 922 985 022 and 766 577. */
+function groupDigits(number: string): string {
+  return number.replace(/(\d{3})(?=\d)/g, '$1 ');
 }
 
 const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps) => {
@@ -37,8 +37,8 @@ const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps
       <section className={style.content}>
         <section className={style.basedata}>
           <span>{`${String.fromCodePoint(0x000a9)} 2024 - ${info.name}`}</span>
-          <span>{`Org. nr.: ${formatOrgNumber(info.orgNumber)}`}</span>
-          <span>{'Vipps: 766 577'}</span>
+          <span>{`Org. nr.: ${groupDigits(info.orgNumber)}`}</span>
+          <span>{`Vipps: ${groupDigits(info.vippsNumber)}`}</span>
         </section>
         <section className={style.socialMedia}>
           {info.socialLinks.map((link) => (
