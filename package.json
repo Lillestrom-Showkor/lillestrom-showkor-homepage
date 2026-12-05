@@ -5,7 +5,7 @@
     "build": "next build",
     "start": "next start",
     "prettier": "prettier --write .",
-    "validate": "next lint"
+    "validate": "eslint ."
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",
@@ -20,8 +20,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.1",
-    "eslint": "9.39.1",
-    "eslint-config-next": "16.0.6",
+    "eslint": "~9.39.5",
+    "eslint-config-next": "^16.5.0",
     "postcss": "^8.5.34",
     "prettier": "^3.10.2",
     "rehype-minify-whitespace": "^6.0.2",
