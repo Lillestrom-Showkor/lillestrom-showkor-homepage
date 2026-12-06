@@ -1,14 +1,29 @@
 ---
 title: 'Julekonserten'
 date: '2026-12-05'
-image: ''
+image: 'julekonsert_3.jpg'
+imageAlt: 'Lillestrøm Showkor synger i blått lys i Skårer kirke, med dirigenten foran og publikum i forgrunnen'
 events:
-  - name: 'Julekonsert med Lillestrøm Showkor'
-    start: '2026-12-04T19:00'
-    end: '2026-12-04T20:15'
-    location: 'Skårer Kirke'
-    address: ''
-    city: 'Lørenskog'
+  - '2026-12-04-1900-lillestroem-showkors-julekonsert'
 ---
 
 Fredag 4.desember kunne et tresifret antall besøkende høre Lillestrøm Showkor sette julestemningen på plass i Skårer Kirke.
+
+:::galleri
+![Hele koret på podiet med dirigenten foran og band og flygel til venstre](julekonsert_1.jpg)
+![Koret synger i svart og rødt under kirkens glasskuler](julekonsert_12.jpg)
+![Korister synger mot dirigenten, som står uskarp i forgrunnen](julekonsert_2.jpg)
+![Smilende sopraner og altere med røde skjerf synger](julekonsert_6.jpg)
+![Herrene i koret synger med sløyfer, slips og nisselue](julekonsert_9.jpg)
+![Tre tenorer og en bass synger av full hals](julekonsert_13.jpg)
+![Korister holder hverandre i hendene mens de synger foran glassmosaikken](julekonsert_5.jpg)
+![Korister i profil, en med lyst hår i fokus](julekonsert_7.jpg)
+![Tre korister synger foran den fargerike glassmosaikken](julekonsert_11.jpg)
+![Tre korister med røde skjerf og rød sløyfe står og synger](julekonsert_8.jpg)
+![Sopraner synger i profil i det blå lyset](julekonsert_15.jpg)
+![En solist synger i mikrofon mens dirigenten leder](julekonsert_4.jpg)
+![Pianisten ved flygelet følger med på dirigenten](julekonsert_10.jpg)
+![Dirigenten strekker armen i været mens koret smiler bak henne](julekonsert_17.jpg)
+![Koret klapper og jubler etter konserten](julekonsert_16.jpg)
+![Dirigenten får en klem og blomster mens koret klapper](julekonsert_14.jpg)
+:::
