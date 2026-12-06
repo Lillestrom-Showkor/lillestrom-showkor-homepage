@@ -14,6 +14,7 @@ import {
   postsByEvent,
   resolvePostEvents,
   splitEvents,
+  firstParagraph,
 } from './events';
 import parseMarkdown from './markdown';
 
@@ -27,6 +28,12 @@ const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
   address: null,
   postalCode: null,
   city: null,
+  image: null,
+  imageAlt: null,
+  description: null,
+  excerpt: null,
+  ticketUrl: null,
+  facebookUrl: null,
   ...extra,
 });
 
@@ -87,6 +94,56 @@ describe('parseEvent', () => {
   it('rejects an end before the start', () => {
     const data = { name: 'Konsert', start: '2026-12-01T18:00', end: '2026-12-01T17:00', location: 'Torvet' };
     expect(() => parseEvent('e', data)).toThrow('`end` in event `e`');
+  });
+
+  const base = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet' };
+
+  it('reads the description and its first paragraph as plain text', () => {
+    const description = 'Bli med på **årets** [julekonsert](https://example.com)!\n\nDørene åpner 18:30.';
+    expect(parseEvent('e', { ...base, description })).toMatchObject({
+      description,
+      excerpt: 'Bli med på årets julekonsert!',
+    });
+  });
+
+  it('reads the image and its description, and leaves out a description without an image', () => {
+    const image = '/images/events/e/plakat.jpg';
+    expect(parseEvent('e', { ...base, image, imageAlt: 'Plakaten' })).toMatchObject({ image, imageAlt: 'Plakaten' });
+    expect(parseEvent('e', { ...base, image: '', imageAlt: 'Plakaten' })).toMatchObject({
+      image: null,
+      imageAlt: null,
+    });
+  });
+
+  it('rejects an image that is not a path in public/', () => {
+    expect(() => parseEvent('e', { ...base, image: 'plakat.jpg' })).toThrow('`image` in event `e`');
+  });
+
+  it('reads the ticket and Facebook links', () => {
+    const data = {
+      ...base,
+      ticketUrl: ' https://www.hoopla.no/konsert ',
+      facebookUrl: 'https://www.facebook.com/events/123',
+    };
+    expect(parseEvent('e', data)).toMatchObject({
+      ticketUrl: 'https://www.hoopla.no/konsert',
+      facebookUrl: 'https://www.facebook.com/events/123',
+    });
+  });
+
+  it('rejects links that are not web addresses', () => {
+    expect(() => parseEvent('e', { ...base, ticketUrl: 'www.hoopla.no' })).toThrow('`ticketUrl` in event `e`');
+    expect(() => parseEvent('e', { ...base, facebookUrl: 'javascript:alert(1)' })).toThrow(
+      '`facebookUrl` in event `e`',
+    );
+  });
+});
+
+describe('firstParagraph', () => {
+  it('skips headings and returns null without a paragraph', () => {
+    expect(firstParagraph('# Program\n\nSanger fra *musikaler*.')).toBe('Sanger fra musikaler.');
+    expect(firstParagraph('# Bare en overskrift')).toBeNull();
+    expect(firstParagraph(null)).toBeNull();
   });
 });
 

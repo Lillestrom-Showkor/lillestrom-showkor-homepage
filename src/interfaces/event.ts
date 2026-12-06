@@ -17,6 +17,18 @@ type EventType = {
   /** Four digits, like `1473`. */
   postalCode: string | null;
   city: string | null;
+  /** A picture for the event page, like `/images/events/<slug>/poster.jpg`. */
+  image: string | null;
+  /** Describes `image` for those who can't see it. */
+  imageAlt: string | null;
+  /** What the event is about, in Markdown, for the event page. */
+  description: string | null;
+  /** The text of the first paragraph of `description`, for link previews and search engines. */
+  excerpt: string | null;
+  /** Where to buy tickets. */
+  ticketUrl: string | null;
+  /** The event on Facebook. */
+  facebookUrl: string | null;
 };
 
 export default EventType;

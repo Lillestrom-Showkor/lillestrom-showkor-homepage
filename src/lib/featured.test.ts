@@ -15,6 +15,12 @@ const event = (start: string, end: string | null = null): EventType => ({
   address: null,
   postalCode: null,
   city: null,
+  image: null,
+  imageAlt: null,
+  description: null,
+  excerpt: null,
+  ticketUrl: null,
+  facebookUrl: null,
 });
 
 const post = (date: string, extra: Partial<Candidate> = {}): Candidate => ({

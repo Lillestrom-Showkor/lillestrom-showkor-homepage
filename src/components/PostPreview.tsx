@@ -15,9 +15,12 @@ type Props = {
   excerpt: string;
   slug: string;
   imageAlt: string | null;
+  /** The level of the title's heading: 2 in a list of posts, 3 in a section about something else. */
+  headingLevel?: 2 | 3;
 };
 
-const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageAlt }: Props) => {
+const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageAlt, headingLevel = 2 }: Props) => {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <section className={cn(className, style.postPreview)}>
       {/* A bigger target for mouse and touch. Keyboard and screen reader users get the title link below, which
@@ -33,11 +36,11 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageA
           sizes={'(min-width: 55rem) 22rem, (min-width: 40rem) 40vw, 100vw'}
         />
       </Link>
-      <h2 className={style.title}>
+      <Heading className={style.title}>
         <Link as={`/posts/${slug}`} href="/posts/[slug]">
           {title}
         </Link>
-      </h2>
+      </Heading>
       <span className={style.meta}>{formatDate(date)}</span>
       <p className={style.excerpt}>{excerpt}</p>
     </section>

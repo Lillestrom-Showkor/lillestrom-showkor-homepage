@@ -55,22 +55,23 @@ export function withTimeZoneOffset(local: string): string {
 /** What an event's search engine data takes from a post about it. */
 export type EventPost = Pick<PostType, 'slug' | 'excerpt' | 'image'>;
 
-/** The address of an event on the events page, for events no post is about. */
-export function eventAnchorPath(event: Pick<EventType, 'slug'>): string {
-  return `/arrangementer#${event.slug}`;
+/** The address of an event's own page. */
+export function eventPath(event: Pick<EventType, 'slug'>): string {
+  return `/arrangementer/${event.slug}`;
 }
 
 /**
- * schema.org data for an event. Its address, description and picture come from `post` when there is one: an
- * event without a post links to its place on the events page and uses the site's share picture.
+ * schema.org data for an event. Its description and picture are the event's own, or else those of `post`, the
+ * newest post about it, or else the site's share picture.
  */
 function eventJsonLd(event: EventType, post: EventPost | null) {
+  const description = event.excerpt ?? post?.excerpt;
   return {
     '@type': 'Event',
     name: event.name,
-    ...(post ? { description: post.excerpt } : {}),
-    image: absoluteUrl(post?.image ?? info.shareImage.src),
-    url: absoluteUrl(post ? `/posts/${post.slug}` : eventAnchorPath(event)),
+    ...(description ? { description } : {}),
+    image: absoluteUrl(event.image ?? post?.image ?? info.shareImage.src),
+    url: absoluteUrl(eventPath(event)),
     // Only the dates when the time isn't set, as the times are then placeholders.
     startDate: event.timeUnknown ? event.start.slice(0, 10) : withTimeZoneOffset(event.start),
     ...(event.end ? { endDate: event.timeUnknown ? event.end.slice(0, 10) : withTimeZoneOffset(event.end) } : {}),
@@ -87,9 +88,15 @@ function eventJsonLd(event: EventType, post: EventPost | null) {
         addressCountry: info.address.country,
       },
     },
+    ...(event.ticketUrl ? { offers: { '@type': 'Offer', url: event.ticketUrl } } : {}),
     organizer: { '@id': organizationId },
     performer: { '@id': organizationId },
   };
+}
+
+/** schema.org data for an event's own page, with the newest post about it if any. */
+export function eventPageJsonLd(event: EventType, newestPost: EventPost | null) {
+  return { '@context': 'https://schema.org', '@graph': [organization(), eventJsonLd(event, newestPost)] };
 }
 
 /** schema.org data for the events page: each of `events` (the upcoming ones), with its newest post if any. */

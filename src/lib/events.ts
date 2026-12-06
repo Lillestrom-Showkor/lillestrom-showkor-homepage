@@ -1,6 +1,8 @@
 import fs from 'fs';
 import { join } from 'path';
 import { parse } from 'yaml';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
 
 import type EventType from 'src/interfaces/event';
 import { withTimeZoneOffset } from './structuredData';
@@ -13,6 +15,37 @@ const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 function text(value: unknown): string | null {
   if (value instanceof Date) return value.toISOString().slice(0, 16);
   return typeof value === 'string' && value.trim() !== '' ? value : null;
+}
+
+/** A web address that starts with http:// or https://, or null when empty. */
+function webAddress(value: unknown, field: string, where: string): string | null {
+  const address = text(value)?.trim() ?? null;
+  if (address === null) return null;
+  let protocol: string | null = null;
+  try {
+    protocol = new URL(address).protocol;
+  } catch {
+    // Not a web address: handled below.
+  }
+  if (protocol !== 'https:' && protocol !== 'http:') {
+    throw new Error(`\`${field}\` ${where} must be a web address starting with https://`);
+  }
+  return address;
+}
+
+type MarkdownNode = { type: string; value?: string; children?: MarkdownNode[] };
+
+function plainText(node: MarkdownNode): string {
+  return node.value ?? (node.children ?? []).map(plainText).join('');
+}
+
+/** The text of the first paragraph of a Markdown text, without formatting, or null if it has none. */
+export function firstParagraph(markdown: string | null): string | null {
+  if (markdown === null) return null;
+  const tree = unified().use(remarkParse).parse(markdown) as MarkdownNode;
+  const paragraph = tree.children?.find((node) => node.type === 'paragraph');
+  const result = paragraph ? plainText(paragraph).replace(/\s+/g, ' ').trim() : '';
+  return result !== '' ? result : null;
 }
 
 /** Checks the fields of the event in `data/events/<slug>.yml`. */
@@ -38,6 +71,11 @@ export function parseEvent(slug: string, data: unknown): EventType {
   if (postalCode !== null && !/^\d{4}$/.test(postalCode)) {
     throw new Error(`\`postalCode\` ${where} must be four digits, like 1473`);
   }
+  const image = text(fields.image);
+  if (image !== null && !image.startsWith('/')) {
+    throw new Error(`\`image\` ${where} must be a path in public/, like /images/events/${slug}/plakat.jpg`);
+  }
+  const description = text(fields.description);
   return {
     slug,
     name,
@@ -48,6 +86,12 @@ export function parseEvent(slug: string, data: unknown): EventType {
     address: text(fields.address),
     postalCode,
     city: text(fields.city),
+    image,
+    imageAlt: image !== null ? text(fields.imageAlt) : null,
+    description,
+    excerpt: firstParagraph(description),
+    ticketUrl: webAddress(fields.ticketUrl, 'ticketUrl', where),
+    facebookUrl: webAddress(fields.facebookUrl, 'facebookUrl', where),
   };
 }
 
