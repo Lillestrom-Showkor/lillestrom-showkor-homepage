@@ -26,8 +26,8 @@ export async function getAllPosts() {
 }
 
 /**
- * All events in data/events/, oldest first, each with the slugs of the posts that link to it (newest first) and
- * what the event page and its search engine data need from the newest of them.
+ * All events in data/events/, oldest first, each with what the events page's search engine data needs from the
+ * newest post that links to it.
  */
 export async function getAllEventsWithPosts() {
   const posts = await getAllPosts();
@@ -39,7 +39,7 @@ export async function getAllEventsWithPosts() {
     const newestPost: EventPost | null = newest
       ? { slug: newest.slug, excerpt: newest.excerpt, image: newest.image }
       : null;
-    return { ...event, posts: slugs, newestPost };
+    return { ...event, newestPost };
   });
 }
 

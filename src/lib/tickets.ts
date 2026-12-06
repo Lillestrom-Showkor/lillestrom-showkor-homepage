@@ -16,6 +16,39 @@ export function formatPrice({ group, amount }: TicketPrice): string {
 }
 
 /**
+ * The prices on one line for the events list: «Gratis» when every price is 0, «100 kr» when they're all the same,
+ * or the range from the lowest to the highest, like «0–100 kr». Null when no price is given.
+ */
+export function priceSummary(prices: TicketPrice[]): string | null {
+  if (prices.length === 0) return null;
+  const amounts = prices.map((price) => price.amount);
+  const lowest = Math.min(...amounts);
+  const highest = Math.max(...amounts);
+  if (highest === 0) return 'Gratis';
+  const kroner = (amount: number) => amount.toLocaleString('nb-NO');
+  return lowest === highest ? `${kroner(highest)} kr` : `${kroner(lowest)}–${kroner(highest)} kr`;
+}
+
+/**
+ * Prices and tickets on one line for an upcoming event on the events list, like «100 kr · Kjøpes på stedet» or
+ * «Utsolgt». Null when there is nothing to say, or tickets aren't sold, as for a closed event: the list then
+ * says nothing rather than turning people away.
+ */
+export function ticketSummary(event: Tickets & Pick<EventType, 'prices'>): string | null {
+  switch (event.ticketSale) {
+    case 'soldOut':
+      return 'Utsolgt';
+    case 'notSold':
+      return null;
+    default: {
+      const sale = ticketInfo(event) ?? (event.ticketUrl !== null ? 'Kjøpes på nett' : null);
+      const parts = [priceSummary(event.prices), sale].filter((part) => part !== null);
+      return parts.length > 0 ? parts.join(' · ') : null;
+    }
+  }
+}
+
+/**
  * What an event's page says about tickets beside the button to buy them online, or null when there is nothing to
  * add: when only `ticketUrl` is set, the button says it all.
  */
