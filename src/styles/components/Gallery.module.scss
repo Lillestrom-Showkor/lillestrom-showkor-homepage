@@ -113,8 +113,10 @@
     background-color: rgba(255, 255, 255, 0.15);
   }
 
+  // A white ring with a black edge inside, so it shows on the dark viewer and over a bright photo.
   &:focus-visible {
     outline-color: colors.$white;
+    box-shadow: 0 0 0 2px #000;
   }
 }
 
@@ -128,8 +130,14 @@
   grid-area: figure;
   align-self: center;
   z-index: 1;
-  background-color: rgba(0, 0, 0, 0.4);
+  // Dark enough that the white arrow keeps 3:1 even over a white part of the photo.
+  background-color: rgba(0, 0, 0, 0.6);
   border-radius: 999px;
+}
+
+.previous:hover,
+.next:hover {
+  background-color: rgba(0, 0, 0, 0.8);
 }
 
 .previous {
@@ -160,10 +168,11 @@
   touch-action: pan-y pinch-zoom;
 }
 
-// The photo as large as fits under the top bar, with room for a caption.
+// The photo as large as fits under the top bar, with room for a caption. The width comes from the photo's shape,
+// not its file: next/image lists a small photo in its srcset as if it were larger, which would draw it small.
 .viewer .photo {
   display: block;
-  width: auto;
+  width: min(100%, calc((100dvh - 7rem) * var(--aspect)));
   height: auto;
   max-width: 100%;
   max-height: calc(100dvh - 7rem);

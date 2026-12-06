@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import React, { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 
 import CloseIcon from 'src/components/icons/CloseIcon';
 import ChevronIcon from 'src/components/icons/ChevronIcon';
+import { describePhoto } from 'src/lib/gallery';
 import { gallerySizes } from 'src/lib/imageSizes';
 
 import style from 'src/styles/components/Gallery.module.scss';
@@ -37,21 +39,27 @@ const aspect = (image: GalleryImage) => (image.width && image.height ? image.wid
  */
 const Gallery = ({ images }: Props) => {
   const [current, setCurrent] = useState<number | null>(null);
+  // Whether the photo was changed inside the viewer, so the new one is announced. On opening, the dialog's
+  // name already says which photo it is.
+  const [stepped, setStepped] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const swipeStart = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (current != null && dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, [current]);
-
-  const go = (step: number) =>
+  const go = (step: number) => {
+    setStepped(true);
     setCurrent((index) => (index == null ? index : (index + step + images.length) % images.length));
+  };
 
   const openAt = (index: number) => (event: MouseEvent) => {
     // Let ctrl/cmd-click and middle-click open the photo in a new tab as usual.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    setCurrent(index);
+    // Render the photo first, so the dialog has its buttons when it opens and focus goes to «Lukk».
+    flushSync(() => {
+      setStepped(false);
+      setCurrent(index);
+    });
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -92,14 +100,22 @@ const Gallery = ({ images }: Props) => {
       <dialog
         ref={dialog}
         className={style.viewer}
-        aria-label="Bilder"
-        onClose={() => setCurrent(null)}
+        aria-label={current == null ? 'Bilder' : describePhoto(images, current)}
+        // The close event comes a moment after the dialog closes. If a photo was opened again in between, the
+        // dialog is open and showing it, so the late event mustn't empty it.
+        onClose={() => {
+          if (!dialog.current?.open) setCurrent(null);
+        }}
         onKeyDown={onKeyDown}
         onClick={onDialogClick}
       >
+        {/* Kept in the page while the dialog is open, so screen readers notice when its text changes. */}
+        <p className="visually-hidden" aria-live="polite">
+          {stepped && current != null ? describePhoto(images, current) : ''}
+        </p>
         {current != null && (
           <>
-            <p className={style.counter} aria-live="polite">
+            <p className={style.counter}>
               Bilde {current + 1} av {images.length}
             </p>
             <button type="button" className={style.close} onClick={() => dialog.current?.close()}>
@@ -118,7 +134,12 @@ const Gallery = ({ images }: Props) => {
                 </button>
               </>
             )}
-            <figure className={style.figure} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+            <figure
+              className={style.figure}
+              style={{ '--aspect': aspect(images[current]) } as CSSProperties}
+              onPointerDown={onPointerDown}
+              onPointerUp={onPointerUp}
+            >
               <Photo key={current} image={images[current]} className={style.photo} sizes={() => '100vw'} eager />
               {images[current].title && <figcaption className={style.caption}>{images[current].title}</figcaption>}
             </figure>
