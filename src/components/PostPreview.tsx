@@ -25,7 +25,6 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageA
       <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" tabIndex={-1} aria-hidden="true">
         <Image
           className={style.image}
-          title={title}
           src={coverImage}
           width={360}
           height={270}
