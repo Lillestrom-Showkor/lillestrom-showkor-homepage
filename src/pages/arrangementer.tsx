@@ -114,15 +114,16 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
               <li key={event.slug}>
                 <time dateTime={event.start.slice(0, 10)} className={style.date}>
                   {formatDate(event.start)}
-                </time>{' '}
-                {event.newestPost !== null ? (
-                  <Link as={`/posts/${event.newestPost.slug}`} href="/posts/[slug]">
-                    {event.name}
-                  </Link>
-                ) : (
-                  event.name
-                )}
-                , {event.location}
+                </time>
+                <span>
+                  {event.newestPost !== null ? (
+                    <Link as={`/posts/${event.newestPost.slug}`} href="/posts/[slug]">
+                      {event.name}
+                    </Link>
+                  ) : (
+                    event.name
+                  )}
+                </span>
               </li>
             ))}
           </ul>

@@ -57,7 +57,11 @@
     text-transform: uppercase;
   }
 
+  // The dates get a column of their own, so the names line up. A long name wraps within its column.
   .past li {
+    display: grid;
+    grid-template-columns: 10ch 1fr;
+    column-gap: 1rem;
     margin-bottom: 0.25rem;
   }
 
