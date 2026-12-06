@@ -1,5 +1,5 @@
 ---
-title: 'Julekonserten'
+title: 'Bilder fra Julekonsert 2026'
 date: '2026-12-05'
 image: 'julekonsert_3.jpg'
 imageAlt: 'Lillestrøm Showkor synger i blått lys i Skårer kirke, med dirigenten foran og publikum i forgrunnen'
