@@ -16,25 +16,14 @@ type NavItemProps = {
   onClose?: () => void;
 };
 
-const NavItem = ({ path, title, currentPath, onClose }: NavItemProps) => {
-  if (path === currentPath) {
-    return (
-      <li
-        className={cn(style.item, style.current)}
-        onClick={() => {
-          onClose && onClose();
-        }}
-      >
-        {title}
-      </li>
-    );
-  }
-  return (
-    <li className={style.item}>
-      <Link href={path}>{title}</Link>
-    </li>
-  );
-};
+const NavItem = ({ path, title, currentPath, onClose }: NavItemProps) => (
+  <li className={style.item}>
+    {/* Closing matters for the current page's link, which doesn't load a new page. */}
+    <Link href={path} aria-current={path === currentPath ? 'page' : undefined} onClick={() => onClose?.()}>
+      {title}
+    </Link>
+  </li>
+);
 
 type NavigationProps = {
   id?: string;
