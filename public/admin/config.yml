@@ -116,7 +116,7 @@ collections:
         label: Vises på forsiden til og med
         hint: >-
           Valgfritt. Forsiden viser det nyeste innlegget som ikke har gått ut. Uten dato vises innlegget til og med
-          dagen for det siste arrangementet, eller i 30 dager hvis det ikke har arrangementer.
+          dagen for det siste arrangementet, eller i 90 dager hvis det ikke har arrangementer.
         widget: datetime
         type: date
         format: YYYY-MM-DD

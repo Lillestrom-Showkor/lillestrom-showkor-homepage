@@ -2,7 +2,7 @@ import type PostType from 'src/interfaces/post';
 import { withTimeZoneOffset } from './structuredData';
 
 /** How long a post without `expires` or events is featured on the main page. */
-export const DEFAULT_FEATURED_DAYS = 30;
+export const DEFAULT_FEATURED_DAYS = 90;
 
 /** The longest the main page waits before it is generated again, as a safety net. */
 const MAX_REVALIDATE_SECONDS = 24 * 60 * 60;

@@ -23,12 +23,12 @@ const post = (date: string, extra: Partial<Candidate> = {}): Candidate => ({
 });
 
 describe('lastFeaturedDay', () => {
-  it('is 30 days after the post date without expires or events', () => {
-    expect(lastFeaturedDay(post('2026-01-10'))).toBe('2026-02-09');
+  it('is 90 days after the post date without expires or events', () => {
+    expect(lastFeaturedDay(post('2026-01-10'))).toBe('2026-04-10');
   });
 
   it('counts across months and years', () => {
-    expect(lastFeaturedDay(post('2026-12-20'))).toBe('2027-01-19');
+    expect(lastFeaturedDay(post('2026-12-20'))).toBe('2027-03-20');
   });
 
   it('is the day of the last event when the post has events', () => {
