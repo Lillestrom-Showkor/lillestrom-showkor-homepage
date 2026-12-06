@@ -7,7 +7,9 @@
     "prettier": "prettier --write .",
     "format:check": "prettier --check .",
     "validate": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",
@@ -40,6 +42,7 @@
     "typescript": "~6.0.3",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
-    "vfile-matter": "^5.0.1"
+    "vfile-matter": "^5.0.1",
+    "vitest": "^5.1.2"
   }
 }

@@ -70,11 +70,23 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
 
 ## Formatering og linting
 
-Koden formateres med Prettier. Hver pull request sjekkes automatisk for formatering og linting.
+Koden formateres med Prettier.
 
 - `npm run prettier` formaterer alle filene.
 - `npm run format:check` sjekker formateringen uten å endre noe, slik som sjekken på pull requests.
 - `npm run validate` kjører ESLint.
 - `npm run typecheck` sjekker TypeScript-typene.
 
-Pull requests kjører formatering, lint, typesjekk og bygg, og må være grønne før de kan flettes inn i `main`.
+## Tester
+
+Enhetstestene kjøres med [Vitest](https://vitest.dev/). Testfilene ligger ved siden av koden de tester og heter `*.test.ts`, for eksempel `src/lib/directives/literalText.test.ts`.
+
+- `npm test` kjører alle testene én gang, slik som sjekken på pull requests.
+- `npm run test:watch` kjører testene på nytt hver gang du lagrer en fil.
+- `npx vitest run src/lib/directives` kjører bare testene i én mappe (eller én fil).
+
+Nye tester legges i en `.test.ts`-fil under `src/`, så finner Vitest dem av seg selv. Importer fra `src/...` virker som ellers i koden.
+
+## Sjekker på pull requests
+
+Hver pull request kjører formatering, lint, typesjekk, enhetstester og bygg, og må være grønne før de kan flettes inn i `main`.

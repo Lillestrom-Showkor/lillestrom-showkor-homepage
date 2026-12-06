@@ -16,6 +16,8 @@ import type { VFile } from 'vfile';
 
 import PostType, { PostEvent } from 'src/interfaces/post';
 import info from 'data/info.json';
+import remarkLiteralTextDirectives from './directives/literalText';
+import directiveYoutube from './directives/youtube';
 
 export const POST_IMAGES_PATH = '/images/posts';
 
@@ -25,9 +27,10 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
   const file = await unified()
     .use(remarkParse)
     .use(remarkFrontmatter)
+    .use(remarkDirective)
+    .use(remarkLiteralTextDirectives)
     .use(remarkExcerpt)
     .use(remarkMatter)
-    .use(remarkDirective)
     .use(directiveYoutube)
     .use(remarkRehype)
     .use(rehypeSanitize, {
@@ -152,45 +155,5 @@ function remarkExcerpt() {
 function remarkMatter() {
   return function (tree, file) {
     matter(file);
-  };
-}
-
-function directiveYoutube() {
-  /**
-   * @param {import('mdast').Root} tree
-   *   Tree.
-   * @param {import('vfile').VFile} file
-   *   File.
-   * @returns {undefined}
-   *   Nothing.
-   */
-  return (tree, file) => {
-    visit(tree, function (node) {
-      if (node.type === 'containerDirective' || node.type === 'leafDirective' || node.type === 'textDirective') {
-        if (node.name !== 'youtube') return;
-
-        const data = node.data || (node.data = {});
-        const attributes = node.attributes || {};
-        const id = attributes.id;
-
-        if (node.type === 'textDirective') {
-          file.fail('Unexpected `:youtube` text directive, use two colons for a leaf directive', node);
-        }
-
-        if (!id) {
-          file.fail('Unexpected missing `id` on `youtube` directive', node);
-        }
-
-        data.hName = 'iframe';
-        data.hProperties = {
-          src: `https://www.youtube.com/embed/${id}`,
-          width: 560,
-          height: 315,
-          frameBorder: 0,
-          allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
-          allowFullScreen: true,
-        };
-      }
-    });
   };
 }
