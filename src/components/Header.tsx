@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import cn from 'classnames';
@@ -18,6 +18,13 @@ type HeaderProps = {
 
 const Header = ({ className }: HeaderProps) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback((restoreFocus = false) => {
+    setMenuOpen(false);
+    if (restoreFocus) {
+      menuButton.current?.focus();
+    }
+  }, []);
 
   return (
     <header className={cn(className, style.headerWrapper)}>
@@ -25,8 +32,9 @@ const Header = ({ className }: HeaderProps) => {
         <Link className={style.homelink} href="/">
           <Image className={style.logo} src={logo} alt={`${info.name} – til forsiden`} loading="eager" />
         </Link>
-        <Navigation id="site-navigation" isOpen={isMenuOpen} onClose={() => setMenuOpen(false)} />
+        <Navigation id="site-navigation" isOpen={isMenuOpen} onClose={closeMenu} />
         <button
+          ref={menuButton}
           type="button"
           className={style.menuButton}
           aria-label="Meny"

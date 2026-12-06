@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import cn from 'classnames';
@@ -40,25 +40,53 @@ type NavigationProps = {
   id?: string;
   className?: string;
   isOpen: boolean;
-  onClose?: () => void;
+  /** Called to close the menu. `restoreFocus` asks for focus to go back to the button that opened it. */
+  onClose?: (restoreFocus?: boolean) => void;
 };
 
 export const Navigation = ({ id, className, isOpen, onClose }: NavigationProps) => {
   const currentPath = usePathname();
   const root = useRef<HTMLElement>(null);
+
+  // On phones the menu covers the page: move focus into it when it opens.
   useEffect(() => {
-    const listener = (event) => {
-      if (isOpen && root != event.target && root.current != null && !root.current.contains(event.target)) {
-        onClose && onClose();
+    if (isOpen) {
+      root.current?.querySelector<HTMLElement>('a, button')?.focus();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const onClick = (event: MouseEvent) => {
+      if (root.current != null && !root.current.contains(event.target as Node)) {
+        onClose?.();
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose?.(true);
+      }
+    };
+    // Moving focus anywhere but the menu or its button (by tabbing, say) closes it, so focus doesn't land
+    // on links hidden behind it.
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      if (!root.current?.contains(target) && target.getAttribute('aria-controls') !== id) {
+        onClose?.();
       }
     };
 
-    document.addEventListener('click', listener);
-
+    document.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('focusin', onFocusIn);
     return () => {
-      document.removeEventListener('click', listener);
+      document.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('focusin', onFocusIn);
     };
-  });
+  }, [id, isOpen, onClose]);
+
   return (
     <nav id={id} ref={root} className={cn(className, style.navigation, isOpen && style.open)}>
       <Image className={style.navtitle} src={logo} alt={info.name} width={64} />
@@ -68,7 +96,7 @@ export const Navigation = ({ id, className, isOpen, onClose }: NavigationProps) 
         <NavItem path="/kontakt" currentPath={currentPath} title={'Kontakt'} onClose={onClose} />
         <NavItem path="/opptak" currentPath={currentPath} title={'Opptak'} onClose={onClose} />
       </ul>
-      <button type="button" className={style.close} aria-label="Lukk meny" onClick={() => onClose && onClose()}>
+      <button type="button" className={style.close} aria-label="Lukk meny" onClick={() => onClose?.(true)}>
         <CloseIcon />
       </button>
     </nav>

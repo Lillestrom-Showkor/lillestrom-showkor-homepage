@@ -11,13 +11,21 @@
   width: 20rem;
   border-left: none;
   overflow-y: auto;
-  transition: right 300ms;
   background-color: colors.$brandBlue;
   padding: 0.5rem 4rem 0.5rem 1.5rem;
+
+  // Hidden, not just off-screen, so keyboard and screen reader users can't land on its links while it's
+  // closed. The visibility change waits for the slide-out to finish.
+  visibility: hidden;
+  transition:
+    right 300ms,
+    visibility 0s 300ms;
 
   &.open {
     right: 0;
     box-shadow: 0 0 1rem rgba(colors.$brandBrown, 0.5);
+    visibility: visible;
+    transition: right 300ms;
   }
 
   @media screen and (min-width: constants.$mobileMaxWidth) {
@@ -31,6 +39,8 @@
     overflow-y: hidden;
     background-color: transparent;
     padding: 0;
+    visibility: visible;
+    transition: none;
 
     &.open {
       right: -20rem;
