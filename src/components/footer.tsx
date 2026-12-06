@@ -4,6 +4,7 @@ import Image from 'next/image';
 
 import info from 'data/info.json';
 import NewTabLink from 'src/components/NewTabLink';
+import CopyrightYear from 'src/components/CopyrightYear';
 
 import style from 'src/styles/components/footer.module.scss';
 
@@ -37,7 +38,11 @@ const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps
     <footer className={cn(className, style.footer)}>
       <section className={style.content}>
         <section className={style.basedata}>
-          <span>{`${String.fromCodePoint(0x000a9)} ${process.env.BUILD_YEAR} - ${info.name}`}</span>
+          <span>
+            {`${String.fromCodePoint(0x000a9)} `}
+            <CopyrightYear />
+            {` - ${info.name}`}
+          </span>
           <span>{`Org. nr.: ${groupDigits(info.orgNumber)}`}</span>
           <span>{`Vipps: ${groupDigits(info.vippsNumber)}`}</span>
         </section>
