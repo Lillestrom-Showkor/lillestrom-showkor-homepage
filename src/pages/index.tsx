@@ -49,7 +49,8 @@ type IndexProps = {
 };
 
 // The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
-const FIRST_SECTION_ID = 'hvem-er-vi';
+const ABOUT_ID = 'hvem-er-vi';
+const EVENT_ID = 'arrangement';
 
 /**
  * Which side the image goes on and the background of each section shown, by its place on the page, so they
@@ -71,10 +72,12 @@ function timeAttribute(event: Pick<EventType, 'start' | 'timeUnknown'>): string 
 }
 
 function FeaturedEventSection({
+  id,
   featured: { event, over, others, post, image, index },
   imageLeft,
   className,
 }: {
+  id?: string;
   featured: FeaturedEventProps;
   imageLeft: boolean;
   className: string;
@@ -86,6 +89,7 @@ function FeaturedEventSection({
   const title = post?.title ?? event.name;
   return (
     <IndexLayoutSection
+      id={id}
       className={cn(style.featuredEvent, className)}
       imageSrc={image ?? eventFlower(index)}
       imageAlt={image?.alt ?? ''}
@@ -113,15 +117,19 @@ function FeaturedEventSection({
 }
 
 export default function Index({ featuredEvent, featuredPost }: IndexProps) {
+  // An event coming up goes first, as that's what most visitors look for then. In the week after it, the
+  // introduction comes first again.
+  const eventFirst = featuredEvent !== null && !featuredEvent.over;
   const sections = alternating([
+    eventFirst && 'event',
     'about',
-    featuredEvent !== null && 'event',
+    featuredEvent !== null && !eventFirst && 'event',
     featuredPost !== null && 'post',
     'booking',
     'join',
   ]);
   return (
-    <Layout className={style.index} skipTo={FIRST_SECTION_ID}>
+    <Layout className={style.index} skipTo={eventFirst ? EVENT_ID : ABOUT_ID}>
       <ContentMeta title={'Show, sang og glede på Romerike'} path={'/'} jsonLd={organizationJsonLd()} />
       <section className={cn(style.title, style.collage)}>
         <div className={style.content}>
@@ -138,8 +146,16 @@ export default function Index({ featuredEvent, featuredPost }: IndexProps) {
           sizes="100vw"
         />
       </section>
+      {featuredEvent && eventFirst && (
+        <FeaturedEventSection
+          id={EVENT_ID}
+          featured={featuredEvent}
+          imageLeft={sections.event.imageLeft}
+          className={sections.event.tint}
+        />
+      )}
       <IndexLayoutSection
-        id={FIRST_SECTION_ID}
+        id={ABOUT_ID}
         className={sections.about.tint}
         imageSrc={coverImg}
         imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
@@ -157,7 +173,7 @@ export default function Index({ featuredEvent, featuredPost }: IndexProps) {
           musikkglede!
         </p>
       </IndexLayoutSection>
-      {featuredEvent && (
+      {featuredEvent && !eventFirst && (
         <FeaturedEventSection
           featured={featuredEvent}
           imageLeft={sections.event.imageLeft}
