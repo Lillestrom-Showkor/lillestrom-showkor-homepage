@@ -3,6 +3,7 @@ import { join } from 'path';
 import { parse } from 'yaml';
 
 import type EventType from 'src/interfaces/event';
+import { withTimeZoneOffset } from './structuredData';
 
 const eventsDirectory = join(process.cwd(), 'data/events');
 
@@ -30,16 +31,34 @@ export function parseEvent(slug: string, data: unknown): EventType {
     throw new Error(`\`end\` ${where} must be a time like 2026-12-01T19:30, after \`start\``);
   }
   if (location === null) throw new Error(`\`location\` ${where} is missing`);
-  return { slug, name, start, end, location, address: text(fields.address), city: text(fields.city) };
+  const timeUnknown = fields.timeUnknown === true;
+  // Without quotes YAML reads a postal code as a number, and drops the leading zero of one in Oslo, like 0150.
+  const postalCode =
+    typeof fields.postalCode === 'number' ? String(fields.postalCode).padStart(4, '0') : text(fields.postalCode);
+  if (postalCode !== null && !/^\d{4}$/.test(postalCode)) {
+    throw new Error(`\`postalCode\` ${where} must be four digits, like 1473`);
+  }
+  return {
+    slug,
+    name,
+    start,
+    end,
+    timeUnknown,
+    location,
+    address: text(fields.address),
+    postalCode,
+    city: text(fields.city),
+  };
 }
 
 /**
  * Stops the build if two events have the same start time and place, which most likely means the same event was
- * added twice in the CMS.
+ * added twice in the CMS. Events without a time are left out, as their time is only a placeholder.
  */
 export function assertNoDuplicateEvents(events: EventType[]): void {
   const seen = new Map<string, string>();
   for (const event of events) {
+    if (event.timeUnknown) continue;
     const key = `${event.start}|${event.location.trim().toLowerCase()}`;
     const other = seen.get(key);
     if (other !== undefined) {
@@ -85,4 +104,66 @@ export function postsByEvent(posts: { slug: string; date: string; events: EventT
     }
   }
   return result;
+}
+
+/**
+ * When an event is over, in the site's time zone: its `end`, or midnight after the day it starts if it has no
+ * end. Without a time yet, midnight after the day it ends (or starts, without an end), as the times are
+ * placeholders.
+ */
+export function eventOver(event: Pick<EventType, 'start' | 'end' | 'timeUnknown'>): Date {
+  if (event.end !== null && !event.timeUnknown) return new Date(withTimeZoneOffset(event.end));
+  const nextDay = new Date(`${(event.end ?? event.start).slice(0, 10)}T00:00:00Z`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return new Date(withTimeZoneOffset(`${nextDay.toISOString().slice(0, 10)}T00:00`));
+}
+
+/**
+ * Splits events into those not over at `now`, soonest first, and those that are, newest first. `nextChange`
+ * is when the first upcoming event is over and moves to the past, or null if none are upcoming.
+ */
+export function splitEvents<T extends Pick<EventType, 'start' | 'end' | 'timeUnknown'>>(
+  events: T[],
+  now: Date,
+): { upcoming: T[]; past: T[]; nextChange: Date | null } {
+  const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const upcoming = byStart.filter((event) => eventOver(event) > now);
+  const past = byStart.filter((event) => eventOver(event) <= now).reverse();
+  const nextChange = upcoming
+    .map(eventOver)
+    .reduce<Date | null>((first, over) => (first === null || over < first ? over : first), null);
+  return { upcoming, past, nextChange };
+}
+
+/** How long after a show the next one can start and still belong to the same run. */
+const SHOW_RUN_MS = 7 * 24 * 60 * 60 * 1000;
+
+function startMs(event: Pick<EventType, 'start'>): number {
+  // Both are local times, so reading them as UTC gives the right difference.
+  return new Date(`${event.start}:00Z`).getTime();
+}
+
+/**
+ * Groups shows of the same event, so the events page can list them as one: events with the same name and place
+ * (ignoring case and spaces at the ends), each starting at most a week after the one before. A yearly event with
+ * the same name, like the open rehearsal, is its own group each year. The groups are ordered by their first
+ * show, and the shows in each by start.
+ */
+export function groupShows<T extends Pick<EventType, 'name' | 'location' | 'start'>>(events: T[]): T[][] {
+  const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const groups: T[][] = [];
+  const open = new Map<string, T[]>();
+  for (const event of byStart) {
+    const key = `${event.name.trim().toLowerCase()}|${event.location.trim().toLowerCase()}`;
+    const group = open.get(key);
+    const previous = group?.[group.length - 1];
+    if (group !== undefined && previous !== undefined && startMs(event) - startMs(previous) <= SHOW_RUN_MS) {
+      group.push(event);
+    } else {
+      const created = [event];
+      groups.push(created);
+      open.set(key, created);
+    }
+  }
+  return groups;
 }

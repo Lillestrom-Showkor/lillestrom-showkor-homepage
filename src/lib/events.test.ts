@@ -5,7 +5,16 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type EventType from 'src/interfaces/event';
 import { getPostSlugs, getPostBySlug } from './api';
-import { assertNoDuplicateEvents, getAllEvents, parseEvent, postsByEvent, resolvePostEvents } from './events';
+import {
+  assertNoDuplicateEvents,
+  eventOver,
+  getAllEvents,
+  groupShows,
+  parseEvent,
+  postsByEvent,
+  resolvePostEvents,
+  splitEvents,
+} from './events';
 import parseMarkdown from './markdown';
 
 const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
@@ -13,8 +22,10 @@ const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
   name: 'Julekonsert',
   start: '2026-12-01T18:00',
   end: null,
+  timeUnknown: false,
   location: 'Lillestrøm Torv',
   address: null,
+  postalCode: null,
   city: null,
   ...extra,
 });
@@ -44,6 +55,35 @@ describe('parseEvent', () => {
     expect(() => parseEvent('e', { name: 'Konsert', start: '2026-12-01T18:00' })).toThrow('`location` in event `e`');
   });
 
+  it('reads a postal code, also one written without quotes', () => {
+    const data = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet', postalCode: '1473' };
+    expect(parseEvent('e', data).postalCode).toBe('1473');
+    expect(parseEvent('e', { ...data, postalCode: 1473 }).postalCode).toBe('1473');
+  });
+
+  it('keeps the leading zero of a postal code read as a number', () => {
+    const data = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet', postalCode: 150 };
+    expect(parseEvent('e', data).postalCode).toBe('0150');
+  });
+
+  it('rejects a postal code that is not four digits', () => {
+    const data = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet', postalCode: '1473 Lørenskog' };
+    expect(() => parseEvent('e', data)).toThrow('`postalCode` in event `e` must be four digits');
+  });
+
+  it('reads whether the time is set', () => {
+    const data = { name: 'Konsert', start: '2026-12-01T00:00', location: 'Torvet' };
+    expect(parseEvent('e', data).timeUnknown).toBe(false);
+    expect(parseEvent('e', { ...data, timeUnknown: true }).timeUnknown).toBe(true);
+  });
+
+  it('keeps an end while the time is not set', () => {
+    // As saved by the CMS when the box is ticked on an event that has an end.
+    const data = { name: 'Konsert', start: '2026-12-14T17:30', end: '2026-12-14T18:30', location: 'Torvet' };
+    const parsed = parseEvent('e', { ...data, timeUnknown: true });
+    expect(parsed).toMatchObject({ end: '2026-12-14T18:30', timeUnknown: true });
+  });
+
   it('rejects an end before the start', () => {
     const data = { name: 'Konsert', start: '2026-12-01T18:00', end: '2026-12-01T17:00', location: 'Torvet' };
     expect(() => parseEvent('e', data)).toThrow('`end` in event `e`');
@@ -53,6 +93,11 @@ describe('parseEvent', () => {
 describe('assertNoDuplicateEvents', () => {
   it('allows the same place at different times', () => {
     expect(() => assertNoDuplicateEvents([event('a'), event('b', { start: '2026-12-09T18:00' })])).not.toThrow();
+  });
+
+  it('allows two events without a time at the same placeholder time and place', () => {
+    const noTime = { start: '2026-12-01T00:00', timeUnknown: true };
+    expect(() => assertNoDuplicateEvents([event('a', noTime), event('b', noTime)])).not.toThrow();
   });
 
   it('stops on two events with the same start and place, ignoring case', () => {
@@ -138,5 +183,116 @@ describe('the events and posts in data/', () => {
   it('load, and every link from a post points to an event', async () => {
     const events = getAllEvents();
     for (const slug of getPostSlugs()) await getPostBySlug(slug, events);
+  });
+});
+
+describe('eventOver', () => {
+  it('is the end time, in the site time zone', () => {
+    expect(eventOver(event('a', { end: '2026-12-01T19:30' }))).toEqual(new Date('2026-12-01T19:30:00+01:00'));
+  });
+
+  it('is midnight after the start day without an end', () => {
+    expect(eventOver(event('a'))).toEqual(new Date('2026-12-02T00:00:00+01:00'));
+  });
+
+  it('is midnight after the start day without a time, whatever the placeholder time', () => {
+    const noTime = event('a', { start: '2026-12-01T23:59', timeUnknown: true });
+    expect(eventOver(noTime)).toEqual(new Date('2026-12-02T00:00:00+01:00'));
+  });
+
+  it('ignores the end time without a time, but not the end day', () => {
+    const sameDay = event('a', { start: '2026-12-14T17:30', end: '2026-12-14T18:30', timeUnknown: true });
+    expect(eventOver(sameDay)).toEqual(new Date('2026-12-15T00:00:00+01:00'));
+    const laterDay = event('a', { start: '2026-12-12T00:00', end: '2026-12-14T00:00', timeUnknown: true });
+    expect(eventOver(laterDay)).toEqual(new Date('2026-12-15T00:00:00+01:00'));
+  });
+
+  it('uses summer time in summer', () => {
+    expect(eventOver(event('a', { start: '2026-08-18T18:30' }))).toEqual(new Date('2026-08-19T00:00:00+02:00'));
+  });
+
+  it('counts across months and years', () => {
+    expect(eventOver(event('a', { start: '2026-12-31T22:00' }))).toEqual(new Date('2027-01-01T00:00:00+01:00'));
+  });
+});
+
+describe('splitEvents', () => {
+  const early = event('early', { start: '2026-12-01T18:00', end: '2026-12-01T19:30' });
+  const middle = event('middle', { start: '2026-12-09T18:00' });
+  const late = event('late', { start: '2026-12-20T18:00' });
+
+  it('lists upcoming events soonest first and past events newest first', () => {
+    const { upcoming, past } = splitEvents([late, early, middle], new Date('2026-12-10T12:00:00+01:00'));
+    expect(upcoming.map((e) => e.slug)).toEqual(['late']);
+    expect(past.map((e) => e.slug)).toEqual(['middle', 'early']);
+  });
+
+  it('keeps an event upcoming while it is going on, and moves it to the past when it ends', () => {
+    expect(splitEvents([early], new Date('2026-12-01T19:29:00+01:00')).upcoming).toEqual([early]);
+    expect(splitEvents([early], new Date('2026-12-01T19:30:00+01:00')).past).toEqual([early]);
+  });
+
+  it('keeps an event without an end upcoming for the rest of its day', () => {
+    expect(splitEvents([middle], new Date('2026-12-09T23:59:00+01:00')).upcoming).toEqual([middle]);
+    expect(splitEvents([middle], new Date('2026-12-10T00:00:00+01:00')).past).toEqual([middle]);
+  });
+
+  it('gives when the first upcoming event is over as the next change', () => {
+    const { nextChange } = splitEvents([late, middle, early], new Date('2026-12-05T12:00:00+01:00'));
+    expect(nextChange).toEqual(new Date('2026-12-10T00:00:00+01:00'));
+  });
+
+  it('has no next change without upcoming events', () => {
+    expect(splitEvents([early], new Date('2027-01-01T00:00:00+01:00')).nextChange).toBeNull();
+  });
+});
+
+describe('groupShows', () => {
+  const show = (slug: string, start: string, extra: Partial<EventType> = {}) => event(slug, { start, ...extra });
+  const slugs = (groups: EventType[][]) => groups.map((group) => group.map((e) => e.slug));
+
+  it('groups shows with the same name and place, in order of start', () => {
+    const groups = groupShows([
+      show('sat-evening', '2027-03-13T19:00'),
+      show('fri', '2027-03-12T19:00'),
+      show('sat-day', '2027-03-13T15:00'),
+    ]);
+    expect(slugs(groups)).toEqual([['fri', 'sat-day', 'sat-evening']]);
+  });
+
+  it('ignores case and spaces at the ends of the name and place', () => {
+    const groups = groupShows([
+      show('a', '2027-03-12T19:00'),
+      show('b', '2027-03-13T19:00', { name: ' julekonsert', location: 'LILLESTRØM TORV ' }),
+    ]);
+    expect(slugs(groups)).toEqual([['a', 'b']]);
+  });
+
+  it('keeps events with another name or place apart', () => {
+    const groups = groupShows([
+      show('a', '2027-03-12T19:00'),
+      show('b', '2027-03-13T19:00', { name: 'Vårkonsert' }),
+      show('c', '2027-03-14T19:00', { location: 'Kulturhuset' }),
+    ]);
+    expect(slugs(groups)).toEqual([['a'], ['b'], ['c']]);
+  });
+
+  it('starts a new group when the next show is more than a week later', () => {
+    const groups = groupShows([
+      show('2026', '2026-08-18T18:30'),
+      show('2027', '2027-08-17T18:30'),
+      show('week-later', '2027-08-24T18:30'),
+      show('too-late', '2027-08-31T18:31'),
+    ]);
+    expect(slugs(groups)).toEqual([['2026'], ['2027', 'week-later'], ['too-late']]);
+  });
+
+  it('orders groups by their first show, with other events in between', () => {
+    const groups = groupShows([
+      show('run-2', '2027-03-14T19:00'),
+      show('other', '2027-03-13T12:00', { name: 'Vårkonsert' }),
+      show('run-1', '2027-03-12T19:00'),
+    ]);
+    expect(slugs(groups)).toEqual([['run-1', 'run-2'], ['other']]);
   });
 });

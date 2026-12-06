@@ -82,6 +82,7 @@ export const Navigation = ({ id, className, isOpen, onClose }: NavigationProps) 
       <ul className={style.menu}>
         <NavItem path="/" currentPath={currentPath} title={'Hjem'} onClose={onClose} />
         <NavItem path="/aktuelt" currentPath={currentPath} title={'Aktuelt'} onClose={onClose} />
+        <NavItem path="/arrangementer" currentPath={currentPath} title={'Arrangementer'} onClose={onClose} />
         <NavItem path="/kontakt" currentPath={currentPath} title={'Kontakt'} onClose={onClose} />
         <NavItem path="/opptak" currentPath={currentPath} title={'Opptak'} onClose={onClose} />
       </ul>

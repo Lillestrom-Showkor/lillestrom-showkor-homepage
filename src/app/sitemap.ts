@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: url('/'), lastModified: latestPostDate },
     ...aktueltPages,
+    { url: url('/arrangementer') },
     { url: url('/opptak') },
     { url: url('/kontakt') },
     ...posts,

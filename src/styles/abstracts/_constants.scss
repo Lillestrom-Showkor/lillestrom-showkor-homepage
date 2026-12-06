@@ -3,3 +3,6 @@ $mobileMaxWidth: 40rem;
 $twoColumnBreakpoint: 48rem;
 $maxWidth: 64rem;
 $maxWidthBreakpoint: 66rem;
+// From here the header shows the menu as a row instead of the menu button. The logo and the five menu items
+// need about 47rem; add some room when adding a menu item.
+$menuBreakpoint: 50rem;
