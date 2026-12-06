@@ -1,9 +1,15 @@
-import { Dela_Gothic_One } from 'next/font/google';
+import localFont from 'next/font/local';
 
-/** Brand heading font. Open-licensed, so next/font downloads it at build time and serves it from this site. */
-export const headingFont = Dela_Gothic_One({
+/**
+ * Brand heading font, Dela Gothic One (SIL Open Font License, see src/fonts/OFL.txt), served from this site.
+ * The file is Google Fonts' Latin subset, which covers Norwegian. Loading the font through next/font/google
+ * instead puts an @font-face rule for each of its 123 subsets, mostly Japanese, in the CSS every page waits for.
+ */
+export const headingFont = localFont({
+  src: '../fonts/DelaGothicOne-Regular-latin.woff2',
   weight: '400',
-  subsets: ['latin'],
+  style: 'normal',
+  display: 'swap',
   variable: '--font-heading',
 });
 
