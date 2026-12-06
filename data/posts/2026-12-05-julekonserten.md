@@ -1,13 +1,16 @@
 ---
 title: 'Bilder fra Julekonsert 2026'
-date: '2026-12-05'
+date: '2026-12-06'
 image: 'julekonsert_3.jpg'
 imageAlt: 'Lillestrøm Showkor synger i blått lys i Skårer kirke, med dirigenten foran og publikum i forgrunnen'
 events:
   - '2026-12-04-1900-lillestroem-showkors-julekonsert'
+expires: ''
 ---
 
 Fredag 4.desember kunne et tresifret antall besøkende høre Lillestrøm Showkor sette julestemningen på plass i Skårer Kirke. Her er noen av bildene som ble tatt av fotografen vår under konserten. De er komprimert for deling på nett, så kvaliteten er dessverre dårligere enn originalene.
+
+Bildene er tatt av fotograf Ole-Martin Løvåsen. Følg ham gjerne på Instagram ([@omblinkskudd](https://www.instagram.com/omblinkskudd)).
 
 :::galleri
 ![Hele koret på podiet med dirigenten foran og band og flygel til venstre](julekonsert_1.jpg)
