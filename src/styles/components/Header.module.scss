@@ -75,7 +75,7 @@
     margin: 0 1rem;
     height: 3rem;
 
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    @media screen and (min-width: constants.$menuBreakpoint) {
       display: none;
     }
   }

@@ -28,7 +28,7 @@
     transition: right 300ms;
   }
 
-  @media screen and (min-width: constants.$mobileMaxWidth) {
+  @media screen and (min-width: constants.$menuBreakpoint) {
     position: static;
     flex: 0 0 auto;
     width: initial;
@@ -49,7 +49,7 @@
   }
 
   .navtitle {
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    @media screen and (min-width: constants.$menuBreakpoint) {
       display: none;
     }
 
@@ -85,7 +85,7 @@
       }
     }
 
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    @media screen and (min-width: constants.$menuBreakpoint) {
       font-size: 1.25rem;
       flex-direction: row;
       gap: 2.5rem;
@@ -109,7 +109,7 @@
       height: 100%;
     }
 
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    @media screen and (min-width: constants.$menuBreakpoint) {
       display: none;
     }
   }
