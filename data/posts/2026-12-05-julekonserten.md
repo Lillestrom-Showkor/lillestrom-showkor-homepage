@@ -7,7 +7,7 @@ events:
   - '2026-12-04-1900-lillestroem-showkors-julekonsert'
 ---
 
-Fredag 4.desember kunne et tresifret antall besøkende høre Lillestrøm Showkor sette julestemningen på plass i Skårer Kirke. Her er noen av bildene som ble tatt av fotografen vår under konserten. De er dessverre komprimert for deling på nett, så kvaliteten er dessverre dårligere enn originalene.
+Fredag 4.desember kunne et tresifret antall besøkende høre Lillestrøm Showkor sette julestemningen på plass i Skårer Kirke. Her er noen av bildene som ble tatt av fotografen vår under konserten. De er komprimert for deling på nett, så kvaliteten er dessverre dårligere enn originalene.
 
 :::galleri
 ![Hele koret på podiet med dirigenten foran og band og flygel til venstre](julekonsert_1.jpg)
