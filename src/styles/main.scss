@@ -6,6 +6,12 @@
   box-sizing: border-box;
 }
 
+// Always keep room for the scrollbar, so the layout doesn't shift sideways between pages that scroll and pages
+// that don't. Browsers with overlay scrollbars (most phones, macOS by default) take no room either way.
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: 'Cabinet Grotesk', system-ui, sans-serif;
   color: colors.$text;
