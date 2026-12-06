@@ -33,7 +33,7 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageA
         />
       </Link>
       <h2 className={style.title}>
-        <Link as={`/posts/${slug}`} href="/posts/[slug]" aria-label={title}>
+        <Link as={`/posts/${slug}`} href="/posts/[slug]">
           {title}
         </Link>
       </h2>

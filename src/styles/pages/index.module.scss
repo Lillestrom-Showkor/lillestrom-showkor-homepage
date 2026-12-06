@@ -52,6 +52,8 @@
       text-align: center;
       font-size: 1.5rem;
       font-weight: bold;
+      // Uppercase in CSS: some screen readers spell out words written in capitals.
+      text-transform: uppercase;
       margin: 1rem 0;
     }
   }
@@ -64,6 +66,7 @@
       text-align: center;
       font-size: 1.5rem;
       font-weight: bold;
+      text-transform: uppercase;
       margin: 1rem 0;
     }
   }

@@ -59,14 +59,16 @@ export default function Index({ latestPost }: IndexProps) {
           imageAlt={latestPost?.imageAlt ?? latestPost?.title}
           imageLeft={true}
           title={
-            <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
+            <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]">
               {latestPost!.title}
             </Link>
           }
         >
           <p>{latestPost!.excerpt}</p>
-          <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
+          <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]">
             {'Les mer...'}
+            {/* Says which post, for screen readers; the visible words come first, for voice control. */}
+            <span className="visually-hidden">{` om ${latestPost!.title}`}</span>
           </Link>
         </IndexLayoutSection>
       )}
@@ -89,8 +91,8 @@ export default function Index({ latestPost }: IndexProps) {
           Er du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler
           av koret, gitt at repertoaret vårt passer. Ta kontakt, så forsøker vi å finne noe som passer!
         </p>
-        <Link as={`/kontakt`} href="/kontakt" aria-label={'Kontakt Lillestrøm Showkor'} className={style.bookLink}>
-          {'BOOKING'}
+        <Link as={`/kontakt`} href="/kontakt" className={style.bookLink}>
+          {'Booking'}
         </Link>
       </IndexLayoutSection>
       <IndexLayoutSection
@@ -106,8 +108,8 @@ export default function Index({ latestPost }: IndexProps) {
           for alle som ønsker å synge i et sosialt og kreativt miljø.
         </p>
         <p>Gå til opptakssiden vår og registrer deg, så kontakter vi deg for mulig prøvesang eller åpen øvelse!</p>
-        <Link as={`/opptak`} href="/opptak" aria-label={'Bli med i Lillestrøm Showkor'} className={style.joinLink}>
-          {'OPPTAK'}
+        <Link as={`/opptak`} href="/opptak" className={style.joinLink}>
+          {'Opptak'}
         </Link>
       </IndexLayoutSection>
     </Layout>
