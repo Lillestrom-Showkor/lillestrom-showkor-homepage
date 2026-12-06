@@ -41,17 +41,28 @@ Mer tekst ...
 
 ### Konserter og arrangementer
 
-Forteller innlegget om en konsert eller åpen øvelse, kan du legge dem til under `events` i frontmatter (i CMS-et: «Arrangementer»). Da får Google vite dato og sted, og kan vise arrangementet i søkeresultatene. Tidspunkt skrives i norsk tid, og `name`, `end`, `address` og `city` er valgfrie (uten `city` brukes Lillestrøm):
+Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.yml` (startdatoen og navnet). I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address` og `city` er valgfrie (uten `city` brukes Lillestrøm):
+
+```yaml
+name: 'Julekonsert'
+start: '2026-12-01T18:00'
+end: '2026-12-01T19:30'
+location: 'Konsertsalen'
+address: 'Eksempelgata 1'
+city: 'Lillestrøm'
+```
+
+Et innlegg kobles til arrangementene det forteller om med en liste over filnavnene (uten `.yml`) under `events` i frontmatter. Da får Google vite dato og sted, og kan vise arrangementet i søkeresultatene:
 
 ```yaml
 events:
-  - name: 'Julekonsert'
-    start: '2026-12-01T18:00'
-    end: '2026-12-01T19:30'
-    location: 'Konsertsalen'
-    address: 'Eksempelgata 1'
-    city: 'Lillestrøm'
+  - '2026-12-01-julekonsert'
 ```
+
+- Koblingen lagres bare i innlegget. Hvilke innlegg som hører til et arrangement, regnes ut når siden bygges (`getAllEventsWithPosts` i `src/lib/api.ts`).
+- Et arrangement kan høre til flere innlegg, og et innlegg kan ha flere arrangementer.
+- I CMS-et velger du arrangementer i feltet «Arrangementer» i innlegget. Finnes ikke arrangementet ennå, kan du lage det der uten å forlate innlegget, og arrangementer kan også redigeres derfra. Det lagres sammen med innlegget, i samme pull request.
+- Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, eller hvis to arrangementer har samme starttid og sted (da er det trolig lagt inn to ganger).
 
 ### Innlegget på forsiden
 

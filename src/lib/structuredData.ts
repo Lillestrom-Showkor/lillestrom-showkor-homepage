@@ -69,7 +69,7 @@ export function postJsonLd(post: Omit<PostType, 'content'>) {
   };
   const events = post.events.map((event) => ({
     '@type': 'Event',
-    name: event.name ?? post.title,
+    name: event.name,
     description: post.excerpt,
     image,
     url,

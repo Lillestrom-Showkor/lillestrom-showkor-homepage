@@ -77,41 +77,16 @@ collections:
         required: false
       - name: events
         label: Arrangementer
-        label_singular: Arrangement
         hint: >-
-          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Google kan vise dem med dato og sted i
-          søkeresultatene.
-        widget: list
+          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Velg et arrangement som finnes, eller lag et nytt
+          herfra. Google kan vise dem med dato og sted i søkeresultatene.
+        widget: relation
+        collection: events
+        multiple: true
         required: false
-        summary: '{{fields.start}} – {{fields.location}}'
-        fields:
-          - name: name
-            label: Navn
-            hint: Valgfritt. Uten navn brukes tittelen på innlegget.
-            widget: string
-            required: false
-          - name: start
-            label: Starter
-            widget: datetime
-            format: YYYY-MM-DDTHH:mm
-          - name: end
-            label: Slutter
-            widget: datetime
-            format: YYYY-MM-DDTHH:mm
-            required: false
-          - name: location
-            label: Sted
-            hint: For eksempel Lillestrøm kultursenter.
-            widget: string
-          - name: address
-            label: Gateadresse
-            widget: string
-            required: false
-          - name: city
-            label: By
-            hint: Valgfritt. Lillestrøm hvis tomt.
-            widget: string
-            required: false
+        value_field: '{{slug}}'
+        display_fields: ['{{start}} – {{name}} ({{location}})']
+        search_fields: [name, location, start]
       - name: expires
         label: Vises på forsiden til og med
         hint: >-
@@ -125,6 +100,46 @@ collections:
         label: Tekst
         widget: markdown
         editor_components: [image, youtube]
+
+  - name: events
+    label: Arrangementer
+    label_singular: Arrangement
+    folder: data/events
+    extension: yml
+    format: yaml
+    create: true
+    # The file name is the start date and the name, like `2026-12-01-julekonsert.yml`. Posts link to events by it.
+    identifier_field: name
+    slug: "{{fields.start | date('YYYY-MM-DD')}}-{{slug}}"
+    summary: '{{start}} – {{name}} ({{location}})'
+    sortable_fields: [start, name]
+    fields:
+      - name: name
+        label: Navn
+        hint: For eksempel «Julekonsert på Lillestrøm Torv».
+        widget: string
+      - name: start
+        label: Starter
+        widget: datetime
+        format: YYYY-MM-DDTHH:mm
+      - name: end
+        label: Slutter
+        widget: datetime
+        format: YYYY-MM-DDTHH:mm
+        required: false
+      - name: location
+        label: Sted
+        hint: For eksempel Lillestrøm kultursenter.
+        widget: string
+      - name: address
+        label: Gateadresse
+        widget: string
+        required: false
+      - name: city
+        label: By
+        hint: Valgfritt. Lillestrøm hvis tomt.
+        widget: string
+        required: false
 
 output:
   yaml:
