@@ -3,6 +3,8 @@ import cn from 'classnames';
 import Image from 'next/image';
 
 import info from 'data/info.json';
+import NewTabLink from 'src/components/NewTabLink';
+import CopyrightYear from 'src/components/CopyrightYear';
 
 import style from 'src/styles/components/footer.module.scss';
 
@@ -19,10 +21,10 @@ type FooterLinkProps = {
 // The icons are shown at 1rem (see footer.module.scss); 32px covers high-density screens.
 const FooterLink = ({ label, url, icon }: FooterLinkProps) => (
   <span className={style.footerLink}>
-    <a href={url} target={'_blank'}>
+    <NewTabLink href={url}>
       <Image src={icon} alt={''} width={32} height={32} />
       {label}
-    </a>
+    </NewTabLink>
   </span>
 );
 
@@ -36,7 +38,11 @@ const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps
     <footer className={cn(className, style.footer)}>
       <section className={style.content}>
         <section className={style.basedata}>
-          <span>{`${String.fromCodePoint(0x000a9)} ${process.env.BUILD_YEAR} - ${info.name}`}</span>
+          <span>
+            {`${String.fromCodePoint(0x000a9)} `}
+            <CopyrightYear />
+            {` - ${info.name}`}
+          </span>
           <span>{`Org. nr.: ${groupDigits(info.orgNumber)}`}</span>
           <span>{`Vipps: ${groupDigits(info.vippsNumber)}`}</span>
         </section>

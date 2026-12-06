@@ -10,8 +10,7 @@
   .header {
     flex: 0 0 auto;
     align-self: stretch;
-    border-bottom: 1px solid grey;
-    padding: 0 1rem;
+    padding: 0 constants.$pagePadding;
   }
 
   .nav {
@@ -22,7 +21,7 @@
   main {
     flex: 1 1 auto;
     position: relative;
-    overflow: auto;
+    overflow-wrap: break-word;
 
     width: 100%;
     transition-property: padding;
@@ -44,7 +43,7 @@
   align-items: center;
 
   .innerSection {
-    padding: 1rem;
+    padding: 1rem constants.$pagePadding;
     transition-property: padding;
     transition-duration: 200ms;
 
@@ -70,7 +69,10 @@
     @media screen and (min-width: constants.$maxWidthBreakpoint) {
       padding: 1rem 0;
       max-width: constants.$maxWidth;
+    }
 
+    @media screen and (min-width: constants.$twoColumnBreakpoint) {
+      width: 100%;
       display: grid;
       grid-template-columns: 1fr auto;
       grid-template-rows: auto 1fr;

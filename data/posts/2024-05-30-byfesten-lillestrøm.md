@@ -2,6 +2,7 @@
 title: 'Lillestrøm Showkor opptrer på Byfesten i Lillestrøm'
 date: '2024-05-30'
 image: '/images/connect-white-winter-hymnal.jpg'
+imageAlt: 'Lillestrøm Showkor synger på scenen i fargerike jakker'
 ---
 
 Har du lyst til å se på Lillestrøm Showkor? Da har du sjansen på Byfesten i Lillestrøm fredag 13.juni klokken 18. Vi håper å se deg der!

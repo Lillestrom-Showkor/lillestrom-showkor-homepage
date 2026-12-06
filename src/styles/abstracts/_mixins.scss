@@ -1,4 +1,5 @@
 @use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/_colors' as colors;
 
 @mixin content-wrapper-row {
   display: grid;
@@ -13,6 +14,28 @@
   grid-column: 1;
   @media screen and (min-width: constants.$maxWidthBreakpoint) {
     grid-column: 2;
+  }
+}
+
+/// A button that shows only an icon: undoes the site's pill-shaped button style (see base/form.scss).
+@mixin icon-button {
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 0.25rem;
+  background: none;
+  color: colors.$text;
+  cursor: pointer;
+
+  &:hover,
+  &:active {
+    background: none;
+  }
+
+  // Brown, because orange is under the 3:1 a focus ring needs against the light blue header.
+  &:focus-visible {
+    outline: 2px solid colors.$text;
+    outline-offset: 2px;
   }
 }
 

@@ -6,12 +6,15 @@
   }
 
   .meta {
-    font-weight: 200;
+    font-weight: 400;
     margin-bottom: 2rem;
   }
 
+  // Images and videos keep their shape as they shrink to fit narrow screens.
   .image {
     max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
     display: block;
     margin: 0 auto;
     object-fit: cover;
@@ -22,5 +25,7 @@
     margin: 0 auto;
     border: none;
     max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 }

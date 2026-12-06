@@ -2,6 +2,7 @@
 title: 'Livet i Lillestrøm Showkor'
 date: '2024-06-21'
 image: '/images/koret.jpg'
+imageAlt: 'Svart-hvitt-bilde av korister som står i ring og varmer opp i et øvingslokale'
 ---
 
 Mange lurer på hvordan det er å være med i koret vårt og vil gjerne vite litt mer før de kaster seg ut i prøvesang. Det forstår vi godt, så vi skal forsøke å gi et lite innblikk i livet i Lillestrøm Showkor.

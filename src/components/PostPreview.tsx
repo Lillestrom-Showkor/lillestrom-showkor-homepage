@@ -14,27 +14,33 @@ type Props = {
   date: string;
   excerpt: string;
   slug: string;
+  imageAlt: string | null;
+  /** The level of the title's heading: 2 in a list of posts, 3 in a section about something else. */
+  headingLevel?: 2 | 3;
 };
 
-const PostPreview = ({ className, title, coverImage, date, excerpt, slug }: Props) => {
+const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageAlt, headingLevel = 2 }: Props) => {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <section className={cn(className, style.postPreview)}>
-      <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" aria-label={title}>
+      {/* A bigger target for mouse and touch. Keyboard and screen reader users get the title link below, which
+          goes to the same post, instead of meeting the link twice. */}
+      <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" tabIndex={-1} aria-hidden="true">
         <Image
           className={style.image}
-          title={title}
           src={coverImage}
           width={360}
           height={270}
-          alt={title}
-          sizes={'(min-width: 40rem) 22rem, 40rem'}
+          alt={imageAlt ?? title}
+          // Full width on phones, then 40% of the column up to 22rem (see PostPreview.module.scss).
+          sizes={'(min-width: 55rem) 22rem, (min-width: 40rem) 40vw, 100vw'}
         />
       </Link>
-      <h2 className={style.title}>
-        <Link as={`/posts/${slug}`} href="/posts/[slug]" aria-label={title}>
+      <Heading className={style.title}>
+        <Link as={`/posts/${slug}`} href="/posts/[slug]">
           {title}
         </Link>
-      </h2>
+      </Heading>
       <span className={style.meta}>{formatDate(date)}</span>
       <p className={style.excerpt}>{excerpt}</p>
     </section>

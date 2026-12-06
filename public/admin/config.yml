@@ -14,6 +14,13 @@ backend:
 
 site_url: https://lillestromshowkor.no
 
+# The site's own icon, used by Sveltia as the favicon, on the login page and in the header.
+logo:
+  src: /favicon/android-chrome-512x512.png
+
+# Shown on the login page and in the browser tab, instead of "Sveltia CMS".
+app_title: Lillestrøm Showkor Admin
+
 # Every new or edited post gets its own `cms/...` branch and pull request. Publishing merges it.
 publish_mode: editorial_workflow
 
@@ -40,7 +47,8 @@ collections:
     create: true
     # Matches the existing `YYYY-MM-DD-slug.md` filenames. The date comes from the `date` field.
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    summary: '{{date}} – {{title}}'
+    # Dates as people write them in Norway. The stored value stays `YYYY-MM-DD`.
+    summary: "{{date | date('DD.MM.YYYY')}} – {{title}}"
     # Each post's images go in their own folder, as described in the README. Paths are written as
     # absolute `/images/posts/<slug>/file.jpg`, which src/lib/markdown.ts accepts as is.
     media_folder: /public/images/posts/{{filename}}
@@ -61,47 +69,175 @@ collections:
         hint: Valgfritt. Uten forsidebilde brukes det første bildet i teksten.
         widget: image
         required: false
+      - name: imageAlt
+        label: Bildebeskrivelse
+        hint: >-
+          Valgfritt. Beskriv forsidebildet kort for de som ikke ser det, for eksempel «Koret synger på scenen i
+          fargerike jakker». Brukes også av Google. Uten beskrivelse brukes tittelen.
+        widget: string
+        required: false
       - name: events
         label: Arrangementer
-        label_singular: Arrangement
         hint: >-
-          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Google kan vise dem med dato og sted i
-          søkeresultatene.
-        widget: list
+          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Velg et arrangement som finnes, eller lag et nytt
+          herfra. Google kan vise dem med dato og sted i søkeresultatene.
+        widget: relation
+        collection: events
+        multiple: true
         required: false
-        summary: '{{fields.start}} – {{fields.location}}'
-        fields:
-          - name: name
-            label: Navn
-            hint: Valgfritt. Uten navn brukes tittelen på innlegget.
-            widget: string
-            required: false
-          - name: start
-            label: Starter
-            widget: datetime
-            format: YYYY-MM-DDTHH:mm
-          - name: end
-            label: Slutter
-            widget: datetime
-            format: YYYY-MM-DDTHH:mm
-            required: false
-          - name: location
-            label: Sted
-            hint: For eksempel Lillestrøm kultursenter.
-            widget: string
-          - name: address
-            label: Gateadresse
-            widget: string
-            required: false
-          - name: city
-            label: By
-            hint: Valgfritt. Lillestrøm hvis tomt.
-            widget: string
-            required: false
+        value_field: '{{slug}}'
+        display_fields: ['{{start}} – {{name}} ({{location}})']
+        search_fields: [name, location, start]
+      - name: expires
+        label: Vises på forsiden til og med
+        hint: >-
+          Valgfritt. Forsiden viser det nyeste innlegget som ikke har gått ut. Uten dato vises innlegget til og med
+          dagen for det siste arrangementet etter innleggets dato, eller i 90 dager hvis det ikke har noen senere
+          arrangementer (for eksempel et innlegg skrevet etter konserten).
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
       - name: body
         label: Tekst
         widget: markdown
-        editor_components: [image, youtube]
+        editor_components: [image, gallery, youtube]
+
+  - name: events
+    label: Arrangementer
+    label_singular: Arrangement
+    folder: data/events
+    extension: yml
+    format: yaml
+    create: true
+    # The file name is the start date and time and the name, like `2027-03-14-1500-varkonsert.yml`, so two shows
+    # the same day get different names. Posts link to events by it. Events from before December 2026 have only
+    # the date, like `2026-12-01-julekonsert.yml`.
+    identifier_field: name
+    slug: "{{fields.start | date('YYYY-MM-DD-HHmm')}}-{{slug}}"
+    # Each event's pictures go in their own folder, like posts' do.
+    media_folder: /public/images/events/{{filename}}
+    public_folder: /images/events/{{filename}}
+    preview_path: arrangementer/{{filename}}
+    # Dates and times as people write them in Norway. The stored value stays `YYYY-MM-DDTHH:mm`. An event
+    # without a time shows its placeholder time, so the list says so.
+    summary: "{{start | date('DD.MM.YYYY HH:mm')}} – {{name}} ({{location}}){{timeUnknown | ternary(' – klokkeslett kommer', '')}}"
+    sortable_fields: [start, name]
+    fields:
+      - name: name
+        label: Navn
+        hint: For eksempel «Julekonsert på Lillestrøm Torv».
+        widget: string
+      - name: start
+        label: Starter
+        widget: datetime
+        format: YYYY-MM-DDTHH:mm
+      - name: timeUnknown
+        label: Klokkeslett ikke bestemt ennå
+        hint: >-
+          Kryss av hvis datoen er klar, men ikke klokkeslettet. Velg datoen over med et hvilket som helst klokkeslett:
+          siden viser «klokkeslett kommer», og Google får bare datoen. Er «Slutter» fylt ut, teller bare datoen der
+          også. Fjern krysset når klokkeslettet er klart. To forestillinger samme dag uten klokkeslett må ha ulikt klokkeslett over, for
+          eksempel 00:00 og 00:01, så filene får ulike navn.
+        widget: boolean
+        default: false
+        required: false
+      - name: end
+        label: Slutter
+        hint: Valgfritt. Uten klokkeslett (krysset over) teller bare datoen.
+        widget: datetime
+        format: YYYY-MM-DDTHH:mm
+        required: false
+      - name: location
+        label: Sted
+        hint: For eksempel Lillestrøm kultursenter.
+        widget: string
+      - name: address
+        label: Gateadresse
+        hint: Valgfritt. Bare gate og nummer, for eksempel «Løkenåsveien 35». Postnummer og by har egne felt.
+        widget: string
+        required: false
+        # No comma and no postal code with a place after it, which belong in the fields below.
+        pattern: ['^(?!.*\d{4}\s+\D+$)[^,]*$', 'Skriv bare gate og nummer. Postnummer og by har egne felt.']
+      - name: postalCode
+        label: Postnummer
+        hint: Valgfritt. Fire siffer, for eksempel 1473.
+        widget: string
+        required: false
+        pattern: ['^(\d{4})?$', 'Postnummeret skal være fire siffer.']
+      - name: city
+        label: By
+        hint: Valgfritt. Lillestrøm hvis tomt.
+        widget: string
+        required: false
+      - name: description
+        label: Beskrivelse
+        hint: >-
+          Valgfritt. Hva arrangementet handler om, vist på arrangementets egen side. Første avsnitt brukes også når
+          siden deles og i Google. Innlegg som lenker til arrangementet vises under beskrivelsen.
+        widget: markdown
+        required: false
+        editor_components: []
+      - name: image
+        label: Bilde
+        hint: Valgfritt. For eksempel en plakat, vist øverst på arrangementets side og når siden deles.
+        widget: image
+        required: false
+      - name: imageAlt
+        label: Bildebeskrivelse
+        hint: Valgfritt. Beskriv bildet kort for de som ikke ser det. Uten beskrivelse brukes navnet.
+        widget: string
+        required: false
+      - name: ticketUrl
+        label: Billettlenke
+        hint: Valgfritt. Adressen der man kjøper billetter, for eksempel hos Ticketmaster eller Hoopla.
+        widget: string
+        required: false
+        pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+      - name: ticketSale
+        label: Billettsalg
+        hint: >-
+          Valgfritt. «Kjøpes på stedet» kan brukes sammen med billettlenken over. «Utsolgt» skjuler knappen til
+          billettlenken. Velg «Ingen billettsalg» for arrangementer det ikke selges billetter til, for eksempel lukkede
+          arrangementer. Med «Ingen billett nødvendig» eller «Ingen billettsalg» må billettlenken være tom. Når
+          arrangementet er over, vises ikke noe om billetter.
+        widget: select
+        required: false
+        options:
+          - label: Kjøpes på stedet
+            value: venue
+          - label: Ingen billett nødvendig
+            value: free
+          - label: Utsolgt
+            value: soldOut
+          - label: Ingen billettsalg
+            value: notSold
+      - name: prices
+        label: Priser
+        label_singular: Pris
+        hint: >-
+          Valgfritt. Én rad for hver pris, for eksempel «Voksne» 250 og «Barn under 16» 100. Uten gruppe gjelder prisen
+          alle. 0 vises som gratis. Vises ikke når arrangementet er utsolgt eller over.
+        widget: list
+        required: false
+        summary: '{{group}} {{amount}} kr'
+        fields:
+          - name: group
+            label: Gruppe
+            hint: Valgfritt. For eksempel «Voksne», «Barn under 16» eller «Medlemmer i NFU».
+            widget: string
+            required: false
+          - name: amount
+            label: Pris i kroner
+            widget: number
+            value_type: int
+            min: 0
+      - name: facebookUrl
+        label: Facebook-arrangement
+        hint: Valgfritt. Adressen til arrangementet på Facebook.
+        widget: string
+        required: false
+        pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
 
 output:
   yaml:

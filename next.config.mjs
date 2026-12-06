@@ -11,8 +11,26 @@ const nextConfig = {
     define: {
       // The year the site was built, for the footer's copyright. Replaced once at build so the prerendered
       // HTML and the browser agree, instead of each calling new Date() and differing over New Year.
+      // src/components/CopyrightYear.tsx then shows the current year once the page has loaded.
       'process.env.BUILD_YEAR': String(new Date().getFullYear()),
     },
+  },
+  // The main page is generated again on the server when its featured post expires (ISR), and the events page
+  // when an event is over. They then read the posts, events and images' sizes from disk. Make sure those files
+  // are deployed with them.
+  outputFileTracingIncludes: {
+    '/': ['./data/posts/**/*', './data/events/**/*', './public/images/**/*'],
+    '/arrangementer': ['./data/posts/**/*', './data/events/**/*', './public/images/**/*'],
+  },
+  // The pages moved to Norwegian addresses in December 2026. Keep these so old links and search results work.
+  async redirects() {
+    return [
+      { source: '/join', destination: '/opptak', permanent: true },
+      { source: '/contact', destination: '/kontakt', permanent: true },
+      { source: '/blog', destination: '/aktuelt', permanent: true },
+      // The first page of posts is /aktuelt itself, so it has one address.
+      { source: '/aktuelt/side/1', destination: '/aktuelt', permanent: true },
+    ];
   },
   // The CMS is a static page in public/admin. Next doesn't serve index.html for a folder path.
   async rewrites() {

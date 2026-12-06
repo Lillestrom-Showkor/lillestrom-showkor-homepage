@@ -14,6 +14,7 @@ I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen d
 title: 'Julekonsert 2026'
 date: '2026-12-01'
 image: 'forside.jpg' # valgfritt
+imageAlt: 'Koret på scenen' # valgfritt, beskriver forsidebildet
 ---
 
 Teksten i innlegget ...
@@ -26,6 +27,7 @@ Mer tekst ...
 ```
 
 - `image` i frontmatter er bildet øverst i innlegget, og forsidebildet i lister og når innlegget deles i sosiale medier.
+- `imageAlt` beskriver forsidebildet for de som ikke ser det (skjermlesere og Google). Uten den brukes tittelen.
 - Uten `image` brukes det første bildet i teksten som forsidebilde, og ingen bilde vises øverst i innlegget. Har innlegget ingen bilder i det hele tatt, brukes standardbildet som er satt i `defaultPostImage` i `data/info.json` (nå logoen).
 - Bilder som brukes flere steder (i flere innlegg eller andre steder på siden) legges i `public/images/` og hentes med hele stien, som starter med `/`. Da trenger de bare å lastes opp én gang:
 
@@ -37,19 +39,66 @@ Mer tekst ...
 
 - Bildene optimaliseres med `next/image`. Et bilde som ikke finnes, stopper bygget med en feilmelding.
 
+### Bildegalleri
+
+Mange bilder, for eksempel fra en konsert, kan samles i et galleri i stedet for å stå under hverandre. Galleriet viser bildene som små bilder i rader, og et klikk åpner dem i stor visning, der man kan bla med piltastene, knappene eller ved å sveipe. De store bildene lastes ikke før de åpnes.
+
+```md
+:::galleri
+![Koret på scenen](scenen.jpg)
+![Publikum synger med](publikum.jpg 'Allsang til slutt')
+:::
+```
+
+- Galleriet kan bare inneholde bilder, ett per linje.
+- Alle bildene må ha en beskrivelse (alt-tekst) mellom `[` og `]`. Et bilde uten, stopper bygget.
+- Teksten i anførselstegn er valgfri, og vises under bildet i stor visning.
+- Et innlegg kan ha flere gallerier.
+- I CMS-et settes det inn med «Bildegalleri» i Sett inn-menyen. Under «Velg flere bilder» kan mange bilder velges eller lastes opp på én gang. De legges til i galleriet uten beskrivelse, så husk å skrive en for hvert bilde under «Bilder».
+
 ### Konserter og arrangementer
 
-Forteller innlegget om en konsert eller åpen øvelse, kan du legge dem til under `events` i frontmatter (i CMS-et: «Arrangementer»). Da får Google vite dato og sted, og kan vise arrangementet i søkeresultatene. Tidspunkt skrives i norsk tid, og `name`, `end`, `address` og `city` er valgfrie (uten `city` brukes Lillestrøm):
+Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-TTMM-slug.yml` (startdato, klokkeslett og navnet), så to forestillinger samme dag får hvert sitt navn. Eldre arrangementer har bare datoen i navnet, `ÅÅÅÅ-MM-DD-slug.yml`. I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
+
+Er datoen klar, men ikke klokkeslettet, settes `timeUnknown: true` (i CMS-et «Klokkeslett ikke bestemt ennå»). Da teller bare datoene i `start` og `end`: siden viser «klokkeslett kommer», og Google får bare datoene. `end` kan stå tom, eller beholde en sluttid som brukes igjen når krysset fjernes. Filnavnet beholder klokkeslettet det ble laget med, også når det riktige klokkeslettet legges inn:
+
+```yaml
+name: 'Julekonsert'
+start: '2026-12-01T18:00'
+end: '2026-12-01T19:30'
+location: 'Konsertsalen'
+address: 'Eksempelgata 1'
+postalCode: '2000'
+city: 'Lillestrøm'
+```
+
+Et innlegg kobles til arrangementene det forteller om med en liste over filnavnene (uten `.yml`) under `events` i frontmatter. Da får Google vite dato og sted, og kan vise arrangementet i søkeresultatene:
 
 ```yaml
 events:
-  - name: 'Julekonsert'
-    start: '2026-12-01T18:00'
-    end: '2026-12-01T19:30'
-    location: 'Konsertsalen'
-    address: 'Eksempelgata 1'
-    city: 'Lillestrøm'
+  - '2026-12-01-julekonsert'
 ```
+
+- Koblingen lagres bare i innlegget. Hvilke innlegg som hører til et arrangement, regnes ut når siden bygges (`getAllEventsWithPosts` i `src/lib/api.ts`).
+- Et arrangement kan høre til flere innlegg, og et innlegg kan ha flere arrangementer.
+- I CMS-et velger du arrangementer i feltet «Arrangementer» i innlegget. Finnes ikke arrangementet ennå, kan du lage det der uten å forlate innlegget, og arrangementer kan også redigeres derfra. Det lagres sammen med innlegget, i samme pull request.
+- Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, eller hvis to arrangementer har samme starttid og sted (da er det trolig lagt inn to ganger).
+
+Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren når det skjer, så det trengs ingen ny deploy. Bare de 10 nyeste tidligere arrangementene vises, i kort form med dato og navn. Flere forestillinger av samme arrangement (samme navn og sted, høyst en uke mellom hver) vises samlet, med alle tidspunktene. Lag én fil per forestilling. Kommende arrangementer vises med blomsten fra logoen, i oransje, rosa, blå og grønn etter tur (`src/components/EventArt.tsx`).
+
+Kommende arrangementer har også data for Google på `/arrangementer`, også de som ikke har noe innlegg. Beskrivelse og bilde hentes fra det nyeste innlegget om arrangementet. Uten innlegg brukes delingsbildet og ingen beskrivelse, og arrangementet lenkes til sin plass på siden (`/arrangementer#<filnavn>`).
+
+### Innlegget på forsiden
+
+Forsiden viser det nyeste innlegget som ikke har gått ut. Har alle gått ut, vises ingen innlegg der. Et innlegg vises til og med:
+
+- datoen i `expires`, hvis den er satt (i CMS-et: «Vises på forsiden til og med»), for eksempel `expires: '2026-12-24'`
+- ellers dagen for det siste arrangementet under `events` som er etter `date`
+- ellers 90 dager etter `date`
+
+Arrangementer samme dag som `date` eller tidligere teller ikke. Et innlegg som skrives etter en konsert (også samme kveld), vises derfor i 90 dager, eller til et nyere innlegg tar over.
+
+Forsiden lages på nytt når innlegget går ut (og minst én gang i døgnet), så det forsvinner uten at siden må publiseres på nytt.
 
 ## Publiseringsverktøy (CMS)
 
@@ -61,18 +110,30 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
   3. Trykk «Generate token», kopier tokenen og lim den inn i CMS-et.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
 - Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
-- YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen.
+- YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
 - Innlegg i `data/posts/` sjekkes ikke av Prettier, fordi CMS-et formaterer Markdown på sin egen måte.
 
 ## Formatering og linting
 
-Koden formateres med Prettier. Hver pull request sjekkes automatisk for formatering og linting.
+Koden formateres med Prettier.
 
 - `npm run prettier` formaterer alle filene.
 - `npm run format:check` sjekker formateringen uten å endre noe, slik som sjekken på pull requests.
 - `npm run validate` kjører ESLint.
 - `npm run typecheck` sjekker TypeScript-typene.
 
-Pull requests kjører formatering, lint, typesjekk og bygg, og må være grønne før de kan flettes inn i `main`.
+## Tester
+
+Enhetstestene kjøres med [Vitest](https://vitest.dev/). Testfilene ligger ved siden av koden de tester og heter `*.test.ts`, for eksempel `src/lib/directives/literalText.test.ts`.
+
+- `npm test` kjører alle testene én gang, slik som sjekken på pull requests.
+- `npm run test:watch` kjører testene på nytt hver gang du lagrer en fil.
+- `npx vitest run src/lib/directives` kjører bare testene i én mappe (eller én fil).
+
+Nye tester legges i en `.test.ts`-fil under `src/`, så finner Vitest dem av seg selv. Importer fra `src/...` virker som ellers i koden.
+
+## Sjekker på pull requests
+
+Hver pull request kjører formatering, lint, typesjekk, enhetstester og bygg, og må være grønne før de kan flettes inn i `main`.

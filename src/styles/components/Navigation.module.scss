@@ -1,4 +1,6 @@
 @use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/colors' as colors;
+@use 'src/styles/abstracts/mixins' as mixins;
 
 .navigation {
   position: fixed;
@@ -7,18 +9,26 @@
   top: 0;
   right: -20rem;
   width: 20rem;
-  border-left: 1px solid #ccc;
+  border-left: none;
   overflow-y: auto;
-  transition: right 300ms;
-  background-color: #fff;
+  background-color: colors.$brandBlue;
   padding: 0.5rem 4rem 0.5rem 1.5rem;
+
+  // Hidden, not just off-screen, so keyboard and screen reader users can't land on its links while it's
+  // closed. The visibility change waits for the slide-out to finish.
+  visibility: hidden;
+  transition:
+    right 300ms,
+    visibility 0s 300ms;
 
   &.open {
     right: 0;
-    box-shadow: 0.25rem 0 0.5rem black;
+    box-shadow: 0 0 1rem rgba(colors.$brandBrown, 0.5);
+    visibility: visible;
+    transition: right 300ms;
   }
 
-  @media screen and (min-width: constants.$mobileMaxWidth) {
+  @media screen and (min-width: constants.$menuBreakpoint) {
     position: static;
     flex: 0 0 auto;
     width: initial;
@@ -29,6 +39,8 @@
     overflow-y: hidden;
     background-color: transparent;
     padding: 0;
+    visibility: visible;
+    transition: none;
 
     &.open {
       right: -20rem;
@@ -37,7 +49,7 @@
   }
 
   .navtitle {
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    @media screen and (min-width: constants.$menuBreakpoint) {
       display: none;
     }
 
@@ -55,22 +67,26 @@
     padding: 1rem 1rem 0 0;
     text-wrap: nowrap;
 
-    .item {
-      cursor: pointer;
+    .item a {
+      color: currentColor;
+      font-weight: normal;
+      text-decoration-line: none;
+      text-underline-offset: 0.3em;
+      width: 100%;
 
-      a {
-        color: currentColor;
-        font-weight: normal;
-        text-decoration-line: none;
-        width: 100%;
+      &:hover {
+        text-decoration-line: underline;
+      }
 
-        &:hover {
-          text-decoration-line: underline;
-        }
+      // The current page, or a page under it, like a post under Aktuelt.
+      &[aria-current] {
+        font-weight: bold;
+        text-decoration-line: underline;
+        text-decoration-thickness: 0.15em;
       }
     }
 
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    @media screen and (min-width: constants.$menuBreakpoint) {
       font-size: 1.25rem;
       flex-direction: row;
       gap: 2.5rem;
@@ -82,14 +98,19 @@
   }
 
   .close {
+    @include mixins.icon-button;
     position: absolute;
     top: 1rem;
     right: 1rem;
     width: 3rem;
     height: 3rem;
-    cursor: pointer;
 
-    @media screen and (min-width: constants.$mobileMaxWidth) {
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    @media screen and (min-width: constants.$menuBreakpoint) {
       display: none;
     }
   }

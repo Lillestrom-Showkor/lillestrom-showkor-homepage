@@ -1,0 +1,158 @@
+@use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/colors' as colors;
+
+.eventPage {
+  line-height: 1.5;
+
+  h2 {
+    font-size: 1.17em;
+    margin-top: 2.5rem;
+  }
+}
+
+// The facts about the event, on the brand colour of its flower on the events page. Brown text passes 4.5:1 on all
+// four: about 5:1 on orange and over 10:1 on the others.
+.card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  color: colors.$text;
+
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    grid-template-columns: 1fr min(26rem, 40%);
+    align-items: center;
+    padding: 2rem;
+  }
+
+  // The site's links are underlined in orange, which doesn't show on the orange card.
+  a {
+    text-decoration-color: currentColor;
+  }
+
+  // Brown, as the site's orange focus ring doesn't show on the orange card.
+  a:focus-visible {
+    outline: 2px solid colors.$text;
+    outline-offset: 2px;
+  }
+}
+
+.orange {
+  --eye-color: #{colors.$brandOrange};
+  background-color: colors.$brandOrange;
+}
+
+.pink {
+  --eye-color: #{colors.$brandPink};
+  background-color: colors.$brandPink;
+}
+
+.blue {
+  --eye-color: #{colors.$brandBlue};
+  background-color: colors.$brandBlue;
+}
+
+// «Grønn» in the brand files (see EventArt.tsx).
+.green {
+  --eye-color: #{colors.$brandYellow};
+  background-color: colors.$brandYellow;
+}
+
+.name {
+  font-size: 1.75em;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+.list {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+
+  dt {
+    font-size: 0.875rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}
+
+.when::first-letter {
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+}
+
+// Brown with cream text, like the site's buttons but standing out on every card colour.
+.tickets {
+  display: inline-block;
+  padding: 0.625rem 1.5rem;
+  border-radius: 999px;
+  background-color: colors.$text;
+  color: colors.$brandCream;
+  text-decoration: none;
+
+  &:hover {
+    background-color: rgba(colors.$text, 0.85);
+  }
+}
+
+.over {
+  margin: 1.5rem 0 0;
+  font-weight: bold;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  // Above the facts on phones, so the poster is the first thing seen.
+  order: -1;
+
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    order: 0;
+  }
+}
+
+// Brown petals with eyes in the card's colour (`--eye-color`), so the wink shows on every card.
+.flower {
+  display: none;
+
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    display: block;
+    justify-self: center;
+    width: min(12rem, 100%);
+    height: auto;
+    color: colors.$text;
+  }
+}
+
+.description {
+  max-width: 45rem;
+}
+
+.postPrev:not(:last-of-type) {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid colors.$divider;
+  margin-bottom: 2rem;
+}
+
+.backTop {
+  margin: 0 0 1rem;
+}
+
+.back {
+  margin-top: 2.5rem;
+}

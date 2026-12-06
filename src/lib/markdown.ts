@@ -14,27 +14,41 @@ import { join } from 'path';
 import type { Element, Root } from 'hast';
 import type { VFile } from 'vfile';
 
-import PostType, { PostEvent } from 'src/interfaces/post';
+import PostType from 'src/interfaces/post';
+import type EventType from 'src/interfaces/event';
 import info from 'data/info.json';
+import remarkLiteralTextDirectives from './directives/literalText';
+import directiveYoutube from './directives/youtube';
+import directiveGallery from './directives/gallery';
+import { resolvePostEvents } from './events';
 
 export const POST_IMAGES_PATH = '/images/posts';
 
 export const DEFAULT_POST_IMAGE = info.defaultPostImage;
 
-export default async function parseMarkdown(slug: string, markdown: string): Promise<PostType> {
+/** Parses a post. `events` are the events in data/events/ that the post can link to. */
+export default async function parseMarkdown(
+  slug: string,
+  markdown: string,
+  events: Map<string, EventType> = new Map(),
+): Promise<PostType> {
   const file = await unified()
     .use(remarkParse)
     .use(remarkFrontmatter)
+    .use(remarkDirective)
+    .use(remarkLiteralTextDirectives)
     .use(remarkExcerpt)
     .use(remarkMatter)
-    .use(remarkDirective)
     .use(directiveYoutube)
+    .use(directiveGallery)
     .use(remarkRehype)
     .use(rehypeSanitize, {
       tagNames: [...(defaultSchema.tagNames ?? []), 'iframe'],
       attributes: {
         ...defaultSchema.attributes,
         iframe: ['src', 'width', 'height', 'frameBorder', 'allow', 'allowFullScreen'],
+        // Marks a `:::galleri` block, which src/components/PostContent.tsx shows as a gallery.
+        div: [...(defaultSchema.attributes?.div ?? []), 'dataGallery'],
       },
     })
     .use(rehypeRemoveComments)
@@ -50,40 +64,30 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
     throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE}\` in data/info.json not found in public/`);
   }
 
+  const image = headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE;
   return {
     content: file.result as Root,
     date: meta.date,
     title: meta.title,
-    image: headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE,
+    image,
+    imageSize: isLocalImage(image) ? await localImageSize(image) : null,
     headerImage,
+    imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
     excerpt: file.data.excerpt as string,
-    events: parseEvents(slug, meta.events),
+    events: resolvePostEvents(slug, meta.events, events),
+    expires: parseExpires(slug, meta.expires),
     slug: slug,
   };
 }
 
-function parseEvents(slug: string, events: unknown): PostEvent[] {
-  if (events == null) return [];
-  if (!Array.isArray(events)) throw new Error(`\`events\` in post \`${slug}\` must be a list`);
-  return events.map((event, i) => {
-    const time = (value: unknown) => (value instanceof Date ? value.toISOString().slice(0, 16) : value);
-    const start = time(event?.start);
-    const end = time(event?.end);
-    if (typeof start !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start)) {
-      throw new Error(`events[${i}].start in post \`${slug}\` must be a time like 2026-12-01T18:00`);
-    }
-    if (typeof event.location !== 'string' || event.location === '') {
-      throw new Error(`events[${i}].location in post \`${slug}\` is missing`);
-    }
-    return {
-      name: event.name || null,
-      start,
-      end: typeof end === 'string' && end !== '' ? end : null,
-      location: event.location,
-      address: event.address || null,
-      city: event.city || null,
-    };
-  });
+function parseExpires(slug: string, expires: unknown): string | null {
+  // An unquoted date in YAML is read as a Date. The CMS writes an empty string when the field is cleared.
+  const day = expires instanceof Date ? expires.toISOString().slice(0, 10) : expires;
+  if (day == null || day === '') return null;
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    throw new Error(`\`expires\` in post \`${slug}\` must be a date like 2026-12-01`);
+  }
+  return day;
 }
 
 export function resolveImageSrc(slug: string, src: string): string {
@@ -93,6 +97,29 @@ export function resolveImageSrc(slug: string, src: string): string {
 
 function isLocalImage(src: string) {
   return src.startsWith('/') && !src.startsWith('//');
+}
+
+/**
+ * An event's description (src/interfaces/event.ts), as a tree for src/components/PostContent.tsx. Text and links
+ * only: the event has its own picture field, so images are left out.
+ */
+export function parseEventDescription(markdown: string): Root {
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeSanitize, { ...defaultSchema, tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== 'img') })
+    .use(rehypeRemoveComments)
+    .use(rehypeMinifyWhitespace);
+  const tree = processor.runSync(processor.parse(markdown)) as Root;
+  return JSON.parse(JSON.stringify(tree, (key, value) => (key === 'position' ? undefined : value)));
+}
+
+/** The displayed size of an image in public/. */
+export async function localImageSize(src: string): Promise<{ width: number; height: number }> {
+  const size = await imageSizeFromFile(join(process.cwd(), 'public', src));
+  // EXIF orientations 5-8 are rotated 90 degrees, so the displayed width and height are swapped.
+  const rotated = (size.orientation ?? 1) >= 5;
+  return rotated ? { width: size.height, height: size.width } : { width: size.width, height: size.height };
 }
 
 function rehypePostImages({ slug }: { slug: string }) {
@@ -112,11 +139,9 @@ function rehypePostImages({ slug }: { slug: string }) {
       if (!existsSync(path)) {
         file.fail(`Image \`${src}\` not found in public/`, node);
       }
-      const size = await imageSizeFromFile(path);
-      // EXIF orientations 5-8 are rotated 90 degrees, so the displayed width and height are swapped.
-      const rotated = (size.orientation ?? 1) >= 5;
-      node.properties.width = rotated ? size.height : size.width;
-      node.properties.height = rotated ? size.width : size.height;
+      const { width, height } = await localImageSize(src);
+      node.properties.width = width;
+      node.properties.height = height;
       images.push(src);
     }
     file.data.images = images;
@@ -143,45 +168,5 @@ function remarkExcerpt() {
 function remarkMatter() {
   return function (tree, file) {
     matter(file);
-  };
-}
-
-function directiveYoutube() {
-  /**
-   * @param {import('mdast').Root} tree
-   *   Tree.
-   * @param {import('vfile').VFile} file
-   *   File.
-   * @returns {undefined}
-   *   Nothing.
-   */
-  return (tree, file) => {
-    visit(tree, function (node) {
-      if (node.type === 'containerDirective' || node.type === 'leafDirective' || node.type === 'textDirective') {
-        if (node.name !== 'youtube') return;
-
-        const data = node.data || (node.data = {});
-        const attributes = node.attributes || {};
-        const id = attributes.id;
-
-        if (node.type === 'textDirective') {
-          file.fail('Unexpected `:youtube` text directive, use two colons for a leaf directive', node);
-        }
-
-        if (!id) {
-          file.fail('Unexpected missing `id` on `youtube` directive', node);
-        }
-
-        data.hName = 'iframe';
-        data.hProperties = {
-          src: `https://www.youtube.com/embed/${id}`,
-          width: 560,
-          height: 315,
-          frameBorder: 0,
-          allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
-          allowFullScreen: true,
-        };
-      }
-    });
   };
 }

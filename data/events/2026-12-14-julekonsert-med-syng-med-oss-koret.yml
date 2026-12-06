@@ -1,0 +1,27 @@
+name: 'Julekonsert med "Syng med oss"-koret'
+start: '2026-12-14T17:30'
+timeUnknown: false
+end: ''
+location: 'Skårer kirke'
+address: 'Løkenåsveien 35'
+postalCode: '1473'
+city: 'Lørenskog'
+description: 'Lillestrøm Showkor og Syng med oss inviterer til julekonsert i Skårer kirke 14.desember 2026!
+
+
+  Vi fortsetter tradisjonen med denne fantastisk gledesspredende gjengen og setter stemningen for en utrolig trivelig jul. Det blir både sanger fra vårt eget julerepertoar, sanger ledet av koret Syng med oss og ikke minst skal vi selvsagt synge litt sammen.
+
+
+  Hele koret gleder seg og håper du gjør det samme!'
+image: '/images/events/2026-12-14-julekonsert-med-syng-med-oss-koret/plakat.jpg'
+imageAlt: 'Plakat som viser sted og tid for konserten og tre bilder av Lillestrøm Showkor og koret Syng med oss'
+ticketUrl: ''
+ticketSale: 'venue'
+prices:
+  - group: ''
+    amount: 100
+  - group: 'Barn under 16 år'
+    amount: 0
+  - group: 'Ledsager'
+    amount: 0
+facebookUrl: 'https://www.facebook.com/events/1661161015556173'

@@ -1,13 +1,19 @@
 {
   "name": "Lillestrøm Showkor",
   "url": "https://lillestromshowkor.no",
-  "description": "Det kuleste koret på Romerike. Basert i Lillestrøm er vi et kor for folk som elsker å synge, formidle og la alle få skinne sammen på scenen.",
+  "description": "Lillestrøm Showkor er et showkor i Lillestrøm med sangere fra hele Nedre Romerike. Hør oss på konsert, book koret, eller bli med på åpen øvelse.",
   "language": "nb",
   "locale": "nb_NO",
   "timeZone": "Europe/Oslo",
-  "logo": "/images/logo.jpg",
+  "logo": "/images/logo/logo.png",
   "image": "/images/cover.jpg",
-  "defaultPostImage": "/images/logo.jpg",
+  "shareImage": {
+    "src": "/images/logo/share.png",
+    "width": 1200,
+    "height": 630,
+    "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
+  },
+  "defaultPostImage": "/images/logo/share.png",
   "foundingDate": "2019-01",
   "orgNumber": "922985022",
   "vippsNumber": "766577",
