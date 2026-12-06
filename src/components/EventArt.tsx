@@ -10,6 +10,11 @@ import flowerGreen from 'public/images/events/flower-green.svg';
 // The pale yellow (Gul) flower is left out, as it barely shows on white.
 const flowers = [flowerOrange, flowerPink, flowerBlue, flowerGreen];
 
+/** The picture of the flower for the event at `index` (see Props), for an event without its own image. */
+export function eventFlower(index: number) {
+  return flowers[index % flowers.length];
+}
+
 /** The brand colour of each flower, in the same order, for things that match an event's flower. */
 export const eventColors = ['orange', 'pink', 'blue', 'green'] as const;
 
@@ -30,8 +35,6 @@ type Props = {
 };
 
 /** The flower from the logo in a brand colour, for an event. Decorative: the text says what the event is. */
-const EventArt = ({ index, className }: Props) => (
-  <Image className={className} src={flowers[index % flowers.length]} alt="" />
-);
+const EventArt = ({ index, className }: Props) => <Image className={className} src={eventFlower(index)} alt="" />;
 
 export default EventArt;

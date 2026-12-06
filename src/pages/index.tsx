@@ -10,22 +10,116 @@ import joinImg from 'public/images/korsang-farger.jpg';
 
 import style from 'src/styles/pages/index.module.scss';
 import ContentMeta from 'src/components/ContentMeta';
+import { eventFlower } from 'src/components/EventArt';
 import { getAllPosts } from 'src/lib/api';
+import { formatEventTime } from 'src/lib/date';
+import { formatPlace } from 'src/lib/eventPlace';
+import { getAllEvents, groupShows } from 'src/lib/events';
 import { revalidateSeconds, selectFeaturedPost } from 'src/lib/featured';
+import { selectFeaturedEvent } from 'src/lib/featuredEvent';
+import { localImageSize } from 'src/lib/markdown';
+import { ticketLink, ticketSummary } from 'src/lib/tickets';
+import type EventType from 'src/interfaces/event';
 import PostType from 'src/interfaces/post';
 import Link from 'next/link';
 import NewTabLink from 'src/components/NewTabLink';
-import { organizationJsonLd } from 'src/lib/structuredData';
+import { eventPath, organizationJsonLd } from 'src/lib/structuredData';
+
+type ImageWithSize = { src: string; width: number; height: number };
+
+/** The event shown on the main page (see selectFeaturedEvent), with what its section needs. */
+type FeaturedEventProps = {
+  event: Omit<EventType, 'description'>;
+  /** The event is over, and shown for the week after it. */
+  over: boolean;
+  /** How many other events are coming up soon as well. */
+  others: number;
+  /** The featured post when it is about this event: the section then links to it, in place of its own. */
+  post: Pick<PostType, 'slug' | 'title' | 'excerpt'> | null;
+  /** The event's image, else the post's, else null for the event's flower. */
+  image: (ImageWithSize & { alt: string }) | null;
+  /** The event's place among all runs of shows, for the colour of its flower, as on the events page. */
+  index: number;
+};
 
 type IndexProps = {
-  /** The newest post that hasn't expired, or null if all have. */
+  featuredEvent: FeaturedEventProps | null;
+  /** The newest post that hasn't expired, or null if all have or it is shown with `featuredEvent`. */
   featuredPost: Omit<PostType, 'content'> | null;
 };
 
 // The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
 const FIRST_SECTION_ID = 'hvem-er-vi';
 
-export default function Index({ featuredPost }: IndexProps) {
+/**
+ * Which side the image goes on and the background of each section shown, by its place on the page, so they
+ * alternate whichever sections are shown. The last section, «Bli med i koret?», keeps its blue background.
+ */
+function alternating<K extends string>(keys: (K | false)[]): Record<K, { imageLeft: boolean; tint: string }> {
+  const shown = keys.filter((key): key is K => key !== false);
+  return Object.fromEntries(
+    shown.map((key, position) => [
+      key,
+      { imageLeft: position % 2 === 1, tint: position % 2 === 1 ? style.cream : style.white },
+    ]),
+  ) as Record<K, { imageLeft: boolean; tint: string }>;
+}
+
+/** The `dateTime` of an event's start: only the date when the time isn't set. */
+function timeAttribute(event: Pick<EventType, 'start' | 'timeUnknown'>): string {
+  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
+}
+
+function FeaturedEventSection({
+  featured: { event, over, others, post, image, index },
+  imageLeft,
+  className,
+}: {
+  featured: FeaturedEventProps;
+  imageLeft: boolean;
+  className: string;
+}) {
+  const tickets = over ? null : ticketSummary(event);
+  const buy = over ? null : ticketLink(event);
+  const excerpt = post?.excerpt ?? event.excerpt;
+  const more = post !== null ? `/posts/${post.slug}` : eventPath(event);
+  const title = post?.title ?? event.name;
+  return (
+    <IndexLayoutSection
+      className={cn(style.featuredEvent, className)}
+      imageSrc={image ?? eventFlower(index)}
+      imageAlt={image?.alt ?? ''}
+      imageLeft={imageLeft}
+      title={<Link href={eventPath(event)}>{event.name}</Link>}
+    >
+      <p className={style.when}>
+        <time dateTime={timeAttribute(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>
+      </p>
+      <p className={style.where}>{formatPlace(event)}</p>
+      {over && <p className={style.thanks}>Takk til alle som kom!</p>}
+      {tickets !== null && <p className={style.tickets}>{tickets}</p>}
+      {excerpt !== null && <p>{excerpt}</p>}
+      <p className={style.eventLinks}>
+        <Link href={more}>
+          {'Les mer'}
+          {/* Says about what, for screen readers; the visible words come first, for voice control. */}
+          <span className="visually-hidden">{` om ${title}`}</span>
+        </Link>
+        {buy !== null && <NewTabLink href={buy}>{'Kjøp billett'}</NewTabLink>}
+        {others > 0 && <Link href="/arrangementer">{'Flere arrangementer'}</Link>}
+      </p>
+    </IndexLayoutSection>
+  );
+}
+
+export default function Index({ featuredEvent, featuredPost }: IndexProps) {
+  const sections = alternating([
+    'about',
+    featuredEvent !== null && 'event',
+    featuredPost !== null && 'post',
+    'booking',
+    'join',
+  ]);
   return (
     <Layout className={style.index} skipTo={FIRST_SECTION_ID}>
       <ContentMeta title={'Show, sang og glede på Romerike'} path={'/'} jsonLd={organizationJsonLd()} />
@@ -46,9 +140,10 @@ export default function Index({ featuredPost }: IndexProps) {
       </section>
       <IndexLayoutSection
         id={FIRST_SECTION_ID}
-        className={style.about}
+        className={sections.about.tint}
         imageSrc={coverImg}
         imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
+        imageLeft={sections.about.imageLeft}
         title={'Hvem er vi?'}
       >
         <p>
@@ -62,12 +157,19 @@ export default function Index({ featuredPost }: IndexProps) {
           musikkglede!
         </p>
       </IndexLayoutSection>
+      {featuredEvent && (
+        <FeaturedEventSection
+          featured={featuredEvent}
+          imageLeft={sections.event.imageLeft}
+          className={sections.event.tint}
+        />
+      )}
       {featuredPost && (
         <IndexLayoutSection
-          className={style.featured}
+          className={sections.post.tint}
           imageSrc={{ src: featuredPost.image, ...(featuredPost.imageSize ?? { width: 256, height: 256 }) }}
           imageAlt={featuredPost.imageAlt ?? featuredPost.title}
-          imageLeft={true}
+          imageLeft={sections.post.imageLeft}
           title={
             <Link as={`/posts/${featuredPost.slug}`} href="/posts/[slug]">
               {featuredPost.title}
@@ -82,12 +184,11 @@ export default function Index({ featuredPost }: IndexProps) {
           </Link>
         </IndexLayoutSection>
       )}
-      {/* Without the featured post, booking takes its place in the alternating colours and image sides. */}
       <IndexLayoutSection
-        className={cn(style.booking, !featuredPost && style.inFeaturedPlace)}
+        className={cn(style.booking, sections.booking.tint)}
         imageSrc={bookingImg}
         imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
-        imageLeft={!featuredPost}
+        imageLeft={sections.booking.imageLeft}
         title={'Konserter og Opptredener'}
       >
         <p>
@@ -104,11 +205,12 @@ export default function Index({ featuredPost }: IndexProps) {
           {'Booking'}
         </Link>
       </IndexLayoutSection>
+      {/* Always blue, whatever its place: only its image side alternates. */}
       <IndexLayoutSection
         className={style.join}
         imageSrc={joinImg}
         imageAlt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
-        imageLeft={!!featuredPost}
+        imageLeft={sections.join.imageLeft}
         title={'Bli med i koret?'}
       >
         <p>
@@ -127,15 +229,46 @@ export default function Index({ featuredPost }: IndexProps) {
 
 export const getStaticProps = async () => {
   const now = new Date();
-  const featured = selectFeaturedPost(await getAllPosts(), now);
+  const posts = await getAllPosts();
+  const events = [...getAllEvents().values()];
+  const featured = selectFeaturedPost(posts, now);
+  const { featured: shown, nextChange } = selectFeaturedEvent(events, now);
+
+  // A featured post about the featured event is shown in the event's section, not as a section of its own.
+  const postAboutEvent =
+    shown !== null && featured !== null && featured.post.events.some((event) => event.slug === shown.event.slug);
+
+  let featuredEvent: FeaturedEventProps | null = null;
+  if (shown !== null) {
+    const { description, ...event } = shown.event;
+    const post = postAboutEvent ? featured!.post : null;
+    let image: FeaturedEventProps['image'] = null;
+    if (event.image !== null) {
+      image = { src: event.image, ...(await localImageSize(event.image)), alt: event.imageAlt ?? '' };
+    } else if (post !== null && post.imageSize !== null) {
+      image = { src: post.image, ...post.imageSize, alt: post.imageAlt ?? post.title };
+    }
+    featuredEvent = {
+      event,
+      over: shown.over,
+      others: shown.others,
+      post: post !== null ? { slug: post.slug, title: post.title, excerpt: post.excerpt } : null,
+      image,
+      index: groupShows(events).findIndex((shows) => shows.some((show) => show.slug === event.slug)),
+    };
+  }
+
   let featuredPost: IndexProps['featuredPost'] = null;
-  if (featured) {
+  if (featured && !postAboutEvent) {
     const { content, ...post } = featured.post;
     featuredPost = post;
   }
+
+  // Generates the page again when the featured post expires, or the featured event changes, without a new deploy.
+  const changes = [featured?.until ?? null, nextChange].filter((time) => time !== null);
+  const nextUpdate = changes.length > 0 ? new Date(Math.min(...changes.map((time) => time.getTime()))) : null;
   return {
-    props: { featuredPost },
-    // Generates the page again when the featured post expires, so it disappears without a new deploy.
-    revalidate: revalidateSeconds(featured?.until ?? null, now),
+    props: { featuredEvent, featuredPost },
+    revalidate: revalidateSeconds(nextUpdate, now),
   };
 };
