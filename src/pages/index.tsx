@@ -34,7 +34,15 @@ export default function Index({ featuredPost }: IndexProps) {
           <h1>Lillestrøm Showkor</h1>
         </div>
         {/* Faded background; the same photo is described in "Hvem er vi?" below. */}
-        <Image alt="" src={coverImg} className={style.coverImg} loading="eager" fetchPriority="high" />
+        <Image
+          alt=""
+          src={coverImg}
+          className={style.coverImg}
+          loading="eager"
+          fetchPriority="high"
+          // Fills the screen's width. Without this, phones get the photo at its full 2048px.
+          sizes="100vw"
+        />
       </section>
       <IndexLayoutSection
         id={FIRST_SECTION_ID}
@@ -57,7 +65,7 @@ export default function Index({ featuredPost }: IndexProps) {
       {featuredPost && (
         <IndexLayoutSection
           className={style.featured}
-          imageSrc={{ src: featuredPost.image, width: 256, height: 256 }}
+          imageSrc={{ src: featuredPost.image, ...(featuredPost.imageSize ?? { width: 256, height: 256 }) }}
           imageAlt={featuredPost.imageAlt ?? featuredPost.title}
           imageLeft={true}
           title={
