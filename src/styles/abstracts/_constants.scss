@@ -2,7 +2,11 @@ $mobileMaxWidth: 40rem;
 // From here the home page sections put their image beside the text, which keeps lines readable.
 $twoColumnBreakpoint: 48rem;
 $maxWidth: 64rem;
-$maxWidthBreakpoint: 66rem;
+// Space between the content and the sides of the window (set in main.scss).
+$pagePadding: var(--page-padding);
+// From here the content stops growing and the space at the sides grows instead: $maxWidth plus the widest
+// $pagePadding on both sides.
+$maxWidthBreakpoint: 68rem;
 // From here the header shows the menu as a row instead of the menu button. The logo and the five menu items
 // need about 47rem; add some room when adding a menu item.
 $menuBreakpoint: 50rem;

@@ -34,7 +34,7 @@
       text-transform: uppercase;
       // Dela Gothic One is wide: 3rem makes LILLESTRØM wider than a phone screen.
       font-size: clamp(1.75rem, 8vw, 3rem);
-      padding: 0 1rem;
+      padding: 0 constants.$pagePadding;
       color: colors.$text;
       text-shadow: 0 0 4px colors.$white;
     }

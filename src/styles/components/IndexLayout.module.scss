@@ -10,7 +10,7 @@
   .header {
     flex: 0 0 auto;
     align-self: stretch;
-    padding: 0 1rem;
+    padding: 0 constants.$pagePadding;
   }
 
   .nav {
@@ -43,7 +43,7 @@
   align-items: center;
 
   .innerSection {
-    padding: 1rem;
+    padding: 1rem constants.$pagePadding;
     transition-property: padding;
     transition-duration: 200ms;
 
