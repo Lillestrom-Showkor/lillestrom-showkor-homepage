@@ -18,6 +18,7 @@ import { formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { eventOver, getAllEvents } from 'src/lib/events';
 import { revalidateSeconds } from 'src/lib/featured';
+import { formatPrice, ticketInfo, ticketLink } from 'src/lib/tickets';
 import { eventPageJsonLd, eventPath } from 'src/lib/structuredData';
 
 import style from 'src/styles/pages/event.module.scss';
@@ -50,6 +51,11 @@ function EventTime({ event }: { event: EventType }) {
 export default function EventPage({ event, shows, index, imageSize, description, posts, isOver }: Props) {
   const newestPost = posts[0] ?? null;
   const place = formatPlace(event);
+  // Once the event is over, the card says so and nothing about tickets.
+  const tickets = isOver ? null : ticketInfo(event);
+  const buyUrl = isOver ? null : ticketLink(event);
+  // Prices don't matter when there are no tickets left.
+  const prices = isOver || event.ticketSale === 'soldOut' ? [] : event.prices;
   const shareImage =
     event.image !== null
       ? { src: event.image, ...imageSize, alt: event.imageAlt ?? event.name }
@@ -109,11 +115,25 @@ export default function EventPage({ event, shows, index, imageSize, description,
               <dt>Hvor</dt>
               <dd>{place}</dd>
             </div>
+            {prices.length > 0 && (
+              <div>
+                <dt>Pris</dt>
+                {prices.map((price) => (
+                  <dd key={`${price.group}-${price.amount}`}>{formatPrice(price)}</dd>
+                ))}
+              </div>
+            )}
+            {tickets !== null && (
+              <div>
+                <dt>Billetter</dt>
+                <dd>{tickets}</dd>
+              </div>
+            )}
           </dl>
-          {((!isOver && event.ticketUrl !== null) || event.facebookUrl !== null) && (
+          {(buyUrl !== null || event.facebookUrl !== null) && (
             <p className={style.actions}>
-              {!isOver && event.ticketUrl !== null && (
-                <NewTabLink className={style.tickets} href={event.ticketUrl}>
+              {buyUrl !== null && (
+                <NewTabLink className={style.tickets} href={buyUrl}>
                   Kjøp billetter
                 </NewTabLink>
               )}

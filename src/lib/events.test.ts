@@ -33,6 +33,8 @@ const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
   description: null,
   excerpt: null,
   ticketUrl: null,
+  ticketSale: null,
+  prices: [],
   facebookUrl: null,
   ...extra,
 });
@@ -129,6 +131,54 @@ describe('parseEvent', () => {
       ticketUrl: 'https://www.hoopla.no/konsert',
       facebookUrl: 'https://www.facebook.com/events/123',
     });
+  });
+
+  it('reads how tickets are sold, also together with a ticket link', () => {
+    expect(parseEvent('e', { ...base, ticketSale: 'venue' }).ticketSale).toBe('venue');
+    for (const sale of ['free', 'soldOut', 'notSold']) {
+      expect(parseEvent('e', { ...base, ticketSale: sale }).ticketSale).toBe(sale);
+    }
+    const soldOut = parseEvent('e', { ...base, ticketSale: 'soldOut', ticketUrl: 'https://www.hoopla.no/konsert' });
+    expect(soldOut).toMatchObject({ ticketSale: 'soldOut', ticketUrl: 'https://www.hoopla.no/konsert' });
+    expect(parseEvent('e', { ...base, ticketSale: '' }).ticketSale).toBeNull();
+    const both = parseEvent('e', { ...base, ticketSale: 'venue', ticketUrl: 'https://www.hoopla.no/konsert' });
+    expect(both).toMatchObject({ ticketSale: 'venue', ticketUrl: 'https://www.hoopla.no/konsert' });
+  });
+
+  it('rejects an unknown ticket sale, and a ticket link for an event that sells no tickets', () => {
+    expect(() => parseEvent('e', { ...base, ticketSale: 'door' })).toThrow('`ticketSale` in event `e`');
+    for (const sale of ['free', 'notSold']) {
+      expect(() => parseEvent('e', { ...base, ticketSale: sale, ticketUrl: 'https://www.hoopla.no/konsert' })).toThrow(
+        '`ticketSale` says no tickets are sold',
+      );
+    }
+  });
+
+  it('reads ticket prices, with or without a group', () => {
+    const prices = [{ group: 'Voksne ', amount: 250 }, { group: '', amount: '100' }, { amount: 0 }];
+    expect(parseEvent('e', { ...base, prices }).prices).toEqual([
+      { group: 'Voksne', amount: 250 },
+      { group: null, amount: 100 },
+      { group: null, amount: 0 },
+    ]);
+    expect(parseEvent('e', base).prices).toEqual([]);
+  });
+
+  it('rejects a price that is not a whole number of kroner', () => {
+    for (const amount of [undefined, -50, 99.5, '250 kr']) {
+      expect(() => parseEvent('e', { ...base, prices: [{ group: 'Voksne', amount }] })).toThrow(
+        '`amount` in whole kroner',
+      );
+    }
+    expect(() => parseEvent('e', { ...base, prices: '250' })).toThrow('`prices` in event `e`');
+  });
+
+  it('rejects prices for an event that sells no tickets', () => {
+    for (const sale of ['free', 'notSold']) {
+      expect(() => parseEvent('e', { ...base, ticketSale: sale, prices: [{ amount: 250 }] })).toThrow(
+        '`ticketSale` says no tickets are sold',
+      );
+    }
   });
 
   it('rejects links that are not web addresses', () => {

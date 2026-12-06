@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
-import type EventType from 'src/interfaces/event';
+import { type default as EventType, type TicketPrice, type TicketSale, ticketSales } from 'src/interfaces/event';
 import { withTimeZoneOffset } from './structuredData';
 
 const eventsDirectory = join(process.cwd(), 'data/events');
@@ -48,6 +48,21 @@ export function firstParagraph(markdown: string | null): string | null {
   return result !== '' ? result : null;
 }
 
+/** The ticket prices of an event, from a list of `{ group, amount }`. */
+function ticketPrices(value: unknown, where: string): TicketPrice[] {
+  if (value == null || value === '') return [];
+  if (!Array.isArray(value)) throw new Error(`\`prices\` ${where} must be a list of prices`);
+  return value.map((item) => {
+    const fields = (item ?? {}) as Record<string, unknown>;
+    const amount =
+      typeof fields.amount === 'string' && fields.amount.trim() !== '' ? Number(fields.amount) : fields.amount;
+    if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 0) {
+      throw new Error(`Each price in \`prices\` ${where} needs an \`amount\` in whole kroner, like 250`);
+    }
+    return { group: text(fields.group)?.trim() ?? null, amount };
+  });
+}
+
 /** Checks the fields of the event in `data/events/<slug>.yml`. */
 export function parseEvent(slug: string, data: unknown): EventType {
   const fields = (data ?? {}) as Record<string, unknown>;
@@ -76,6 +91,15 @@ export function parseEvent(slug: string, data: unknown): EventType {
     throw new Error(`\`image\` ${where} must be a path in public/, like /images/events/${slug}/plakat.jpg`);
   }
   const description = text(fields.description);
+  const ticketUrl = webAddress(fields.ticketUrl, 'ticketUrl', where);
+  const ticketSale = text(fields.ticketSale);
+  if (ticketSale !== null && !(ticketSales as readonly string[]).includes(ticketSale)) {
+    throw new Error(`\`ticketSale\` ${where} must be one of ${ticketSales.join(', ')}`);
+  }
+  const prices = ticketPrices(fields.prices, where);
+  if ((ticketSale === 'free' || ticketSale === 'notSold') && (ticketUrl !== null || prices.length > 0)) {
+    throw new Error(`Event \`${slug}\` has a \`ticketUrl\` or \`prices\`, but \`ticketSale\` says no tickets are sold`);
+  }
   return {
     slug,
     name,
@@ -90,7 +114,9 @@ export function parseEvent(slug: string, data: unknown): EventType {
     imageAlt: image !== null ? text(fields.imageAlt) : null,
     description,
     excerpt: firstParagraph(description),
-    ticketUrl: webAddress(fields.ticketUrl, 'ticketUrl', where),
+    ticketUrl,
+    ticketSale: ticketSale as TicketSale | null,
+    prices,
     facebookUrl: webAddress(fields.facebookUrl, 'facebookUrl', where),
   };
 }

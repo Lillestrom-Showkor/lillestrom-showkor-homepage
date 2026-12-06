@@ -18,6 +18,8 @@ const event: EventType = {
   description: null,
   excerpt: null,
   ticketUrl: null,
+  ticketSale: null,
+  prices: [],
   facebookUrl: null,
 };
 
@@ -91,6 +93,44 @@ describe('eventPageJsonLd', () => {
       offers: { '@type': 'Offer', url: 'https://www.hoopla.no/varkonsert' },
     });
     expect(events(eventPageJsonLd(event, null))[0]).not.toHaveProperty('offers');
+  });
+
+  it('says when tickets are sold only at the door, and gives no offer when none are sold', () => {
+    expect(events(eventPageJsonLd({ ...event, ticketSale: 'venue' }, null))[0]).toMatchObject({
+      offers: { '@type': 'Offer', availability: 'https://schema.org/InStoreOnly' },
+    });
+    expect(events(eventPageJsonLd({ ...details, ticketSale: 'venue' }, null))[0]).toHaveProperty('offers', {
+      '@type': 'Offer',
+      url: 'https://www.hoopla.no/varkonsert',
+    });
+    expect(events(eventPageJsonLd({ ...event, ticketSale: 'notSold' }, null))[0]).not.toHaveProperty('offers');
+  });
+
+  it('gives an offer for each price, in Norwegian kroner', () => {
+    const prices = [
+      { group: 'Voksne', amount: 250 },
+      { group: null, amount: 100 },
+    ];
+    expect(events(eventPageJsonLd({ ...details, prices }, null))[0]).toHaveProperty('offers', [
+      { '@type': 'Offer', url: 'https://www.hoopla.no/varkonsert', name: 'Voksne', price: 250, priceCurrency: 'NOK' },
+      { '@type': 'Offer', url: 'https://www.hoopla.no/varkonsert', price: 100, priceCurrency: 'NOK' },
+    ]);
+    expect(
+      events(eventPageJsonLd({ ...event, ticketSale: 'venue', prices: [{ group: null, amount: 200 }] }, null))[0],
+    ).toHaveProperty('offers', [
+      { '@type': 'Offer', availability: 'https://schema.org/InStoreOnly', price: 200, priceCurrency: 'NOK' },
+    ]);
+  });
+
+  it('marks a sold out event, and one that needs no ticket as free', () => {
+    expect(events(eventPageJsonLd({ ...details, ticketSale: 'soldOut' }, null))[0]).toHaveProperty('offers', {
+      '@type': 'Offer',
+      url: 'https://www.hoopla.no/varkonsert',
+      availability: 'https://schema.org/SoldOut',
+    });
+    const free = events(eventPageJsonLd({ ...event, ticketSale: 'free' }, null))[0];
+    expect(free).toHaveProperty('isAccessibleForFree', true);
+    expect(free).not.toHaveProperty('offers');
   });
 });
 

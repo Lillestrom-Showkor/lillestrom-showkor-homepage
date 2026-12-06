@@ -20,6 +20,8 @@ const event = (start: string, end: string | null = null): EventType => ({
   description: null,
   excerpt: null,
   ticketUrl: null,
+  ticketSale: null,
+  prices: [],
   facebookUrl: null,
 });
 

@@ -66,6 +66,7 @@ export function eventPath(event: Pick<EventType, 'slug'>): string {
  */
 function eventJsonLd(event: EventType, post: EventPost | null) {
   const description = event.excerpt ?? post?.excerpt;
+  const offers = eventOffers(event);
   return {
     '@type': 'Event',
     name: event.name,
@@ -88,10 +89,38 @@ function eventJsonLd(event: EventType, post: EventPost | null) {
         addressCountry: info.address.country,
       },
     },
-    ...(event.ticketUrl ? { offers: { '@type': 'Offer', url: event.ticketUrl } } : {}),
+    ...(offers ? { offers } : {}),
+    ...(event.ticketSale === 'free' ? { isAccessibleForFree: true } : {}),
     organizer: { '@id': organizationId },
     performer: { '@id': organizationId },
   };
+}
+
+/**
+ * How tickets are sold, as schema.org offers, one for each price: online at `ticketUrl`, only at the door, or sold
+ * out. Null when the event says nothing about tickets, needs none, or sells none.
+ */
+function eventOffers(event: Pick<EventType, 'ticketUrl' | 'ticketSale' | 'prices'>) {
+  const availability =
+    event.ticketSale === 'soldOut'
+      ? 'https://schema.org/SoldOut'
+      : event.ticketSale === 'venue' && event.ticketUrl === null
+        ? 'https://schema.org/InStoreOnly'
+        : null;
+  const offer = {
+    '@type': 'Offer',
+    ...(event.ticketUrl !== null ? { url: event.ticketUrl } : {}),
+    ...(availability !== null ? { availability } : {}),
+  };
+  if (event.prices.length > 0) {
+    return event.prices.map(({ group, amount }) => ({
+      ...offer,
+      ...(group !== null ? { name: group } : {}),
+      price: amount,
+      priceCurrency: 'NOK',
+    }));
+  }
+  return Object.keys(offer).length > 1 ? offer : null;
 }
 
 /** schema.org data for an event's own page, with the newest post about it if any. */
