@@ -11,6 +11,7 @@ const nextConfig = {
     define: {
       // The year the site was built, for the footer's copyright. Replaced once at build so the prerendered
       // HTML and the browser agree, instead of each calling new Date() and differing over New Year.
+      // src/components/CopyrightYear.tsx then shows the current year once the page has loaded.
       'process.env.BUILD_YEAR': String(new Date().getFullYear()),
     },
   },
