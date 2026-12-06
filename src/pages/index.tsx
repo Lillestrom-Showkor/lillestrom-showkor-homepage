@@ -5,6 +5,7 @@ import cn from 'classnames';
 import Layout, { IndexLayoutSection } from 'src/components/IndexLayout';
 
 import coverImg from 'public/images/cover.jpg';
+import heroImg from 'public/images/cover_julekonsert_2026.jpg';
 import bookingImg from 'public/images/connect-white-winter-hymnal.jpg';
 import joinImg from 'public/images/korsang-farger.jpg';
 
@@ -135,10 +136,10 @@ export default function Index({ featuredEvent, featuredPost }: IndexProps) {
         <div className={style.content}>
           <h1>Lillestrøm Showkor</h1>
         </div>
-        {/* Faded background; the same photo is described in "Hvem er vi?" below. */}
+        {/* Faded background behind the title, so it is left out for screen readers. */}
         <Image
           alt=""
-          src={coverImg}
+          src={heroImg}
           className={style.coverImg}
           loading="eager"
           fetchPriority="high"
