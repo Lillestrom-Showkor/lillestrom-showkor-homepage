@@ -64,7 +64,7 @@ export function eventPath(event: Pick<EventType, 'slug'>): string {
  * schema.org data for an event. Its description and picture are the event's own, or else those of `post`, the
  * newest post about it, or else the site's share picture.
  */
-function eventJsonLd(event: EventType, post: EventPost | null) {
+function eventJsonLd(event: Omit<EventType, 'description'>, post: EventPost | null) {
   const description = event.excerpt ?? post?.excerpt;
   const offers = eventOffers(event);
   return {
@@ -129,7 +129,7 @@ export function eventPageJsonLd(event: EventType, newestPost: EventPost | null) 
 }
 
 /** schema.org data for the events page: each of `events` (the upcoming ones), with its newest post if any. */
-export function eventsPageJsonLd(events: (EventType & { newestPost: EventPost | null })[]) {
+export function eventsPageJsonLd(events: (Omit<EventType, 'description'> & { newestPost: EventPost | null })[]) {
   return {
     '@context': 'https://schema.org',
     '@graph': [organization(), ...events.map(({ newestPost, ...event }) => eventJsonLd(event, newestPost))],
