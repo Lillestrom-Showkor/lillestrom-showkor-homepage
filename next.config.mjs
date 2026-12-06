@@ -20,6 +20,8 @@ const nextConfig = {
       { source: '/join', destination: '/opptak', permanent: true },
       { source: '/contact', destination: '/kontakt', permanent: true },
       { source: '/blog', destination: '/aktuelt', permanent: true },
+      // The first page of posts is /aktuelt itself, so it has one address.
+      { source: '/aktuelt/side/1', destination: '/aktuelt', permanent: true },
     ];
   },
   // The CMS is a static page in public/admin. Next doesn't serve index.html for a folder path.
