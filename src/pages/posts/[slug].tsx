@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import ErrorPage from 'next/error';
 
@@ -9,6 +10,8 @@ import type PostType from 'src/interfaces/post';
 
 import ContentMeta from 'src/components/ContentMeta';
 import { postJsonLd } from 'src/lib/structuredData';
+
+import style from 'src/styles/pages/post.module.scss';
 
 type Props = {
   post: PostType;
@@ -33,13 +36,22 @@ export default function PostPage({ post }: Props) {
       {router.isFallback ? (
         <h1>Loading…</h1>
       ) : (
-        <Post
-          title={post.title}
-          image={post.headerImage}
-          imageAlt={post.imageAlt}
-          date={post.date}
-          content={post.content}
-        />
+        <>
+          <p className={style.backTop}>
+            <Link href="/aktuelt">← Alle innlegg</Link>
+          </p>
+          <Post
+            title={post.title}
+            image={post.headerImage}
+            imageAlt={post.imageAlt}
+            date={post.date}
+            content={post.content}
+          />
+          {/* Again at the end, where the link at the top is out of sight, as on the event pages. */}
+          <p className={style.back}>
+            <Link href="/aktuelt">← Alle innlegg</Link>
+          </p>
+        </>
       )}
     </Layout>
   );
