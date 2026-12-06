@@ -1,6 +1,13 @@
+@use 'src/styles/abstracts/colors' as colors;
+
 .contactform {
   display: flex;
   flex-direction: column;
+
+  .hint {
+    font-size: 1rem;
+    margin: 0;
+  }
 
   label {
     align-self: flex-start;
@@ -22,11 +29,21 @@
   }
 
   .success {
-    color: green;
-    margin-top: 1rem;
+    color: colors.$success;
+    font-weight: bold;
+    margin: 1rem 0 0;
+
+    &:empty {
+      margin: 0;
+    }
+
+    &:focus {
+      outline: none;
+    }
   }
 
   .error {
-    color: red;
+    color: colors.$error;
+    margin-top: 0.25rem;
   }
 }
