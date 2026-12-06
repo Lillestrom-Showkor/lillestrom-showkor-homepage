@@ -55,11 +55,29 @@
       const escapeHtml = (value) =>
         String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+      // The images in the list, then those picked several at a time under «Velg flere bilder», which get an empty
+      // description for the editor to fill in. The build stops until every image has one.
+      const galleryImages = ({ images, add }) => {
+        const listed = (images || []).filter((image) => image && image.src);
+        const picked = (Array.isArray(add) ? add : add ? [add] : [])
+          .filter((src) => src && !listed.some((image) => image.src === src))
+          .map((src) => ({ src, alt: '', title: '' }));
+        return [...listed, ...picked];
+      };
+
       CMS.registerEditorComponent({
         id: 'gallery',
         label: 'Bildegalleri',
         icon: 'photo_library',
         fields: [
+          {
+            name: 'add',
+            label: 'Velg flere bilder',
+            widget: 'image',
+            multiple: true,
+            required: false,
+            hint: 'Velg eller last opp mange bilder på én gang. De legges til under «Bilder», der hvert bilde trenger en beskrivelse.',
+          },
           {
             name: 'images',
             label: 'Bilder',
@@ -90,20 +108,18 @@
             alt,
             title: title || '',
           })),
+          add: [],
         }),
-        toBlock: ({ images }) => {
-          const lines = (images || [])
-            .filter((image) => image && image.src)
-            .map(({ src, alt, title }) => {
-              const text = (alt || '').replace(/[\[\]]/g, '').trim();
-              const caption = (title || '').replace(/"/g, "'").trim();
-              return `![${text}](${src}${caption ? ` "${caption}"` : ''})`;
-            });
+        toBlock: (values) => {
+          const lines = galleryImages(values).map(({ src, alt, title }) => {
+            const text = (alt || '').replace(/[\[\]]/g, '').trim();
+            const caption = (title || '').replace(/"/g, "'").trim();
+            return `![${text}](${src}${caption ? ` "${caption}"` : ''})`;
+          });
           return lines.length ? `:::galleri\n${lines.join('\n')}\n:::` : '';
         },
-        toPreview: ({ images }) =>
-          `<div style="display:flex;flex-wrap:wrap;gap:4px">${(images || [])
-            .filter((image) => image && image.src)
+        toPreview: (values) =>
+          `<div style="display:flex;flex-wrap:wrap;gap:4px">${galleryImages(values)
             .map(
               ({ src, alt }) =>
                 `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" style="height:96px;width:auto">`,

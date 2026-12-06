@@ -54,7 +54,7 @@ Mange bilder, for eksempel fra en konsert, kan samles i et galleri i stedet for 
 - Alle bildene må ha en beskrivelse (alt-tekst) mellom `[` og `]`. Et bilde uten, stopper bygget.
 - Teksten i anførselstegn er valgfri, og vises under bildet i stor visning.
 - Et innlegg kan ha flere gallerier.
-- I CMS-et settes det inn med «Bildegalleri» i Sett inn-menyen.
+- I CMS-et settes det inn med «Bildegalleri» i Sett inn-menyen. Under «Velg flere bilder» kan mange bilder velges eller lastes opp på én gang. De legges til i galleriet uten beskrivelse, så husk å skrive en for hvert bilde under «Bilder».
 
 ### Konserter og arrangementer
 
