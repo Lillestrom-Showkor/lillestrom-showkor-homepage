@@ -101,7 +101,7 @@ collections:
       - name: body
         label: Tekst
         widget: markdown
-        editor_components: [image, youtube]
+        editor_components: [image, gallery, youtube]
 
   - name: events
     label: Arrangementer
