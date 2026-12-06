@@ -1,15 +1,10 @@
 @use 'src/styles/base/form.scss';
 @use 'src/styles/base/typography.scss';
 @use 'src/styles/abstracts/colors.scss' as colors;
+@use 'src/styles/abstracts/_constants' as constants;
 
 * {
   box-sizing: border-box;
-}
-
-// Always keep room for the scrollbar, so the layout doesn't shift sideways between pages that scroll and pages
-// that don't. Browsers with overlay scrollbars (most phones, macOS by default) take no room either way.
-html {
-  scrollbar-gutter: stable;
 }
 
 body {
@@ -26,6 +21,36 @@ body,
   height: 100%;
   margin: 0;
   padding: 0;
+}
+
+// Lay the page out at the full window width whether or not it scrolls, so the layout doesn't shift sideways
+// between pages that scroll and pages that don't: 100vw includes the scrollbar, 100% doesn't. The scrollbar,
+// when there is one, covers the right edge of the page instead of narrowing it. (Reserving its room with
+// `scrollbar-gutter: stable` left a white strip beside the colored header and footer on pages that don't
+// scroll.) Browsers with overlay scrollbars (most phones, macOS by default) are unaffected either way.
+.fontwrapper {
+  width: 100vw;
+}
+
+// Space between the content and the sides of the window. The scrollbar (15–17px) covers part of it on the right,
+// still leaving room beside the content. Phones get less: their scrollbars only show while scrolling.
+:root {
+  --page-padding: 1rem;
+
+  @media screen and (min-width: constants.$mobileMaxWidth) {
+    --page-padding: 2rem;
+  }
+}
+
+// The body clips the part under the scrollbar, so the page can't be scrolled sideways. `clip`, unlike `hidden`,
+// doesn't make the body a scroll container. The html rule keeps the body's overflow its own: otherwise the
+// browser moves it to the window, where `clip` acts as `hidden` and still lets scripts scroll sideways.
+html {
+  overflow: auto;
+}
+
+body {
+  overflow-x: clip;
 }
 
 article {

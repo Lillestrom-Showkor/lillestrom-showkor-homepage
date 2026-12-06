@@ -10,7 +10,7 @@
   .header {
     flex: 0 0 auto;
     align-self: stretch;
-    padding: 0 1rem;
+    padding: 0 constants.$pagePadding;
   }
 
   .nav {
@@ -23,7 +23,7 @@
     position: relative;
     overflow-wrap: break-word;
     margin-top: 1rem;
-    padding: 1rem;
+    padding: 1rem constants.$pagePadding;
     width: 100%;
     transition-property: padding;
     transition-duration: 200ms;
