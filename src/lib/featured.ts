@@ -18,16 +18,19 @@ function addDays(day: string, days: number): string {
 
 /**
  * The last day, `YYYY-MM-DD` in local time, a post can be featured: its `expires` if set, else the day of its
- * last event, else `DEFAULT_FEATURED_DAYS` after it was posted.
+ * last event after the day it was posted, else `DEFAULT_FEATURED_DAYS` after it was posted.
+ *
+ * Events on or before the day the post was posted don't count, so a post written after a concert (posts have
+ * no time of day, so the same day counts as after) is featured like a post without events.
  */
 export function lastFeaturedDay(post: FeaturedCandidate): string {
   if (post.expires) return post.expires;
-  if (post.events.length > 0) {
-    return post.events
-      .map((event) => (event.end ?? event.start).slice(0, 10))
-      .reduce((latest, day) => (day > latest ? day : latest));
-  }
-  return addDays(post.date, DEFAULT_FEATURED_DAYS);
+  const postDay = post.date.slice(0, 10);
+  const lastEventDay = post.events
+    .map((event) => (event.end ?? event.start).slice(0, 10))
+    .filter((day) => day > postDay)
+    .reduce<string | null>((latest, day) => (latest === null || day > latest ? day : latest), null);
+  return lastEventDay ?? addDays(post.date, DEFAULT_FEATURED_DAYS);
 }
 
 /** When the post stops being featured: midnight after its last featured day, in the site's time zone. */

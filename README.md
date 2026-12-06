@@ -69,8 +69,10 @@ events:
 Forsiden viser det nyeste innlegget som ikke har gått ut. Har alle gått ut, vises ingen innlegg der. Et innlegg vises til og med:
 
 - datoen i `expires`, hvis den er satt (i CMS-et: «Vises på forsiden til og med»), for eksempel `expires: '2026-12-24'`
-- ellers dagen for det siste arrangementet under `events`
+- ellers dagen for det siste arrangementet under `events` som er etter `date`
 - ellers 90 dager etter `date`
+
+Arrangementer samme dag som `date` eller tidligere teller ikke. Et innlegg som skrives etter en konsert (også samme kveld), vises derfor i 90 dager, eller til et nyere innlegg tar over.
 
 Forsiden lages på nytt når innlegget går ut (og minst én gang i døgnet), så det forsvinner uten at siden må publiseres på nytt.
 
