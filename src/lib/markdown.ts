@@ -99,8 +99,23 @@ function isLocalImage(src: string) {
   return src.startsWith('/') && !src.startsWith('//');
 }
 
+/**
+ * An event's description (src/interfaces/event.ts), as a tree for src/components/PostContent.tsx. Text and links
+ * only: the event has its own picture field, so images are left out.
+ */
+export function parseEventDescription(markdown: string): Root {
+  const processor = unified()
+    .use(remarkParse)
+    .use(remarkRehype)
+    .use(rehypeSanitize, { ...defaultSchema, tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== 'img') })
+    .use(rehypeRemoveComments)
+    .use(rehypeMinifyWhitespace);
+  const tree = processor.runSync(processor.parse(markdown)) as Root;
+  return JSON.parse(JSON.stringify(tree, (key, value) => (key === 'position' ? undefined : value)));
+}
+
 /** The displayed size of an image in public/. */
-async function localImageSize(src: string): Promise<{ width: number; height: number }> {
+export async function localImageSize(src: string): Promise<{ width: number; height: number }> {
   const size = await imageSizeFromFile(join(process.cwd(), 'public', src));
   // EXIF orientations 5-8 are rotated 90 degrees, so the displayed width and height are swapped.
   const rotated = (size.orientation ?? 1) >= 5;

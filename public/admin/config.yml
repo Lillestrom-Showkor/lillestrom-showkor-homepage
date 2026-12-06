@@ -115,6 +115,10 @@ collections:
     # the date, like `2026-12-01-julekonsert.yml`.
     identifier_field: name
     slug: "{{fields.start | date('YYYY-MM-DD-HHmm')}}-{{slug}}"
+    # Each event's pictures go in their own folder, like posts' do.
+    media_folder: /public/images/events/{{filename}}
+    public_folder: /images/events/{{filename}}
+    preview_path: arrangementer/{{filename}}
     # Dates and times as people write them in Norway. The stored value stays `YYYY-MM-DDTHH:mm`. An event
     # without a time shows its placeholder time, so the list says so.
     summary: "{{start | date('DD.MM.YYYY HH:mm')}} – {{name}} ({{location}}){{timeUnknown | ternary(' – klokkeslett kommer', '')}}"
@@ -166,6 +170,74 @@ collections:
         hint: Valgfritt. Lillestrøm hvis tomt.
         widget: string
         required: false
+      - name: description
+        label: Beskrivelse
+        hint: >-
+          Valgfritt. Hva arrangementet handler om, vist på arrangementets egen side. Første avsnitt brukes også når
+          siden deles og i Google. Innlegg som lenker til arrangementet vises under beskrivelsen.
+        widget: markdown
+        required: false
+        editor_components: []
+      - name: image
+        label: Bilde
+        hint: Valgfritt. For eksempel en plakat, vist øverst på arrangementets side og når siden deles.
+        widget: image
+        required: false
+      - name: imageAlt
+        label: Bildebeskrivelse
+        hint: Valgfritt. Beskriv bildet kort for de som ikke ser det. Uten beskrivelse brukes navnet.
+        widget: string
+        required: false
+      - name: ticketUrl
+        label: Billettlenke
+        hint: Valgfritt. Adressen der man kjøper billetter, for eksempel hos Ticketmaster eller Hoopla.
+        widget: string
+        required: false
+        pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+      - name: ticketSale
+        label: Billettsalg
+        hint: >-
+          Valgfritt. «Kjøpes på stedet» kan brukes sammen med billettlenken over. «Utsolgt» skjuler knappen til
+          billettlenken. Velg «Ingen billettsalg» for arrangementer det ikke selges billetter til, for eksempel lukkede
+          arrangementer. Med «Ingen billett nødvendig» eller «Ingen billettsalg» må billettlenken være tom. Når
+          arrangementet er over, vises ikke noe om billetter.
+        widget: select
+        required: false
+        options:
+          - label: Kjøpes på stedet
+            value: venue
+          - label: Ingen billett nødvendig
+            value: free
+          - label: Utsolgt
+            value: soldOut
+          - label: Ingen billettsalg
+            value: notSold
+      - name: prices
+        label: Priser
+        label_singular: Pris
+        hint: >-
+          Valgfritt. Én rad for hver pris, for eksempel «Voksne» 250 og «Barn under 16» 100. Uten gruppe gjelder prisen
+          alle. 0 vises som gratis. Vises ikke når arrangementet er utsolgt eller over.
+        widget: list
+        required: false
+        summary: '{{group}} {{amount}} kr'
+        fields:
+          - name: group
+            label: Gruppe
+            hint: Valgfritt. For eksempel «Voksne», «Barn under 16» eller «Medlemmer i NFU».
+            widget: string
+            required: false
+          - name: amount
+            label: Pris i kroner
+            widget: number
+            value_type: int
+            min: 0
+      - name: facebookUrl
+        label: Facebook-arrangement
+        hint: Valgfritt. Adressen til arrangementet på Facebook.
+        widget: string
+        required: false
+        pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
 
 output:
   yaml:

@@ -14,6 +14,7 @@ import {
   postsByEvent,
   resolvePostEvents,
   splitEvents,
+  firstParagraph,
 } from './events';
 import parseMarkdown from './markdown';
 
@@ -27,6 +28,14 @@ const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
   address: null,
   postalCode: null,
   city: null,
+  image: null,
+  imageAlt: null,
+  description: null,
+  excerpt: null,
+  ticketUrl: null,
+  ticketSale: null,
+  prices: [],
+  facebookUrl: null,
   ...extra,
 });
 
@@ -87,6 +96,104 @@ describe('parseEvent', () => {
   it('rejects an end before the start', () => {
     const data = { name: 'Konsert', start: '2026-12-01T18:00', end: '2026-12-01T17:00', location: 'Torvet' };
     expect(() => parseEvent('e', data)).toThrow('`end` in event `e`');
+  });
+
+  const base = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet' };
+
+  it('reads the description and its first paragraph as plain text', () => {
+    const description = 'Bli med på **årets** [julekonsert](https://example.com)!\n\nDørene åpner 18:30.';
+    expect(parseEvent('e', { ...base, description })).toMatchObject({
+      description,
+      excerpt: 'Bli med på årets julekonsert!',
+    });
+  });
+
+  it('reads the image and its description, and leaves out a description without an image', () => {
+    const image = '/images/events/e/plakat.jpg';
+    expect(parseEvent('e', { ...base, image, imageAlt: 'Plakaten' })).toMatchObject({ image, imageAlt: 'Plakaten' });
+    expect(parseEvent('e', { ...base, image: '', imageAlt: 'Plakaten' })).toMatchObject({
+      image: null,
+      imageAlt: null,
+    });
+  });
+
+  it('rejects an image that is not a path in public/', () => {
+    expect(() => parseEvent('e', { ...base, image: 'plakat.jpg' })).toThrow('`image` in event `e`');
+  });
+
+  it('reads the ticket and Facebook links', () => {
+    const data = {
+      ...base,
+      ticketUrl: ' https://www.hoopla.no/konsert ',
+      facebookUrl: 'https://www.facebook.com/events/123',
+    };
+    expect(parseEvent('e', data)).toMatchObject({
+      ticketUrl: 'https://www.hoopla.no/konsert',
+      facebookUrl: 'https://www.facebook.com/events/123',
+    });
+  });
+
+  it('reads how tickets are sold, also together with a ticket link', () => {
+    expect(parseEvent('e', { ...base, ticketSale: 'venue' }).ticketSale).toBe('venue');
+    for (const sale of ['free', 'soldOut', 'notSold']) {
+      expect(parseEvent('e', { ...base, ticketSale: sale }).ticketSale).toBe(sale);
+    }
+    const soldOut = parseEvent('e', { ...base, ticketSale: 'soldOut', ticketUrl: 'https://www.hoopla.no/konsert' });
+    expect(soldOut).toMatchObject({ ticketSale: 'soldOut', ticketUrl: 'https://www.hoopla.no/konsert' });
+    expect(parseEvent('e', { ...base, ticketSale: '' }).ticketSale).toBeNull();
+    const both = parseEvent('e', { ...base, ticketSale: 'venue', ticketUrl: 'https://www.hoopla.no/konsert' });
+    expect(both).toMatchObject({ ticketSale: 'venue', ticketUrl: 'https://www.hoopla.no/konsert' });
+  });
+
+  it('rejects an unknown ticket sale, and a ticket link for an event that sells no tickets', () => {
+    expect(() => parseEvent('e', { ...base, ticketSale: 'door' })).toThrow('`ticketSale` in event `e`');
+    for (const sale of ['free', 'notSold']) {
+      expect(() => parseEvent('e', { ...base, ticketSale: sale, ticketUrl: 'https://www.hoopla.no/konsert' })).toThrow(
+        '`ticketSale` says no tickets are sold',
+      );
+    }
+  });
+
+  it('reads ticket prices, with or without a group', () => {
+    const prices = [{ group: 'Voksne ', amount: 250 }, { group: '', amount: '100' }, { amount: 0 }];
+    expect(parseEvent('e', { ...base, prices }).prices).toEqual([
+      { group: 'Voksne', amount: 250 },
+      { group: null, amount: 100 },
+      { group: null, amount: 0 },
+    ]);
+    expect(parseEvent('e', base).prices).toEqual([]);
+  });
+
+  it('rejects a price that is not a whole number of kroner', () => {
+    for (const amount of [undefined, -50, 99.5, '250 kr']) {
+      expect(() => parseEvent('e', { ...base, prices: [{ group: 'Voksne', amount }] })).toThrow(
+        '`amount` in whole kroner',
+      );
+    }
+    expect(() => parseEvent('e', { ...base, prices: '250' })).toThrow('`prices` in event `e`');
+  });
+
+  it('rejects prices for an event that sells no tickets', () => {
+    for (const sale of ['free', 'notSold']) {
+      expect(() => parseEvent('e', { ...base, ticketSale: sale, prices: [{ amount: 250 }] })).toThrow(
+        '`ticketSale` says no tickets are sold',
+      );
+    }
+  });
+
+  it('rejects links that are not web addresses', () => {
+    expect(() => parseEvent('e', { ...base, ticketUrl: 'www.hoopla.no' })).toThrow('`ticketUrl` in event `e`');
+    expect(() => parseEvent('e', { ...base, facebookUrl: 'javascript:alert(1)' })).toThrow(
+      '`facebookUrl` in event `e`',
+    );
+  });
+});
+
+describe('firstParagraph', () => {
+  it('skips headings and returns null without a paragraph', () => {
+    expect(firstParagraph('# Program\n\nSanger fra *musikaler*.')).toBe('Sanger fra musikaler.');
+    expect(firstParagraph('# Bare en overskrift')).toBeNull();
+    expect(firstParagraph(null)).toBeNull();
   });
 });
 

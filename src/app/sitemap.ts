@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 
 import info from 'data/info.json';
 import { getAllPosts } from 'src/lib/api';
+import { getAllEvents } from 'src/lib/events';
+import { eventPath } from 'src/lib/structuredData';
 import { aktueltPagePath, pageCount } from 'src/lib/pagination';
 
 function url(path: string): string {
@@ -19,6 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: post.date,
   }));
 
+  const events: MetadataRoute.Sitemap = [...getAllEvents().values()].map((event) => ({
+    url: url(eventPath({ slug: encodeURIComponent(event.slug) })),
+  }));
+
   // A new post pushes every other post one place along, so every page of /aktuelt changes with it.
   const aktueltPages: MetadataRoute.Sitemap = Array.from({ length: pageCount(allPosts.length) }, (_, i) => ({
     url: url(aktueltPagePath(i + 1)),
@@ -31,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/arrangementer') },
     { url: url('/opptak') },
     { url: url('/kontakt') },
+    ...events,
     ...posts,
   ];
 }

@@ -12,7 +12,7 @@ import { formatDate, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { groupShows, splitEvents } from 'src/lib/events';
 import { revalidateSeconds } from 'src/lib/featured';
-import { type EventPost, eventsPageJsonLd } from 'src/lib/structuredData';
+import { type EventPost, eventPath, eventsPageJsonLd } from 'src/lib/structuredData';
 
 import style from 'src/styles/pages/events.module.scss';
 
@@ -56,13 +56,13 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
         <ul className={style.upcoming}>
           {upcoming.map(({ index, shows }) => {
             const [first] = shows;
-            const newestPost = shows.find((show) => show.newestPost !== null)?.newestPost ?? null;
             return (
-              // The ids are the shows' addresses in search engine data when no post is about them.
-              <li key={first.slug} id={shows.length === 1 ? first.slug : undefined} className={style.event}>
+              <li key={first.slug} className={style.event}>
                 <EventArt index={index} className={style.art} />
                 <div className={style.details}>
-                  <h3>{first.name}</h3>
+                  <h3>
+                    <Link href={eventPath(first)}>{first.name}</Link>
+                  </h3>
                   {shows.length === 1 ? (
                     <p className={style.when}>
                       <time dateTime={timeAttribute(first)}>
@@ -72,7 +72,7 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
                   ) : (
                     <ul className={style.shows} aria-label={'Forestillinger'}>
                       {shows.map((show) => (
-                        <li key={show.slug} id={show.slug} className={style.when}>
+                        <li key={show.slug} className={style.when}>
                           <time dateTime={timeAttribute(show)}>
                             {formatEventTime(show.start, show.end, show.timeUnknown)}
                           </time>
@@ -81,13 +81,6 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
                     </ul>
                   )}
                   <p className={style.where}>{formatPlace(first)}</p>
-                  {newestPost !== null && (
-                    <Link as={`/posts/${newestPost.slug}`} href="/posts/[slug]">
-                      {'Les mer'}
-                      {/* Says which event, for screen readers; the visible words come first, for voice control. */}
-                      <span className="visually-hidden">{` om ${first.name}`}</span>
-                    </Link>
-                  )}
                 </div>
               </li>
             );
@@ -116,13 +109,7 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
                   {formatDate(event.start)}
                 </time>
                 <span>
-                  {event.newestPost !== null ? (
-                    <Link as={`/posts/${event.newestPost.slug}`} href="/posts/[slug]">
-                      {event.name}
-                    </Link>
-                  ) : (
-                    event.name
-                  )}
+                  <Link href={eventPath(event)}>{event.name}</Link>
                 </span>
               </li>
             ))}
