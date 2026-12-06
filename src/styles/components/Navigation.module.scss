@@ -78,7 +78,8 @@
         text-decoration-line: underline;
       }
 
-      &[aria-current='page'] {
+      // The current page, or a page under it, like a post under Aktuelt.
+      &[aria-current] {
         font-weight: bold;
         text-decoration-line: underline;
         text-decoration-thickness: 0.15em;
