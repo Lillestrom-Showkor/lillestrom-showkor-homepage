@@ -31,6 +31,10 @@ export function parseEvent(slug: string, data: unknown): EventType {
     throw new Error(`\`end\` ${where} must be a time like 2026-12-01T19:30, after \`start\``);
   }
   if (location === null) throw new Error(`\`location\` ${where} is missing`);
+  const timeUnknown = fields.timeUnknown === true;
+  if (timeUnknown && end !== null) {
+    throw new Error(`\`end\` ${where} must be empty while the time isn't set (\`timeUnknown\`)`);
+  }
   // Without quotes YAML reads a postal code as a number, and drops the leading zero of one in Oslo, like 0150.
   const postalCode =
     typeof fields.postalCode === 'number' ? String(fields.postalCode).padStart(4, '0') : text(fields.postalCode);
@@ -42,6 +46,7 @@ export function parseEvent(slug: string, data: unknown): EventType {
     name,
     start,
     end,
+    timeUnknown,
     location,
     address: text(fields.address),
     postalCode,
@@ -51,11 +56,12 @@ export function parseEvent(slug: string, data: unknown): EventType {
 
 /**
  * Stops the build if two events have the same start time and place, which most likely means the same event was
- * added twice in the CMS.
+ * added twice in the CMS. Events without a time are left out, as their time is only a placeholder.
  */
 export function assertNoDuplicateEvents(events: EventType[]): void {
   const seen = new Map<string, string>();
   for (const event of events) {
+    if (event.timeUnknown) continue;
     const key = `${event.start}|${event.location.trim().toLowerCase()}`;
     const other = seen.get(key);
     if (other !== undefined) {
@@ -104,8 +110,8 @@ export function postsByEvent(posts: { slug: string; date: string; events: EventT
 }
 
 /**
- * When an event is over: its `end`, or midnight after the day it starts if it has no end, in the site's time
- * zone.
+ * When an event is over: its `end`, or midnight after the day it starts if it has no end (or no time yet), in
+ * the site's time zone.
  */
 export function eventOver(event: Pick<EventType, 'start' | 'end'>): Date {
   if (event.end !== null) return new Date(withTimeZoneOffset(event.end));

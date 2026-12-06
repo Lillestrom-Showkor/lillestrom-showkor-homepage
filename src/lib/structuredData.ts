@@ -71,7 +71,8 @@ function eventJsonLd(event: EventType, post: EventPost | null) {
     ...(post ? { description: post.excerpt } : {}),
     image: absoluteUrl(post?.image ?? info.shareImage.src),
     url: absoluteUrl(post ? `/posts/${post.slug}` : eventAnchorPath(event)),
-    startDate: withTimeZoneOffset(event.start),
+    // Only the date when the time isn't set, as the time is then a placeholder.
+    startDate: event.timeUnknown ? event.start.slice(0, 10) : withTimeZoneOffset(event.start),
     ...(event.end ? { endDate: withTimeZoneOffset(event.end) } : {}),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',

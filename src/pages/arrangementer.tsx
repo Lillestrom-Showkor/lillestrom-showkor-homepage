@@ -29,6 +29,11 @@ type EventsProps = {
   past: EventWithPosts[];
 };
 
+/** The `dateTime` of an event's start: only the date when the time isn't set. */
+function timeAttribute(event: EventType): string {
+  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
+}
+
 /** How many past events the page lists. */
 const PAST_EVENTS_SHOWN = 10;
 
@@ -60,13 +65,17 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
                   <h3>{first.name}</h3>
                   {shows.length === 1 ? (
                     <p className={style.when}>
-                      <time dateTime={first.start}>{formatEventTime(first.start, first.end)}</time>
+                      <time dateTime={timeAttribute(first)}>
+                        {formatEventTime(first.start, first.end, first.timeUnknown)}
+                      </time>
                     </p>
                   ) : (
                     <ul className={style.shows} aria-label={'Forestillinger'}>
                       {shows.map((show) => (
                         <li key={show.slug} id={show.slug} className={style.when}>
-                          <time dateTime={show.start}>{formatEventTime(show.start, show.end)}</time>
+                          <time dateTime={timeAttribute(show)}>
+                            {formatEventTime(show.start, show.end, show.timeUnknown)}
+                          </time>
                         </li>
                       ))}
                     </ul>

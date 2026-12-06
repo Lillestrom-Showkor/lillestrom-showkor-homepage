@@ -10,6 +10,7 @@ const event = (start: string, end: string | null = null): EventType => ({
   name: 'Konsert',
   start,
   end,
+  timeUnknown: false,
   location: 'Øvingslokalet',
   address: null,
   postalCode: null,

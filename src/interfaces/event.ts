@@ -5,8 +5,11 @@
 type EventType = {
   slug: string;
   name: string;
+  /** When `timeUnknown`, only the date counts: the time is whatever was picked in the CMS. */
   start: string;
   end: string | null;
+  /** The date is set but the time isn't yet. Then there is no `end`. */
+  timeUnknown: boolean;
   location: string;
   /** The street and number only, like `Eksempelgata 1`. */
   address: string | null;

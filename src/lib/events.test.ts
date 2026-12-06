@@ -22,6 +22,7 @@ const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
   name: 'Julekonsert',
   start: '2026-12-01T18:00',
   end: null,
+  timeUnknown: false,
   location: 'Lillestrøm Torv',
   address: null,
   postalCode: null,
@@ -70,6 +71,17 @@ describe('parseEvent', () => {
     expect(() => parseEvent('e', data)).toThrow('`postalCode` in event `e` must be four digits');
   });
 
+  it('reads whether the time is set', () => {
+    const data = { name: 'Konsert', start: '2026-12-01T00:00', location: 'Torvet' };
+    expect(parseEvent('e', data).timeUnknown).toBe(false);
+    expect(parseEvent('e', { ...data, timeUnknown: true }).timeUnknown).toBe(true);
+  });
+
+  it('rejects an end while the time is not set', () => {
+    const data = { name: 'Konsert', start: '2026-12-01T00:00', end: '2026-12-01T19:30', location: 'Torvet' };
+    expect(() => parseEvent('e', { ...data, timeUnknown: true })).toThrow('`end` in event `e` must be empty');
+  });
+
   it('rejects an end before the start', () => {
     const data = { name: 'Konsert', start: '2026-12-01T18:00', end: '2026-12-01T17:00', location: 'Torvet' };
     expect(() => parseEvent('e', data)).toThrow('`end` in event `e`');
@@ -79,6 +91,11 @@ describe('parseEvent', () => {
 describe('assertNoDuplicateEvents', () => {
   it('allows the same place at different times', () => {
     expect(() => assertNoDuplicateEvents([event('a'), event('b', { start: '2026-12-09T18:00' })])).not.toThrow();
+  });
+
+  it('allows two events without a time at the same placeholder time and place', () => {
+    const noTime = { start: '2026-12-01T00:00', timeUnknown: true };
+    expect(() => assertNoDuplicateEvents([event('a', noTime), event('b', noTime)])).not.toThrow();
   });
 
   it('stops on two events with the same start and place, ignoring case', () => {
@@ -174,6 +191,11 @@ describe('eventOver', () => {
 
   it('is midnight after the start day without an end', () => {
     expect(eventOver(event('a'))).toEqual(new Date('2026-12-02T00:00:00+01:00'));
+  });
+
+  it('is midnight after the start day without a time, whatever the placeholder time', () => {
+    const noTime = event('a', { start: '2026-12-01T23:59', timeUnknown: true });
+    expect(eventOver(noTime)).toEqual(new Date('2026-12-02T00:00:00+01:00'));
   });
 
   it('uses summer time in summer', () => {

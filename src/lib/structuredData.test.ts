@@ -8,6 +8,7 @@ const event: EventType = {
   name: 'Vårkonsert',
   start: '2027-03-14T18:00',
   end: '2027-03-14T19:30',
+  timeUnknown: false,
   location: 'Kulturhuset',
   address: 'Eksempelgata 1',
   postalCode: '2000',
@@ -47,5 +48,11 @@ describe('eventsPageJsonLd', () => {
     const page = eventsPageJsonLd([{ ...event, newestPost: null }]);
     expect(page['@graph'][0]).toMatchObject({ '@type': 'MusicGroup' });
     expect(events(page)).toHaveLength(1);
+  });
+
+  it('gives only the date when the time is not set', () => {
+    const [node] = events(eventsPageJsonLd([{ ...event, end: null, timeUnknown: true, newestPost: null }]));
+    expect(node).toMatchObject({ startDate: '2027-03-14' });
+    expect(node).not.toHaveProperty('endDate');
   });
 });
