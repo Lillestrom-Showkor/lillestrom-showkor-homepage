@@ -40,13 +40,40 @@
     }
   }
 
-  .about {
+  // The sections between the cover and «Bli med i koret?» alternate between these, by their place on the page.
+  .white {
     background-color: colors.$white;
   }
 
-  .booking {
-    background-color: colors.$white;
+  .cream {
+    background-color: colors.$brandCream;
+  }
 
+  .featuredEvent {
+    .when::first-letter {
+      text-transform: uppercase;
+    }
+
+    .when,
+    .where,
+    .tickets,
+    .thanks {
+      margin: 0.25rem 0;
+    }
+
+    .when,
+    .thanks {
+      font-weight: bold;
+    }
+
+    .eventLinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+  }
+
+  .booking {
     .bookLink {
       display: block;
       text-align: center;
@@ -69,10 +96,5 @@
       text-transform: uppercase;
       margin: 1rem 0;
     }
-  }
-
-  .featured,
-  .inFeaturedPlace {
-    background-color: colors.$brandCream;
   }
 }
