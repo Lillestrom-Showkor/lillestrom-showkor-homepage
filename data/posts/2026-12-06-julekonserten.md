@@ -1,4 +1,6 @@
 ---
+aliases:
+  - '/posts/2026-12-05-julekonserten'
 title: 'Bilder fra Julekonsert 2026'
 date: '2026-12-06'
 image: 'julekonsert_3.jpg'
