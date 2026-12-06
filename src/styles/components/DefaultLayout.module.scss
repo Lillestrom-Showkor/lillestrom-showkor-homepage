@@ -21,7 +21,7 @@
   main {
     flex: 1 1 auto;
     position: relative;
-    overflow: auto;
+    overflow-wrap: break-word;
     margin-top: 1rem;
     padding: 1rem;
     width: 100%;
