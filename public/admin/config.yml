@@ -47,7 +47,8 @@ collections:
     create: true
     # Matches the existing `YYYY-MM-DD-slug.md` filenames. The date comes from the `date` field.
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    summary: '{{date}} – {{title}}'
+    # Dates as people write them in Norway. The stored value stays `YYYY-MM-DD`.
+    summary: "{{date | date('DD.MM.YYYY')}} – {{title}}"
     # Each post's images go in their own folder, as described in the README. Paths are written as
     # absolute `/images/posts/<slug>/file.jpg`, which src/lib/markdown.ts accepts as is.
     media_folder: /public/images/posts/{{filename}}
@@ -114,7 +115,9 @@ collections:
     # the date, like `2026-12-01-julekonsert.yml`.
     identifier_field: name
     slug: "{{fields.start | date('YYYY-MM-DD-HHmm')}}-{{slug}}"
-    summary: '{{start}} – {{name}} ({{location}})'
+    # Dates and times as people write them in Norway. The stored value stays `YYYY-MM-DDTHH:mm`. An event
+    # without a time shows its placeholder time, so the list says so.
+    summary: "{{start | date('DD.MM.YYYY HH:mm')}} – {{name}} ({{location}}){{timeUnknown | ternary(' – klokkeslett kommer', '')}}"
     sortable_fields: [start, name]
     fields:
       - name: name
