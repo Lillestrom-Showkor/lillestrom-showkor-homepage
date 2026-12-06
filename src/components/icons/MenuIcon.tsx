@@ -1,17 +1,18 @@
-import React, { MouseEventHandler } from 'react';
+import React from 'react';
 
 type IconProps = {
   className?: string;
-  onClick?: MouseEventHandler<SVGSVGElement>;
 };
 
-const MenuIcon = ({ className, onClick }: IconProps) => {
+/** Decorative: put it inside a button that has its own label. */
+const MenuIcon = ({ className }: IconProps) => {
   return (
     <svg
-      onClick={onClick}
       xmlns="http://www.w3.org/2000/svg"
       fill="currentColor"
       className={className}
+      focusable="false"
+      aria-hidden="true"
       height="24"
       viewBox="0 0 24 24"
       width="24"

@@ -3,6 +3,7 @@ import cn from 'classnames';
 import Image from 'next/image';
 
 import info from 'data/info.json';
+import NewTabLink from 'src/components/NewTabLink';
 
 import style from 'src/styles/components/footer.module.scss';
 
@@ -19,10 +20,10 @@ type FooterLinkProps = {
 // The icons are shown at 1rem (see footer.module.scss); 32px covers high-density screens.
 const FooterLink = ({ label, url, icon }: FooterLinkProps) => (
   <span className={style.footerLink}>
-    <a href={url} target={'_blank'}>
+    <NewTabLink href={url}>
       <Image src={icon} alt={''} width={32} height={32} />
       {label}
-    </a>
+    </NewTabLink>
   </span>
 );
 

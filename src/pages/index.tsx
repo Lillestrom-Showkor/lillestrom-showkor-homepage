@@ -13,29 +13,29 @@ import ContentMeta from 'src/components/ContentMeta';
 import { getAllPosts } from 'src/lib/api';
 import PostType from 'src/interfaces/post';
 import Link from 'next/link';
+import NewTabLink from 'src/components/NewTabLink';
 import { organizationJsonLd } from 'src/lib/structuredData';
 
 type IndexProps = {
   latestPost?: Omit<PostType, 'content'>;
 };
 
+// The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
+const FIRST_SECTION_ID = 'hvem-er-vi';
+
 export default function Index({ latestPost }: IndexProps) {
   return (
-    <Layout className={style.index}>
+    <Layout className={style.index} skipTo={FIRST_SECTION_ID}>
       <ContentMeta title={'Show, sang og glede på Romerike'} path={'/'} jsonLd={organizationJsonLd()} />
       <section className={cn(style.title, style.collage)}>
         <div className={style.content}>
           <h1>Lillestrøm Showkor</h1>
         </div>
-        <Image
-          alt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
-          src={coverImg}
-          className={style.coverImg}
-          loading="eager"
-          fetchPriority="high"
-        />
+        {/* Faded background; the same photo is described in "Hvem er vi?" below. */}
+        <Image alt="" src={coverImg} className={style.coverImg} loading="eager" fetchPriority="high" />
       </section>
       <IndexLayoutSection
+        id={FIRST_SECTION_ID}
         className={style.about}
         imageSrc={coverImg}
         imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
@@ -59,14 +59,16 @@ export default function Index({ latestPost }: IndexProps) {
           imageAlt={latestPost?.imageAlt ?? latestPost?.title}
           imageLeft={true}
           title={
-            <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
+            <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]">
               {latestPost!.title}
             </Link>
           }
         >
           <p>{latestPost!.excerpt}</p>
-          <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]" aria-label={latestPost!.title}>
+          <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]">
             {'Les mer...'}
+            {/* Says which post, for screen readers; the visible words come first, for voice control. */}
+            <span className="visually-hidden">{` om ${latestPost!.title}`}</span>
           </Link>
         </IndexLayoutSection>
       )}
@@ -80,17 +82,14 @@ export default function Index({ latestPost }: IndexProps) {
           Vi opptrer på både små og store arenaer. Vi har årlig vært på sykehjem og Lysvandring og langs Sagelva med
           rolige fremføringer for å glede unge og gamle. I tillegg har vi regelmessig større konserter. Blant annet har
           vi hatt flere konserter på Lillestrøm Kultursenter, samt på{' '}
-          <a href={'https://www.byfesten.no/'} target="_blank">
-            Byfesten i Lillestrøm
-          </a>
-          .
+          <NewTabLink href={'https://www.byfesten.no/'}>Byfesten i Lillestrøm</NewTabLink>.
         </p>
         <p>
           Er du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler
           av koret, gitt at repertoaret vårt passer. Ta kontakt, så forsøker vi å finne noe som passer!
         </p>
-        <Link as={`/kontakt`} href="/kontakt" aria-label={'Kontakt Lillestrøm Showkor'} className={style.bookLink}>
-          {'BOOKING'}
+        <Link as={`/kontakt`} href="/kontakt" className={style.bookLink}>
+          {'Booking'}
         </Link>
       </IndexLayoutSection>
       <IndexLayoutSection
@@ -106,8 +105,8 @@ export default function Index({ latestPost }: IndexProps) {
           for alle som ønsker å synge i et sosialt og kreativt miljø.
         </p>
         <p>Gå til opptakssiden vår og registrer deg, så kontakter vi deg for mulig prøvesang eller åpen øvelse!</p>
-        <Link as={`/opptak`} href="/opptak" aria-label={'Bli med i Lillestrøm Showkor'} className={style.joinLink}>
-          {'OPPTAK'}
+        <Link as={`/opptak`} href="/opptak" className={style.joinLink}>
+          {'Opptak'}
         </Link>
       </IndexLayoutSection>
     </Layout>

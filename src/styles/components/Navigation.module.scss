@@ -1,5 +1,6 @@
 @use 'src/styles/abstracts/_constants' as constants;
 @use 'src/styles/abstracts/colors' as colors;
+@use 'src/styles/abstracts/mixins' as mixins;
 
 .navigation {
   position: fixed;
@@ -10,13 +11,21 @@
   width: 20rem;
   border-left: none;
   overflow-y: auto;
-  transition: right 300ms;
   background-color: colors.$brandBlue;
   padding: 0.5rem 4rem 0.5rem 1.5rem;
+
+  // Hidden, not just off-screen, so keyboard and screen reader users can't land on its links while it's
+  // closed. The visibility change waits for the slide-out to finish.
+  visibility: hidden;
+  transition:
+    right 300ms,
+    visibility 0s 300ms;
 
   &.open {
     right: 0;
     box-shadow: 0 0 1rem rgba(colors.$brandBrown, 0.5);
+    visibility: visible;
+    transition: right 300ms;
   }
 
   @media screen and (min-width: constants.$mobileMaxWidth) {
@@ -30,6 +39,8 @@
     overflow-y: hidden;
     background-color: transparent;
     padding: 0;
+    visibility: visible;
+    transition: none;
 
     &.open {
       right: -20rem;
@@ -56,27 +67,21 @@
     padding: 1rem 1rem 0 0;
     text-wrap: nowrap;
 
-    .item {
-      cursor: pointer;
+    .item a {
+      color: currentColor;
+      font-weight: normal;
+      text-decoration-line: none;
+      text-underline-offset: 0.3em;
+      width: 100%;
 
-      &.current {
-        font-weight: bold;
+      &:hover {
         text-decoration-line: underline;
-        text-decoration-color: colors.$accent;
-        text-decoration-thickness: 0.15em;
-        text-underline-offset: 0.3em;
       }
 
-      a {
-        color: currentColor;
-        font-weight: normal;
-        text-decoration-line: none;
-        text-underline-offset: 0.3em;
-        width: 100%;
-
-        &:hover {
-          text-decoration-line: underline;
-        }
+      &[aria-current='page'] {
+        font-weight: bold;
+        text-decoration-line: underline;
+        text-decoration-thickness: 0.15em;
       }
     }
 
@@ -92,12 +97,17 @@
   }
 
   .close {
+    @include mixins.icon-button;
     position: absolute;
     top: 1rem;
     right: 1rem;
     width: 3rem;
     height: 3rem;
-    cursor: pointer;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
 
     @media screen and (min-width: constants.$mobileMaxWidth) {
       display: none;

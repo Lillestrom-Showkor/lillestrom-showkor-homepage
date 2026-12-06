@@ -1,14 +1,13 @@
-import React, { MouseEventHandler } from 'react';
+import React from 'react';
 
 type IconProps = {
   className?: string;
-  onClick?: MouseEventHandler<SVGSVGElement>;
 };
 
-const CloseIcon = ({ className, onClick }: IconProps) => {
+/** Decorative: put it inside a button that has its own label. */
+const CloseIcon = ({ className }: IconProps) => {
   return (
     <svg
-      onClick={onClick}
       className={className}
       focusable="false"
       aria-hidden="true"
