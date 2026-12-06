@@ -14,16 +14,23 @@ import { join } from 'path';
 import type { Element, Root } from 'hast';
 import type { VFile } from 'vfile';
 
-import PostType, { PostEvent } from 'src/interfaces/post';
+import PostType from 'src/interfaces/post';
+import type EventType from 'src/interfaces/event';
 import info from 'data/info.json';
 import remarkLiteralTextDirectives from './directives/literalText';
 import directiveYoutube from './directives/youtube';
+import { resolvePostEvents } from './events';
 
 export const POST_IMAGES_PATH = '/images/posts';
 
 export const DEFAULT_POST_IMAGE = info.defaultPostImage;
 
-export default async function parseMarkdown(slug: string, markdown: string): Promise<PostType> {
+/** Parses a post. `events` are the events in data/events/ that the post can link to. */
+export default async function parseMarkdown(
+  slug: string,
+  markdown: string,
+  events: Map<string, EventType> = new Map(),
+): Promise<PostType> {
   const file = await unified()
     .use(remarkParse)
     .use(remarkFrontmatter)
@@ -63,7 +70,7 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
     headerImage,
     imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
     excerpt: file.data.excerpt as string,
-    events: parseEvents(slug, meta.events),
+    events: resolvePostEvents(slug, meta.events, events),
     expires: parseExpires(slug, meta.expires),
     slug: slug,
   };
@@ -77,30 +84,6 @@ function parseExpires(slug: string, expires: unknown): string | null {
     throw new Error(`\`expires\` in post \`${slug}\` must be a date like 2026-12-01`);
   }
   return day;
-}
-
-function parseEvents(slug: string, events: unknown): PostEvent[] {
-  if (events == null) return [];
-  if (!Array.isArray(events)) throw new Error(`\`events\` in post \`${slug}\` must be a list`);
-  return events.map((event, i) => {
-    const time = (value: unknown) => (value instanceof Date ? value.toISOString().slice(0, 16) : value);
-    const start = time(event?.start);
-    const end = time(event?.end);
-    if (typeof start !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start)) {
-      throw new Error(`events[${i}].start in post \`${slug}\` must be a time like 2026-12-01T18:00`);
-    }
-    if (typeof event.location !== 'string' || event.location === '') {
-      throw new Error(`events[${i}].location in post \`${slug}\` is missing`);
-    }
-    return {
-      name: event.name || null,
-      start,
-      end: typeof end === 'string' && end !== '' ? end : null,
-      location: event.location,
-      address: event.address || null,
-      city: event.city || null,
-    };
-  });
 }
 
 export function resolveImageSrc(slug: string, src: string): string {

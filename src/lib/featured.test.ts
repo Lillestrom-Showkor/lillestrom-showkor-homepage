@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PostEvent } from 'src/interfaces/post';
+import type EventType from 'src/interfaces/event';
 import { featuredUntil, lastFeaturedDay, revalidateSeconds, selectFeaturedPost } from './featured';
 
-type Candidate = { slug: string; date: string; expires: string | null; events: PostEvent[] };
+type Candidate = { slug: string; date: string; expires: string | null; events: EventType[] };
 
-const event = (start: string, end: string | null = null): PostEvent => ({
-  name: null,
+const event = (start: string, end: string | null = null): EventType => ({
+  slug: start,
+  name: 'Konsert',
   start,
   end,
   location: 'Øvingslokalet',
