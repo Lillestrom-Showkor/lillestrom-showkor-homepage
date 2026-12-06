@@ -237,3 +237,25 @@ export function groupShows<T extends Pick<EventType, 'name' | 'location' | 'star
   }
   return groups;
 }
+
+/**
+ * The place among all runs (see groupShows) of the run with the event `slug`, which picks its colour, so an event
+ * has the same colour everywhere. -1 when `slug` isn't among `events`.
+ */
+export function runIndex(events: Pick<EventType, 'slug' | 'name' | 'location' | 'start'>[], slug: string): number {
+  return groupShows(events).findIndex((shows) => shows.some((show) => show.slug === slug));
+}
+
+/**
+ * The events a post links to, as runs (see groupShows) with their place among the runs of all `events`, for their
+ * colour. Each run has only the shows the post links to, by start, and the runs are ordered by their first show.
+ */
+export function postEventRuns<T extends Pick<EventType, 'slug' | 'name' | 'location' | 'start'>>(
+  linked: Pick<EventType, 'slug'>[],
+  events: T[],
+): { index: number; shows: T[] }[] {
+  const slugs = new Set(linked.map((event) => event.slug));
+  return groupShows(events)
+    .map((shows, index) => ({ index, shows: shows.filter((show) => slugs.has(show.slug)) }))
+    .filter((run) => run.shows.length > 0);
+}

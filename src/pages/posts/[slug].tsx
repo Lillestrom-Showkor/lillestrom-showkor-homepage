@@ -6,6 +6,8 @@ import ErrorPage from 'next/error';
 import Post from 'src/components/Post';
 import Layout from 'src/components/DefaultLayout';
 import { getPostBySlug, getPostSlugs } from 'src/lib/api';
+import { getAllEvents, postEventRuns } from 'src/lib/events';
+import type { PostEventRun } from 'src/components/PostEvents';
 import type PostType from 'src/interfaces/post';
 
 import ContentMeta from 'src/components/ContentMeta';
@@ -15,9 +17,10 @@ import style from 'src/styles/pages/post.module.scss';
 
 type Props = {
   post: PostType;
+  eventRuns: PostEventRun[];
 };
 
-export default function PostPage({ post }: Props) {
+export default function PostPage({ post, eventRuns }: Props) {
   const router = useRouter();
 
   if (!router.isFallback && !post?.slug) {
@@ -44,8 +47,10 @@ export default function PostPage({ post }: Props) {
             title={post.title}
             image={post.headerImage}
             imageAlt={post.imageAlt}
+            imageSize={post.headerImage !== null ? post.imageSize : null}
             date={post.date}
             content={post.content}
+            eventRuns={eventRuns}
           />
           {/* Again at the end, where the link at the top is out of sight, as on the event pages. */}
           <p className={style.back}>
@@ -64,11 +69,28 @@ type Params = {
 };
 
 export async function getStaticProps({ params }: Params) {
-  const post = await getPostBySlug(params.slug);
+  const events = getAllEvents();
+  const post = await getPostBySlug(params.slug, events);
+  // All events count, not only the post's, so each event gets the same colour as on the events page.
+  const eventRuns: PostEventRun[] = postEventRuns(post.events, [...events.values()]).map(({ index, shows }) => ({
+    index,
+    shows: shows.map(({ slug, name, start, end, timeUnknown, location, address, postalCode, city }) => ({
+      slug,
+      name,
+      start,
+      end,
+      timeUnknown,
+      location,
+      address,
+      postalCode,
+      city,
+    })),
+  }));
 
   return {
     props: {
       post: post,
+      eventRuns,
     },
   };
 }
