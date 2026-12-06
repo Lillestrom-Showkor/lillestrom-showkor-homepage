@@ -13,6 +13,7 @@ import ContentMeta from 'src/components/ContentMeta';
 import { getAllPosts } from 'src/lib/api';
 import PostType from 'src/interfaces/post';
 import Link from 'next/link';
+import NewTabLink from 'src/components/NewTabLink';
 import { organizationJsonLd } from 'src/lib/structuredData';
 
 type IndexProps = {
@@ -77,10 +78,7 @@ export default function Index({ latestPost }: IndexProps) {
           Vi opptrer på både små og store arenaer. Vi har årlig vært på sykehjem og Lysvandring og langs Sagelva med
           rolige fremføringer for å glede unge og gamle. I tillegg har vi regelmessig større konserter. Blant annet har
           vi hatt flere konserter på Lillestrøm Kultursenter, samt på{' '}
-          <a href={'https://www.byfesten.no/'} target="_blank">
-            Byfesten i Lillestrøm
-          </a>
-          .
+          <NewTabLink href={'https://www.byfesten.no/'}>Byfesten i Lillestrøm</NewTabLink>.
         </p>
         <p>
           Er du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler
