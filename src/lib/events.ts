@@ -130,3 +130,36 @@ export function splitEvents<T extends Pick<EventType, 'start' | 'end'>>(
     .reduce<Date | null>((first, over) => (first === null || over < first ? over : first), null);
   return { upcoming, past, nextChange };
 }
+
+/** How long after a show the next one can start and still belong to the same run. */
+const SHOW_RUN_MS = 7 * 24 * 60 * 60 * 1000;
+
+function startMs(event: Pick<EventType, 'start'>): number {
+  // Both are local times, so reading them as UTC gives the right difference.
+  return new Date(`${event.start}:00Z`).getTime();
+}
+
+/**
+ * Groups shows of the same event, so the events page can list them as one: events with the same name and place
+ * (ignoring case and spaces at the ends), each starting at most a week after the one before. A yearly event with
+ * the same name, like the open rehearsal, is its own group each year. The groups are ordered by their first
+ * show, and the shows in each by start.
+ */
+export function groupShows<T extends Pick<EventType, 'name' | 'location' | 'start'>>(events: T[]): T[][] {
+  const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const groups: T[][] = [];
+  const open = new Map<string, T[]>();
+  for (const event of byStart) {
+    const key = `${event.name.trim().toLowerCase()}|${event.location.trim().toLowerCase()}`;
+    const group = open.get(key);
+    const previous = group?.[group.length - 1];
+    if (group !== undefined && previous !== undefined && startMs(event) - startMs(previous) <= SHOW_RUN_MS) {
+      group.push(event);
+    } else {
+      const created = [event];
+      groups.push(created);
+      open.set(key, created);
+    }
+  }
+  return groups;
+}

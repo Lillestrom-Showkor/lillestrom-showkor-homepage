@@ -109,9 +109,11 @@ collections:
     extension: yml
     format: yaml
     create: true
-    # The file name is the start date and the name, like `2026-12-01-julekonsert.yml`. Posts link to events by it.
+    # The file name is the start date and time and the name, like `2027-03-14-1500-varkonsert.yml`, so two shows
+    # the same day get different names. Posts link to events by it. Events from before December 2026 have only
+    # the date, like `2026-12-01-julekonsert.yml`.
     identifier_field: name
-    slug: "{{fields.start | date('YYYY-MM-DD')}}-{{slug}}"
+    slug: "{{fields.start | date('YYYY-MM-DD-HHmm')}}-{{slug}}"
     summary: '{{start}} – {{name}} ({{location}})'
     sortable_fields: [start, name]
     fields:

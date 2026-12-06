@@ -9,6 +9,7 @@ import {
   assertNoDuplicateEvents,
   eventOver,
   getAllEvents,
+  groupShows,
   parseEvent,
   postsByEvent,
   resolvePostEvents,
@@ -212,5 +213,55 @@ describe('splitEvents', () => {
 
   it('has no next change without upcoming events', () => {
     expect(splitEvents([early], new Date('2027-01-01T00:00:00+01:00')).nextChange).toBeNull();
+  });
+});
+
+describe('groupShows', () => {
+  const show = (slug: string, start: string, extra: Partial<EventType> = {}) => event(slug, { start, ...extra });
+  const slugs = (groups: EventType[][]) => groups.map((group) => group.map((e) => e.slug));
+
+  it('groups shows with the same name and place, in order of start', () => {
+    const groups = groupShows([
+      show('sat-evening', '2027-03-13T19:00'),
+      show('fri', '2027-03-12T19:00'),
+      show('sat-day', '2027-03-13T15:00'),
+    ]);
+    expect(slugs(groups)).toEqual([['fri', 'sat-day', 'sat-evening']]);
+  });
+
+  it('ignores case and spaces at the ends of the name and place', () => {
+    const groups = groupShows([
+      show('a', '2027-03-12T19:00'),
+      show('b', '2027-03-13T19:00', { name: ' julekonsert', location: 'LILLESTRØM TORV ' }),
+    ]);
+    expect(slugs(groups)).toEqual([['a', 'b']]);
+  });
+
+  it('keeps events with another name or place apart', () => {
+    const groups = groupShows([
+      show('a', '2027-03-12T19:00'),
+      show('b', '2027-03-13T19:00', { name: 'Vårkonsert' }),
+      show('c', '2027-03-14T19:00', { location: 'Kulturhuset' }),
+    ]);
+    expect(slugs(groups)).toEqual([['a'], ['b'], ['c']]);
+  });
+
+  it('starts a new group when the next show is more than a week later', () => {
+    const groups = groupShows([
+      show('2026', '2026-08-18T18:30'),
+      show('2027', '2027-08-17T18:30'),
+      show('week-later', '2027-08-24T18:30'),
+      show('too-late', '2027-08-31T18:31'),
+    ]);
+    expect(slugs(groups)).toEqual([['2026'], ['2027', 'week-later'], ['too-late']]);
+  });
+
+  it('orders groups by their first show, with other events in between', () => {
+    const groups = groupShows([
+      show('run-2', '2027-03-14T19:00'),
+      show('other', '2027-03-13T12:00', { name: 'Vårkonsert' }),
+      show('run-1', '2027-03-12T19:00'),
+    ]);
+    expect(slugs(groups)).toEqual([['run-1', 'run-2'], ['other']]);
   });
 });

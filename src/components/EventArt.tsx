@@ -11,7 +11,10 @@ import flowerGreen from 'public/images/events/flower-green.svg';
 const flowers = [flowerOrange, flowerPink, flowerBlue, flowerGreen];
 
 type Props = {
-  /** The event's place among all events by start, past ones included, so neighbours get different colours. */
+  /**
+   * The event's place among all events by start, past ones included and shows of the same event counted once
+   * (see groupShows), so neighbours get different colours.
+   */
   index: number;
   className?: string;
 };
