@@ -1,0 +1,84 @@
+@use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/colors' as colors;
+
+// A short strip under the post's header image for each event it links to, as on the events page but smaller, so
+// the article starts right after it. As wide as the header image at most (see Post.module.scss), and centred
+// under it.
+.postEvents {
+  max-width: 35rem;
+  margin: 1.5rem auto;
+  line-height: 1.4;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  > ul {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.card {
+  // For the name's link, which covers the whole card.
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  align-items: center;
+  column-gap: 0.875rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid colors.$divider;
+  border-radius: 1rem;
+  transition: border-color 0.15s ease-in-out;
+
+  &:hover {
+    border-color: colors.$accent;
+  }
+}
+
+.art {
+  width: 100%;
+  height: auto;
+}
+
+.name {
+  font-weight: 600;
+}
+
+// Lets the whole card be clicked, while only the name is a link for screen readers.
+.cardLink {
+  color: colors.$text;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+  }
+}
+
+// The link to each show sits above the name's link, which covers the card.
+.showLink {
+  position: relative;
+  z-index: 1;
+  color: colors.$text;
+}
+
+.shows {
+  margin: 0;
+}
+
+.when,
+.where {
+  font-size: 0.9375rem;
+}
+
+.when::first-letter {
+  text-transform: uppercase;
+}

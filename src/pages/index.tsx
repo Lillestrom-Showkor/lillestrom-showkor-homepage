@@ -15,7 +15,7 @@ import { eventFlower } from 'src/components/EventArt';
 import { getAllPosts } from 'src/lib/api';
 import { formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
-import { getAllEvents, groupShows } from 'src/lib/events';
+import { getAllEvents, runIndex } from 'src/lib/events';
 import { revalidateSeconds, selectFeaturedPost } from 'src/lib/featured';
 import { selectFeaturedEvent } from 'src/lib/featuredEvent';
 import { localImageSize } from 'src/lib/markdown';
@@ -271,7 +271,7 @@ export const getStaticProps = async () => {
       others: shown.others,
       post: post !== null ? { slug: post.slug, title: post.title, excerpt: post.excerpt } : null,
       image,
-      index: groupShows(events).findIndex((shows) => shows.some((show) => show.slug === event.slug)),
+      index: runIndex(events, event.slug),
     };
   }
 

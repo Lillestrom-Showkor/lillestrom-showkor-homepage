@@ -11,8 +11,10 @@ import {
   getAllEvents,
   groupShows,
   parseEvent,
+  postEventRuns,
   postsByEvent,
   resolvePostEvents,
+  runIndex,
   splitEvents,
   firstParagraph,
 } from './events';
@@ -401,5 +403,61 @@ describe('groupShows', () => {
       show('run-1', '2027-03-12T19:00'),
     ]);
     expect(slugs(groups)).toEqual([['run-1', 'run-2'], ['other']]);
+  });
+});
+
+describe('runIndex', () => {
+  const events = [
+    event('vaar', { name: 'Vårkonsert', start: '2026-04-10T19:00' }),
+    event('jul-fre', { start: '2026-12-04T19:00' }),
+    event('jul-lor', { start: '2026-12-05T19:00' }),
+    event('apen', { name: 'Åpen korøvelse', start: '2026-08-18T18:30' }),
+  ];
+
+  it('gives the place of the run among all runs, by first show', () => {
+    expect(runIndex(events, 'vaar')).toBe(0);
+    expect(runIndex(events, 'apen')).toBe(1);
+  });
+
+  it('gives every show of a run the same place', () => {
+    expect(runIndex(events, 'jul-fre')).toBe(2);
+    expect(runIndex(events, 'jul-lor')).toBe(2);
+  });
+
+  it('gives -1 for an event that is not among them', () => {
+    expect(runIndex(events, 'missing')).toBe(-1);
+  });
+});
+
+describe('postEventRuns', () => {
+  const vaar = event('vaar', { name: 'Vårkonsert', start: '2026-04-10T19:00' });
+  const apen = event('apen', { name: 'Åpen korøvelse', start: '2026-08-18T18:30' });
+  const julFre = event('jul-fre', { start: '2026-12-04T19:00' });
+  const julLor = event('jul-lor', { start: '2026-12-05T19:00' });
+  const all = [julLor, apen, vaar, julFre];
+  const shape = (runs: { index: number; shows: EventType[] }[]) =>
+    runs.map(({ index, shows }) => ({ index, shows: shows.map((show) => show.slug) }));
+
+  it('has the same place, and so colour, as among all events, not only the linked ones', () => {
+    expect(shape(postEventRuns([apen], all))).toEqual([{ index: 1, shows: ['apen'] }]);
+  });
+
+  it('puts shows of the same event in one run, by start', () => {
+    expect(shape(postEventRuns([julLor, julFre], all))).toEqual([{ index: 2, shows: ['jul-fre', 'jul-lor'] }]);
+  });
+
+  it('leaves out the shows of a run the post does not link to', () => {
+    expect(shape(postEventRuns([julLor], all))).toEqual([{ index: 2, shows: ['jul-lor'] }]);
+  });
+
+  it('gives a run for each event, ordered by first show', () => {
+    expect(shape(postEventRuns([julFre, vaar], all))).toEqual([
+      { index: 0, shows: ['vaar'] },
+      { index: 2, shows: ['jul-fre'] },
+    ]);
+  });
+
+  it('is empty for a post without events', () => {
+    expect(postEventRuns([], all)).toEqual([]);
   });
 });

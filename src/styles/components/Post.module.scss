@@ -10,16 +10,23 @@
     margin-bottom: 2rem;
   }
 
-  // Images and videos keep their shape as they shrink to fit narrow screens.
+  // Centred, at most 35rem wide, in its own shape, so posters aren't cropped. A tall poster stops at a height
+  // that leaves some of the post in sight, and is then shown whole.
   .image {
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
     display: block;
+    width: min(100%, 35rem);
+    height: auto;
+    max-height: 32rem;
     margin: 0 auto;
+    object-fit: contain;
+  }
+
+  .unknownSize {
+    aspect-ratio: 16 / 9;
     object-fit: cover;
   }
 
+  // Videos keep their shape as they shrink to fit narrow screens.
   iframe {
     display: block;
     margin: 0 auto;
