@@ -71,8 +71,9 @@ a {
   }
 }
 
-// Focus lands on <main> when the skip link is used; a ring around the whole page would only distract.
-main:focus {
+// Where the skip link moves focus (<main>, or a page's first section): a ring around a whole area would only
+// distract.
+[tabindex='-1']:focus {
   outline: none;
 }
 

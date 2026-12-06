@@ -20,9 +20,12 @@ type IndexProps = {
   latestPost?: Omit<PostType, 'content'>;
 };
 
+// The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
+const FIRST_SECTION_ID = 'hvem-er-vi';
+
 export default function Index({ latestPost }: IndexProps) {
   return (
-    <Layout className={style.index}>
+    <Layout className={style.index} skipTo={FIRST_SECTION_ID}>
       <ContentMeta title={'Show, sang og glede på Romerike'} path={'/'} jsonLd={organizationJsonLd()} />
       <section className={cn(style.title, style.collage)}>
         <div className={style.content}>
@@ -32,6 +35,7 @@ export default function Index({ latestPost }: IndexProps) {
         <Image alt="" src={coverImg} className={style.coverImg} loading="eager" fetchPriority="high" />
       </section>
       <IndexLayoutSection
+        id={FIRST_SECTION_ID}
         className={style.about}
         imageSrc={coverImg}
         imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
