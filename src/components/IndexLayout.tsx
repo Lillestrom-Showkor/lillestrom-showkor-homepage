@@ -3,6 +3,7 @@ import Image, { StaticImageData } from 'next/image';
 import cn from 'classnames';
 
 import Header from 'src/components/Header';
+import SkipLink, { MAIN_ID } from 'src/components/SkipLink';
 import Footer from 'src/components/footer';
 
 import style from 'src/styles/components/IndexLayout.module.scss';
@@ -15,8 +16,12 @@ type Props = {
 const IndexLayout = ({ children, className }: Props) => {
   return (
     <section className={cn(className, style.layout)}>
+      <SkipLink />
       <Header className={style.header} />
-      <main className={style.main}>{children}</main>
+      {/* tabIndex -1 lets the skip link move focus here, not just scroll. */}
+      <main id={MAIN_ID} tabIndex={-1} className={style.main}>
+        {children}
+      </main>
       <Footer className={style.footer} />
     </section>
   );
