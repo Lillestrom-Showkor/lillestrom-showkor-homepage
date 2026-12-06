@@ -12,6 +12,7 @@ const event = (start: string, end: string | null = null): EventType => ({
   end,
   location: 'Øvingslokalet',
   address: null,
+  postalCode: null,
   city: null,
 });
 

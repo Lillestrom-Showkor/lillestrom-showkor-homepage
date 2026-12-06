@@ -3,6 +3,7 @@ import { join } from 'path';
 import { parse } from 'yaml';
 
 import type EventType from 'src/interfaces/event';
+import { withTimeZoneOffset } from './structuredData';
 
 const eventsDirectory = join(process.cwd(), 'data/events');
 
@@ -30,7 +31,22 @@ export function parseEvent(slug: string, data: unknown): EventType {
     throw new Error(`\`end\` ${where} must be a time like 2026-12-01T19:30, after \`start\``);
   }
   if (location === null) throw new Error(`\`location\` ${where} is missing`);
-  return { slug, name, start, end, location, address: text(fields.address), city: text(fields.city) };
+  // Without quotes YAML reads a postal code as a number, and drops the leading zero of one in Oslo, like 0150.
+  const postalCode =
+    typeof fields.postalCode === 'number' ? String(fields.postalCode).padStart(4, '0') : text(fields.postalCode);
+  if (postalCode !== null && !/^\d{4}$/.test(postalCode)) {
+    throw new Error(`\`postalCode\` ${where} must be four digits, like 1473`);
+  }
+  return {
+    slug,
+    name,
+    start,
+    end,
+    location,
+    address: text(fields.address),
+    postalCode,
+    city: text(fields.city),
+  };
 }
 
 /**
@@ -85,4 +101,32 @@ export function postsByEvent(posts: { slug: string; date: string; events: EventT
     }
   }
   return result;
+}
+
+/**
+ * When an event is over: its `end`, or midnight after the day it starts if it has no end, in the site's time
+ * zone.
+ */
+export function eventOver(event: Pick<EventType, 'start' | 'end'>): Date {
+  if (event.end !== null) return new Date(withTimeZoneOffset(event.end));
+  const nextDay = new Date(`${event.start.slice(0, 10)}T00:00:00Z`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return new Date(withTimeZoneOffset(`${nextDay.toISOString().slice(0, 10)}T00:00`));
+}
+
+/**
+ * Splits events into those not over at `now`, soonest first, and those that are, newest first. `nextChange`
+ * is when the first upcoming event is over and moves to the past, or null if none are upcoming.
+ */
+export function splitEvents<T extends Pick<EventType, 'start' | 'end'>>(
+  events: T[],
+  now: Date,
+): { upcoming: T[]; past: T[]; nextChange: Date | null } {
+  const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const upcoming = byStart.filter((event) => eventOver(event) > now);
+  const past = byStart.filter((event) => eventOver(event) <= now).reverse();
+  const nextChange = upcoming
+    .map(eventOver)
+    .reduce<Date | null>((first, over) => (first === null || over < first ? over : first), null);
+  return { upcoming, past, nextChange };
 }

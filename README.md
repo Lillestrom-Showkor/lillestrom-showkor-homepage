@@ -41,7 +41,7 @@ Mer tekst ...
 
 ### Konserter og arrangementer
 
-Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.yml` (startdatoen og navnet). I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address` og `city` er valgfrie (uten `city` brukes Lillestrøm):
+Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.yml` (startdatoen og navnet). I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt:
 
 ```yaml
 name: 'Julekonsert'
@@ -49,6 +49,7 @@ start: '2026-12-01T18:00'
 end: '2026-12-01T19:30'
 location: 'Konsertsalen'
 address: 'Eksempelgata 1'
+postalCode: '2000'
 city: 'Lillestrøm'
 ```
 
@@ -63,6 +64,10 @@ events:
 - Et arrangement kan høre til flere innlegg, og et innlegg kan ha flere arrangementer.
 - I CMS-et velger du arrangementer i feltet «Arrangementer» i innlegget. Finnes ikke arrangementet ennå, kan du lage det der uten å forlate innlegget, og arrangementer kan også redigeres derfra. Det lagres sammen med innlegget, i samme pull request.
 - Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, eller hvis to arrangementer har samme starttid og sted (da er det trolig lagt inn to ganger).
+
+Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren når det skjer, så det trengs ingen ny deploy. Bare de 10 nyeste tidligere arrangementene vises, i kort form.
+
+Kommende arrangementer har også data for Google på `/arrangementer`, også de som ikke har noe innlegg. Beskrivelse og bilde hentes fra det nyeste innlegget om arrangementet. Uten innlegg brukes delingsbildet og ingen beskrivelse, og arrangementet lenkes til sin plass på siden (`/arrangementer#<filnavn>`).
 
 ### Innlegget på forsiden
 

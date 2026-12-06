@@ -1,4 +1,5 @@
 import info from 'data/info.json';
+import type EventType from 'src/interfaces/event';
 import type PostType from 'src/interfaces/post';
 
 // schema.org data for search engines. Test changes with https://search.google.com/test/rich-results.
@@ -51,6 +52,53 @@ export function withTimeZoneOffset(local: string): string {
   return `${local}:00${offset}`;
 }
 
+/** What an event's search engine data takes from a post about it. */
+export type EventPost = Pick<PostType, 'slug' | 'excerpt' | 'image'>;
+
+/** The address of an event on the events page, for events no post is about. */
+export function eventAnchorPath(event: Pick<EventType, 'slug'>): string {
+  return `/arrangementer#${event.slug}`;
+}
+
+/**
+ * schema.org data for an event. Its address, description and picture come from `post` when there is one: an
+ * event without a post links to its place on the events page and uses the site's share picture.
+ */
+function eventJsonLd(event: EventType, post: EventPost | null) {
+  return {
+    '@type': 'Event',
+    name: event.name,
+    ...(post ? { description: post.excerpt } : {}),
+    image: absoluteUrl(post?.image ?? info.shareImage.src),
+    url: absoluteUrl(post ? `/posts/${post.slug}` : eventAnchorPath(event)),
+    startDate: withTimeZoneOffset(event.start),
+    ...(event.end ? { endDate: withTimeZoneOffset(event.end) } : {}),
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: {
+      '@type': 'Place',
+      name: event.location,
+      address: {
+        '@type': 'PostalAddress',
+        ...(event.address ? { streetAddress: event.address } : {}),
+        ...(event.postalCode ? { postalCode: event.postalCode } : {}),
+        addressLocality: event.city ?? info.address.locality,
+        addressCountry: info.address.country,
+      },
+    },
+    organizer: { '@id': organizationId },
+    performer: { '@id': organizationId },
+  };
+}
+
+/** schema.org data for the events page: each of `events` (the upcoming ones), with its newest post if any. */
+export function eventsPageJsonLd(events: (EventType & { newestPost: EventPost | null })[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [organization(), ...events.map(({ newestPost, ...event }) => eventJsonLd(event, newestPost))],
+  };
+}
+
 export function postJsonLd(post: Omit<PostType, 'content'>) {
   const url = absoluteUrl(`/posts/${post.slug}`);
   const image = absoluteUrl(post.image);
@@ -67,29 +115,7 @@ export function postJsonLd(post: Omit<PostType, 'content'>) {
     author: { '@id': organizationId },
     publisher: { '@id': organizationId },
   };
-  const events = post.events.map((event) => ({
-    '@type': 'Event',
-    name: event.name,
-    description: post.excerpt,
-    image,
-    url,
-    startDate: withTimeZoneOffset(event.start),
-    ...(event.end ? { endDate: withTimeZoneOffset(event.end) } : {}),
-    eventStatus: 'https://schema.org/EventScheduled',
-    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    location: {
-      '@type': 'Place',
-      name: event.location,
-      address: {
-        '@type': 'PostalAddress',
-        ...(event.address ? { streetAddress: event.address } : {}),
-        addressLocality: event.city ?? info.address.locality,
-        addressCountry: info.address.country,
-      },
-    },
-    organizer: { '@id': organizationId },
-    performer: { '@id': organizationId },
-  }));
+  const events = post.events.map((event) => eventJsonLd(event, post));
 
   return {
     '@context': 'https://schema.org',

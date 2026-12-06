@@ -134,8 +134,17 @@ collections:
         widget: string
       - name: address
         label: Gateadresse
+        hint: Valgfritt. Bare gate og nummer, for eksempel «Løkenåsveien 35». Postnummer og by har egne felt.
         widget: string
         required: false
+        # No comma and no postal code with a place after it, which belong in the fields below.
+        pattern: ['^(?!.*\d{4}\s+\D+$)[^,]*$', 'Skriv bare gate og nummer. Postnummer og by har egne felt.']
+      - name: postalCode
+        label: Postnummer
+        hint: Valgfritt. Fire siffer, for eksempel 1473.
+        widget: string
+        required: false
+        pattern: ['^(\d{4})?$', 'Postnummeret skal være fire siffer.']
       - name: city
         label: By
         hint: Valgfritt. Lillestrøm hvis tomt.

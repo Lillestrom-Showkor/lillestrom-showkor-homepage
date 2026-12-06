@@ -52,9 +52,9 @@ export function selectFeaturedPost<T extends FeaturedCandidate>(
 }
 
 /**
- * Seconds until the main page should be generated again, for `revalidate` in getStaticProps: when the featured
- * post expires, but at least once a day. Without a featured post nothing changes until the next deploy (new
- * posts are deployed), so the page doesn't need to be generated again.
+ * Seconds until a page should be generated again, for `revalidate` in getStaticProps: at `until` (when the
+ * featured post expires, or the next event is over), but at least once a day. Without `until` nothing changes
+ * until the next deploy (new posts and events are deployed), so the page doesn't need to be generated again.
  */
 export function revalidateSeconds(until: Date | null, now: Date): number | false {
   if (until === null) return false;

@@ -8,7 +8,10 @@ type EventType = {
   start: string;
   end: string | null;
   location: string;
+  /** The street and number only, like `Eksempelgata 1`. */
   address: string | null;
+  /** Four digits, like `1473`. */
+  postalCode: string | null;
   city: string | null;
 };
 
