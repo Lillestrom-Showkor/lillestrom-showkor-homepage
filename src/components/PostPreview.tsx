@@ -20,7 +20,9 @@ type Props = {
 const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageAlt }: Props) => {
   return (
     <section className={cn(className, style.postPreview)}>
-      <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" aria-label={title}>
+      {/* A bigger target for mouse and touch. Keyboard and screen reader users get the title link below, which
+          goes to the same post, instead of meeting the link twice. */}
+      <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" tabIndex={-1} aria-hidden="true">
         <Image
           className={style.image}
           title={title}

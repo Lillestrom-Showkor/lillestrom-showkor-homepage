@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import cn from 'classnames';
 
-import info from 'data/info.json';
 import logo from 'public/images/logo/flower.svg';
 import style from 'src/styles/components/Navigation.module.scss';
 import CloseIcon from 'src/components/icons/CloseIcon';
@@ -78,7 +77,8 @@ export const Navigation = ({ id, className, isOpen, onClose }: NavigationProps) 
 
   return (
     <nav id={id} ref={root} className={cn(className, style.navigation, isOpen && style.open)}>
-      <Image className={style.navtitle} src={logo} alt={info.name} width={64} />
+      {/* Decorative: the logo in the header already names the site. */}
+      <Image className={style.navtitle} src={logo} alt="" width={64} />
       <ul className={style.menu}>
         <NavItem path="/" currentPath={currentPath} title={'Hjem'} onClose={onClose} />
         <NavItem path="/aktuelt" currentPath={currentPath} title={'Aktuelt'} onClose={onClose} />
