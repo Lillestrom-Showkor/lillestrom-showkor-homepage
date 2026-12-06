@@ -65,7 +65,7 @@ events:
 - I CMS-et velger du arrangementer i feltet «Arrangementer» i innlegget. Finnes ikke arrangementet ennå, kan du lage det der uten å forlate innlegget, og arrangementer kan også redigeres derfra. Det lagres sammen med innlegget, i samme pull request.
 - Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, eller hvis to arrangementer har samme starttid og sted (da er det trolig lagt inn to ganger).
 
-Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren når det skjer, så det trengs ingen ny deploy. Bare de 10 nyeste tidligere arrangementene vises, i kort form.
+Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren når det skjer, så det trengs ingen ny deploy. Bare de 10 nyeste tidligere arrangementene vises, i kort form. Kommende arrangementer vises med blomsten fra logoen, i oransje, rosa, blå og grønn etter tur (`src/components/EventArt.tsx`).
 
 Kommende arrangementer har også data for Google på `/arrangementer`, også de som ikke har noe innlegg. Beskrivelse og bilde hentes fra det nyeste innlegget om arrangementet. Uten innlegg brukes delingsbildet og ingen beskrivelse, og arrangementet lenkes til sin plass på siden (`/arrangementer#<filnavn>`).
 

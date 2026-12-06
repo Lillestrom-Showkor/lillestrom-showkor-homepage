@@ -4,6 +4,7 @@ import Link from 'next/link';
 import info from 'data/info.json';
 import Layout from 'src/components/DefaultLayout';
 import ContentMeta from 'src/components/ContentMeta';
+import EventArt from 'src/components/EventArt';
 import NewTabLink from 'src/components/NewTabLink';
 import type EventType from 'src/interfaces/event';
 import { getAllEventsWithPosts } from 'src/lib/api';
@@ -16,7 +17,7 @@ import { type EventPost, eventsPageJsonLd } from 'src/lib/structuredData';
 import style from 'src/styles/pages/events.module.scss';
 
 /** An event with the slugs of the posts that link to it, newest first, and the newest of them. */
-type EventWithPosts = EventType & { posts: string[]; newestPost: EventPost | null };
+type EventWithPosts = EventType & { posts: string[]; newestPost: EventPost | null; index: number };
 
 type EventsProps = {
   /** Soonest first. */
@@ -47,18 +48,21 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
           {upcoming.map((event) => (
             // The id is the event's address in search engine data when no post is about it.
             <li key={event.slug} id={event.slug} className={style.event}>
-              <h3>{event.name}</h3>
-              <p className={style.when}>
-                <time dateTime={event.start}>{formatEventTime(event.start, event.end)}</time>
-              </p>
-              <p className={style.where}>{formatPlace(event)}</p>
-              {event.newestPost !== null && (
-                <Link as={`/posts/${event.newestPost.slug}`} href="/posts/[slug]">
-                  {'Les mer'}
-                  {/* Says which event, for screen readers; the visible words come first, for voice control. */}
-                  <span className="visually-hidden">{` om ${event.name}`}</span>
-                </Link>
-              )}
+              <EventArt index={event.index} className={style.art} />
+              <div className={style.details}>
+                <h3>{event.name}</h3>
+                <p className={style.when}>
+                  <time dateTime={event.start}>{formatEventTime(event.start, event.end)}</time>
+                </p>
+                <p className={style.where}>{formatPlace(event)}</p>
+                {event.newestPost !== null && (
+                  <Link as={`/posts/${event.newestPost.slug}`} href="/posts/[slug]">
+                    {'Les mer'}
+                    {/* Says which event, for screen readers; the visible words come first, for voice control. */}
+                    <span className="visually-hidden">{` om ${event.name}`}</span>
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -103,7 +107,10 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
 
 export const getStaticProps = async () => {
   const now = new Date();
-  const { upcoming, past, nextChange } = splitEvents(await getAllEventsWithPosts(), now);
+  const { upcoming, past, nextChange } = splitEvents(
+    (await getAllEventsWithPosts()).map((event, index) => ({ ...event, index })),
+    now,
+  );
   return {
     props: { upcoming, past: past.slice(0, PAST_EVENTS_SHOWN) },
     // Generates the page again when the next event is over, so it moves to the past without a new deploy.

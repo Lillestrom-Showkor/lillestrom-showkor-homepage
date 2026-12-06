@@ -1,3 +1,4 @@
+@use 'src/styles/abstracts/_constants' as constants;
 @use 'src/styles/abstracts/colors' as colors;
 
 .events {
@@ -19,6 +20,15 @@
 
   .event {
     padding: 1rem 0;
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    align-items: center;
+    column-gap: 1rem;
+
+    @media screen and (min-width: constants.$mobileMaxWidth) {
+      grid-template-columns: 4.5rem 1fr;
+      column-gap: 1.25rem;
+    }
 
     &:not(:last-child) {
       border-bottom: 1px solid colors.$divider;
@@ -32,6 +42,11 @@
     p {
       margin: 0;
     }
+  }
+
+  .art {
+    width: 100%;
+    height: auto;
   }
 
   .when::first-letter {
