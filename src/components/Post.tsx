@@ -31,7 +31,8 @@ const Post = ({ title, image, imageAlt, date, content }: PostProps) => {
           width={560}
           height={315}
           alt={imageAlt ?? title}
-          sizes="(max-width: 40rem) 40rem, 64rem"
+          // Shown at its 560px width, or the column's width on smaller screens.
+          sizes="(max-width: 37rem) 100vw, 35rem"
           loading="eager"
           fetchPriority="high"
         />

@@ -21,7 +21,7 @@
   main {
     flex: 1 1 auto;
     position: relative;
-    overflow: auto;
+    overflow-wrap: break-word;
 
     width: 100%;
     transition-property: padding;
@@ -69,7 +69,10 @@
     @media screen and (min-width: constants.$maxWidthBreakpoint) {
       padding: 1rem 0;
       max-width: constants.$maxWidth;
+    }
 
+    @media screen and (min-width: constants.$twoColumnBreakpoint) {
+      width: 100%;
       display: grid;
       grid-template-columns: 1fr auto;
       grid-template-rows: auto 1fr;

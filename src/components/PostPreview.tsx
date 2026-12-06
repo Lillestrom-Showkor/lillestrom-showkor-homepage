@@ -28,7 +28,8 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageA
           width={360}
           height={270}
           alt={imageAlt ?? title}
-          sizes={'(min-width: 40rem) 22rem, 40rem'}
+          // Full width on phones, then 40% of the column up to 22rem (see PostPreview.module.scss).
+          sizes={'(min-width: 55rem) 22rem, (min-width: 40rem) 40vw, 100vw'}
         />
       </Link>
       <h2 className={style.title}>
