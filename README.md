@@ -39,6 +39,23 @@ Mer tekst ...
 
 - Bildene optimaliseres med `next/image`. Et bilde som ikke finnes, stopper bygget med en feilmelding.
 
+### Bildegalleri
+
+Mange bilder, for eksempel fra en konsert, kan samles i et galleri i stedet for å stå under hverandre. Galleriet viser bildene som små bilder i rader, og et klikk åpner dem i stor visning, der man kan bla med piltastene, knappene eller ved å sveipe. De store bildene lastes ikke før de åpnes.
+
+```md
+:::galleri
+![Koret på scenen](scenen.jpg)
+![Publikum synger med](publikum.jpg 'Allsang til slutt')
+:::
+```
+
+- Galleriet kan bare inneholde bilder, ett per linje.
+- Alle bildene må ha en beskrivelse (alt-tekst) mellom `[` og `]`. Et bilde uten, stopper bygget.
+- Teksten i anførselstegn er valgfri, og vises under bildet i stor visning.
+- Et innlegg kan ha flere gallerier.
+- I CMS-et settes det inn med «Bildegalleri» i Sett inn-menyen. Under «Velg flere bilder» kan mange bilder velges eller lastes opp på én gang. De legges til i galleriet uten beskrivelse, så husk å skrive en for hvert bilde under «Bilder».
+
 ### Konserter og arrangementer
 
 Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-TTMM-slug.yml` (startdato, klokkeslett og navnet), så to forestillinger samme dag får hvert sitt navn. Eldre arrangementer har bare datoen i navnet, `ÅÅÅÅ-MM-DD-slug.yml`. I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
@@ -93,7 +110,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
   3. Trykk «Generate token», kopier tokenen og lim den inn i CMS-et.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
 - Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
-- YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen.
+- YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
 - Innlegg i `data/posts/` sjekkes ikke av Prettier, fordi CMS-et formaterer Markdown på sin egen måte.

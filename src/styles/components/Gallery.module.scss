@@ -1,0 +1,191 @@
+@use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/colors' as colors;
+@use 'src/styles/abstracts/mixins' as mixins;
+
+// Rows of thumbnails that keep each photo's shape. Each starts as wide as it is at the row height, and they grow
+// in step with their shape until the row is full, so the photos in a row stay as tall as each other. The order
+// on screen is the order in the post, which is also the order for keyboard and screen reader users.
+// Keep the row heights in step with GALLERY_ROW_REM in src/lib/imageSizes.ts.
+.gallery {
+  --row-height: 7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+
+  @media screen and (min-width: constants.$mobileMaxWidth) {
+    --row-height: 10rem;
+  }
+
+  // Takes up the rest of the last row, so its photos stay at the row height instead of filling the page.
+  &::after {
+    content: '';
+    flex-grow: 1000000;
+  }
+
+  li {
+    flex-grow: calc(var(--aspect) * 100);
+    flex-basis: calc(var(--aspect) * var(--row-height));
+    margin: 0;
+  }
+}
+
+.thumbnailLink {
+  display: block;
+  border-radius: 0.25rem;
+
+  &:focus-visible {
+    outline: 3px solid colors.$text;
+    outline-offset: 2px;
+  }
+}
+
+// The images are inside the post's text, whose `.markdown img` rule would win over a single class, so these
+// selectors have two.
+
+// Fills its share of the row. The shape is the photo's own, so nothing is cropped except remote photos, whose
+// shape isn't known.
+.gallery .thumbnail {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--aspect);
+  object-fit: cover;
+  border-radius: 0.25rem;
+  background-color: colors.$brandBlue;
+}
+
+.thumbnailLink:hover .thumbnail {
+  opacity: 0.85;
+}
+
+// The full-screen viewer.
+.viewer {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: colors.$white;
+  background-color: rgba(0, 0, 0, 0.92);
+  overscroll-behavior: contain;
+
+  &[open] {
+    display: grid;
+    grid-template:
+      'counter close' auto
+      'figure figure' 1fr
+      / 1fr auto;
+  }
+
+  &::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+}
+
+// The page behind doesn't scroll while the viewer is open.
+:global(html):has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.counter {
+  grid-area: counter;
+  align-self: center;
+  margin: 0 1rem;
+  font-size: 1rem;
+}
+
+.close,
+.previous,
+.next {
+  @include mixins.icon-button;
+  color: colors.$white;
+  // At least 44px to hit with a finger.
+  width: 3rem;
+  height: 3rem;
+  margin: 0.25rem;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+
+  // A white ring with a black edge inside, so it shows on the dark viewer and over a bright photo.
+  &:focus-visible {
+    outline-color: colors.$white;
+    box-shadow: 0 0 0 2px #000;
+  }
+}
+
+.close {
+  grid-area: close;
+}
+
+// On top of the sides of the photo, so the photo can use the whole width of a phone.
+.previous,
+.next {
+  grid-area: figure;
+  align-self: center;
+  z-index: 1;
+  // Dark enough that the white arrow keeps 3:1 even over a white part of the photo.
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 999px;
+}
+
+.previous:hover,
+.next:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.previous {
+  justify-self: start;
+}
+
+.next {
+  justify-self: end;
+}
+
+.icon {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  margin: auto;
+}
+
+.figure {
+  grid-area: figure;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 1rem;
+  // Sideways swipes change photo; pinching still zooms.
+  touch-action: pan-y pinch-zoom;
+}
+
+// The photo as large as fits under the top bar, with room for a caption. The width comes from the photo's shape,
+// not its file: next/image lists a small photo in its srcset as if it were larger, which would draw it small.
+.viewer .photo {
+  display: block;
+  width: min(100%, calc((100dvh - 7rem) * var(--aspect)));
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 7rem);
+  margin: 0;
+  object-fit: contain;
+}
+
+.caption {
+  margin: 0.75rem 1rem 0;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.viewer .preload {
+  display: none;
+}

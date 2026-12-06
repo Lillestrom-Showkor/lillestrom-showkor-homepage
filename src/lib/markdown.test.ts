@@ -25,3 +25,18 @@ describe('expires', () => {
     await expect(parseMarkdown('test', postWith("expires: 'snart'"))).rejects.toThrow('`expires` in post `test`');
   });
 });
+
+describe('galleries', () => {
+  it('keeps the gallery marker through sanitizing, with the images in it', async () => {
+    const post = await parseMarkdown(
+      'test',
+      postWith('') + '\n:::galleri\n![Koret](https://example.com/a.jpg)\n![Publikum](https://example.com/b.jpg)\n:::\n',
+    );
+    const gallery = post.content.children.find((node) => node.type === 'element' && node.tagName === 'div') as any;
+    expect(gallery.properties).toEqual({ dataGallery: true });
+    expect(gallery.children.map((image) => [image.tagName, image.properties.alt])).toEqual([
+      ['img', 'Koret'],
+      ['img', 'Publikum'],
+    ]);
+  });
+});

@@ -19,6 +19,7 @@ import type EventType from 'src/interfaces/event';
 import info from 'data/info.json';
 import remarkLiteralTextDirectives from './directives/literalText';
 import directiveYoutube from './directives/youtube';
+import directiveGallery from './directives/gallery';
 import { resolvePostEvents } from './events';
 
 export const POST_IMAGES_PATH = '/images/posts';
@@ -39,12 +40,15 @@ export default async function parseMarkdown(
     .use(remarkExcerpt)
     .use(remarkMatter)
     .use(directiveYoutube)
+    .use(directiveGallery)
     .use(remarkRehype)
     .use(rehypeSanitize, {
       tagNames: [...(defaultSchema.tagNames ?? []), 'iframe'],
       attributes: {
         ...defaultSchema.attributes,
         iframe: ['src', 'width', 'height', 'frameBorder', 'allow', 'allowFullScreen'],
+        // Marks a `:::galleri` block, which src/components/PostContent.tsx shows as a gallery.
+        div: [...(defaultSchema.attributes?.div ?? []), 'dataGallery'],
       },
     })
     .use(rehypeRemoveComments)
