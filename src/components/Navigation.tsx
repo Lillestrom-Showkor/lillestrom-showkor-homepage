@@ -37,12 +37,13 @@ const NavItem = ({ path, title, currentPath, onClose }: NavItemProps) => {
 };
 
 type NavigationProps = {
+  id?: string;
   className?: string;
   isOpen: boolean;
   onClose?: () => void;
 };
 
-export const Navigation = ({ className, isOpen, onClose }: NavigationProps) => {
+export const Navigation = ({ id, className, isOpen, onClose }: NavigationProps) => {
   const currentPath = usePathname();
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -59,7 +60,7 @@ export const Navigation = ({ className, isOpen, onClose }: NavigationProps) => {
     };
   });
   return (
-    <nav ref={root} className={cn(className, style.navigation, isOpen && style.open)}>
+    <nav id={id} ref={root} className={cn(className, style.navigation, isOpen && style.open)}>
       <Image className={style.navtitle} src={logo} alt={info.name} width={64} />
       <ul className={style.menu}>
         <NavItem path="/" currentPath={currentPath} title={'Hjem'} onClose={onClose} />
@@ -67,7 +68,9 @@ export const Navigation = ({ className, isOpen, onClose }: NavigationProps) => {
         <NavItem path="/kontakt" currentPath={currentPath} title={'Kontakt'} onClose={onClose} />
         <NavItem path="/opptak" currentPath={currentPath} title={'Opptak'} onClose={onClose} />
       </ul>
-      <CloseIcon className={style.close} onClick={() => onClose && onClose()} />
+      <button type="button" className={style.close} aria-label="Lukk meny" onClick={() => onClose && onClose()}>
+        <CloseIcon />
+      </button>
     </nav>
   );
 };

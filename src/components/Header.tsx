@@ -25,14 +25,20 @@ const Header = ({ className }: HeaderProps) => {
         <Link className={style.homelink} href="/">
           <Image className={style.logo} src={logo} alt={`${info.name} – til forsiden`} loading="eager" />
         </Link>
-        <Navigation isOpen={isMenuOpen} onClose={() => setMenuOpen(false)} />
-        <MenuIcon
-          className={style.menuIcon}
+        <Navigation id="site-navigation" isOpen={isMenuOpen} onClose={() => setMenuOpen(false)} />
+        <button
+          type="button"
+          className={style.menuButton}
+          aria-label="Meny"
+          aria-expanded={isMenuOpen}
+          aria-controls="site-navigation"
           onClick={(event) => {
             setMenuOpen(!isMenuOpen);
             event.stopPropagation();
           }}
-        />
+        >
+          <MenuIcon className={style.menuIcon} />
+        </button>
       </div>
     </header>
   );
