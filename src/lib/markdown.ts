@@ -16,6 +16,8 @@ import type { VFile } from 'vfile';
 
 import PostType, { PostEvent } from 'src/interfaces/post';
 import info from 'data/info.json';
+import remarkLiteralTextDirectives from './directives/literalText';
+import directiveYoutube from './directives/youtube';
 
 export const POST_IMAGES_PATH = '/images/posts';
 
@@ -153,80 +155,5 @@ function remarkExcerpt() {
 function remarkMatter() {
   return function (tree, file) {
     matter(file);
-  };
-}
-
-/** Directive names that are handled by a plugin; `:youtube` stays so `directiveYoutube` can report it. */
-const KNOWN_DIRECTIVES = new Set(['youtube']);
-
-/**
- * remark-directive reads any colon followed by a letter or digit as a text directive, so `kl. 18:00`
- * would lose `:00`. Turn text directives we don't handle back into the text as written in the post.
- */
-function remarkLiteralTextDirectives() {
-  return (tree, file: VFile) => {
-    const source = String(file.value);
-    visit(tree, (node, index, parent) => {
-      if (node.type !== 'textDirective' || KNOWN_DIRECTIVES.has(node.name) || parent == null || index == null) return;
-      const { start, end } = node.position;
-      parent.children[index] = { type: 'text', value: source.slice(start.offset, end.offset), position: node.position };
-    });
-    // Join neighbouring text nodes, so "kl. 18" + ":00" + " på ..." is one text again (the excerpt reads one text node).
-    visit(tree, (node) => {
-      if (!Array.isArray(node.children)) return;
-      node.children = node.children.reduce((children, child) => {
-        const last = children[children.length - 1];
-        if (child.type === 'text' && last?.type === 'text') {
-          children[children.length - 1] = {
-            type: 'text',
-            value: last.value + child.value,
-            position: last.position && child.position && { start: last.position.start, end: child.position.end },
-          };
-        } else {
-          children.push(child);
-        }
-        return children;
-      }, []);
-    });
-  };
-}
-
-function directiveYoutube() {
-  /**
-   * @param {import('mdast').Root} tree
-   *   Tree.
-   * @param {import('vfile').VFile} file
-   *   File.
-   * @returns {undefined}
-   *   Nothing.
-   */
-  return (tree, file) => {
-    visit(tree, function (node) {
-      if (node.type === 'containerDirective' || node.type === 'leafDirective' || node.type === 'textDirective') {
-        if (node.name !== 'youtube') return;
-
-        const data = node.data || (node.data = {});
-        const attributes = node.attributes || {};
-        const id = attributes.id;
-
-        if (node.type === 'textDirective') {
-          file.fail('Unexpected `:youtube` text directive, use two colons for a leaf directive', node);
-        }
-
-        if (!id) {
-          file.fail('Unexpected missing `id` on `youtube` directive', node);
-        }
-
-        data.hName = 'iframe';
-        data.hProperties = {
-          src: `https://www.youtube.com/embed/${id}`,
-          width: 560,
-          height: 315,
-          frameBorder: 0,
-          allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
-          allowFullScreen: true,
-        };
-      }
-    });
   };
 }
