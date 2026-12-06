@@ -53,6 +53,16 @@ events:
     city: 'Lillestrøm'
 ```
 
+### Innlegget på forsiden
+
+Forsiden viser det nyeste innlegget som ikke har gått ut. Har alle gått ut, vises ingen innlegg der. Et innlegg vises til og med:
+
+- datoen i `expires`, hvis den er satt (i CMS-et: «Vises på forsiden til og med»), for eksempel `expires: '2026-12-24'`
+- ellers dagen for det siste arrangementet under `events`
+- ellers 30 dager etter `date`
+
+Forsiden lages på nytt når innlegget går ut (og minst én gang i døgnet), så det forsvinner uten at siden må publiseres på nytt.
+
 ## Publiseringsverktøy (CMS)
 
 Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Oppsettet ligger i `public/admin/`.

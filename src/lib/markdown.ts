@@ -64,8 +64,19 @@ export default async function parseMarkdown(slug: string, markdown: string): Pro
     imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
     excerpt: file.data.excerpt as string,
     events: parseEvents(slug, meta.events),
+    expires: parseExpires(slug, meta.expires),
     slug: slug,
   };
+}
+
+function parseExpires(slug: string, expires: unknown): string | null {
+  // An unquoted date in YAML is read as a Date. The CMS writes an empty string when the field is cleared.
+  const day = expires instanceof Date ? expires.toISOString().slice(0, 10) : expires;
+  if (day == null || day === '') return null;
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    throw new Error(`\`expires\` in post \`${slug}\` must be a date like 2026-12-01`);
+  }
+  return day;
 }
 
 function parseEvents(slug: string, events: unknown): PostEvent[] {

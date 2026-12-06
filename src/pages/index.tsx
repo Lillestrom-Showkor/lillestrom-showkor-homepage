@@ -11,19 +11,21 @@ import joinImg from 'public/images/korsang-farger.jpg';
 import style from 'src/styles/pages/index.module.scss';
 import ContentMeta from 'src/components/ContentMeta';
 import { getAllPosts } from 'src/lib/api';
+import { revalidateSeconds, selectFeaturedPost } from 'src/lib/featured';
 import PostType from 'src/interfaces/post';
 import Link from 'next/link';
 import NewTabLink from 'src/components/NewTabLink';
 import { organizationJsonLd } from 'src/lib/structuredData';
 
 type IndexProps = {
-  latestPost?: Omit<PostType, 'content'>;
+  /** The newest post that hasn't expired, or null if all have. */
+  featuredPost: Omit<PostType, 'content'> | null;
 };
 
 // The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
 const FIRST_SECTION_ID = 'hvem-er-vi';
 
-export default function Index({ latestPost }: IndexProps) {
+export default function Index({ featuredPost }: IndexProps) {
   return (
     <Layout className={style.index} skipTo={FIRST_SECTION_ID}>
       <ContentMeta title={'Show, sang og glede på Romerike'} path={'/'} jsonLd={organizationJsonLd()} />
@@ -52,30 +54,32 @@ export default function Index({ latestPost }: IndexProps) {
           musikkglede!
         </p>
       </IndexLayoutSection>
-      {latestPost !== null && (
+      {featuredPost && (
         <IndexLayoutSection
-          className={style.latest}
-          imageSrc={{ src: latestPost!.image, width: 256, height: 256 }}
-          imageAlt={latestPost?.imageAlt ?? latestPost?.title}
+          className={style.featured}
+          imageSrc={{ src: featuredPost.image, width: 256, height: 256 }}
+          imageAlt={featuredPost.imageAlt ?? featuredPost.title}
           imageLeft={true}
           title={
-            <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]">
-              {latestPost!.title}
+            <Link as={`/posts/${featuredPost.slug}`} href="/posts/[slug]">
+              {featuredPost.title}
             </Link>
           }
         >
-          <p>{latestPost!.excerpt}</p>
-          <Link as={`/posts/${latestPost!.slug}`} href="/posts/[slug]">
+          <p>{featuredPost.excerpt}</p>
+          <Link as={`/posts/${featuredPost.slug}`} href="/posts/[slug]">
             {'Les mer...'}
             {/* Says which post, for screen readers; the visible words come first, for voice control. */}
-            <span className="visually-hidden">{` om ${latestPost!.title}`}</span>
+            <span className="visually-hidden">{` om ${featuredPost.title}`}</span>
           </Link>
         </IndexLayoutSection>
       )}
+      {/* Without the featured post, booking takes its place in the alternating colours and image sides. */}
       <IndexLayoutSection
-        className={style.booking}
+        className={cn(style.booking, !featuredPost && style.inFeaturedPlace)}
         imageSrc={bookingImg}
         imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
+        imageLeft={!featuredPost}
         title={'Konserter og Opptredener'}
       >
         <p>
@@ -96,7 +100,7 @@ export default function Index({ latestPost }: IndexProps) {
         className={style.join}
         imageSrc={joinImg}
         imageAlt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
-        imageLeft={true}
+        imageLeft={!!featuredPost}
         title={'Bli med i koret?'}
       >
         <p>
@@ -114,18 +118,16 @@ export default function Index({ latestPost }: IndexProps) {
 }
 
 export const getStaticProps = async () => {
-  const allPosts = await getAllPosts();
-
-  if (allPosts.length === 0) {
-    return { props: { latestPost: null } };
+  const now = new Date();
+  const featured = selectFeaturedPost(await getAllPosts(), now);
+  let featuredPost: IndexProps['featuredPost'] = null;
+  if (featured) {
+    const { content, ...post } = featured.post;
+    featuredPost = post;
   }
-
-  const latest = allPosts.reduce((prev, next) => {
-    return next.date > prev.date ? next : prev;
-  }, allPosts[0]);
-
-  const { content, ...latestPost } = latest;
   return {
-    props: { latestPost },
+    props: { featuredPost },
+    // Generates the page again when the featured post expires, so it disappears without a new deploy.
+    revalidate: revalidateSeconds(featured?.until ?? null, now),
   };
 };

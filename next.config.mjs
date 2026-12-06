@@ -14,6 +14,11 @@ const nextConfig = {
       'process.env.BUILD_YEAR': String(new Date().getFullYear()),
     },
   },
+  // The main page is generated again on the server when its featured post expires (ISR), and then reads the
+  // posts and their images' sizes from disk. Make sure those files are deployed with it.
+  outputFileTracingIncludes: {
+    '/': ['./data/posts/**/*', './public/images/**/*'],
+  },
   // The pages moved to Norwegian addresses in December 2026. Keep these so old links and search results work.
   async redirects() {
     return [

@@ -22,6 +22,8 @@ type PostType = {
   imageAlt: string | null;
   excerpt: string;
   events: PostEvent[];
+  /** The last day the post can be featured on the main page, `YYYY-MM-DD`, or null to use the default (see src/lib/featured.ts). */
+  expires: string | null;
   content: Root;
 };
 
