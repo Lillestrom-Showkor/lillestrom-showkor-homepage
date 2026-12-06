@@ -43,7 +43,7 @@ Mer tekst ...
 
 Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-TTMM-slug.yml` (startdato, klokkeslett og navnet), så to forestillinger samme dag får hvert sitt navn. Eldre arrangementer har bare datoen i navnet, `ÅÅÅÅ-MM-DD-slug.yml`. I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
 
-Er datoen klar, men ikke klokkeslettet, settes `timeUnknown: true` (i CMS-et «Klokkeslett ikke bestemt ennå»). Da teller bare datoen i `start`: siden viser «klokkeslett kommer», Google får bare datoen, og `end` må stå tom. Filnavnet beholder klokkeslettet det ble laget med, også når det riktige klokkeslettet legges inn:
+Er datoen klar, men ikke klokkeslettet, settes `timeUnknown: true` (i CMS-et «Klokkeslett ikke bestemt ennå»). Da teller bare datoene i `start` og `end`: siden viser «klokkeslett kommer», og Google får bare datoene. `end` kan stå tom, eller beholde en sluttid som brukes igjen når krysset fjernes. Filnavnet beholder klokkeslettet det ble laget med, også når det riktige klokkeslettet legges inn:
 
 ```yaml
 name: 'Julekonsert'

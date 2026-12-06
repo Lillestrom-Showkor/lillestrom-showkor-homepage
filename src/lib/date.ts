@@ -10,11 +10,16 @@ export function formatDate(dateString: string): string {
 /**
  * When an event happens, in Norwegian, from local `YYYY-MM-DDTHH:mm` times: «tirsdag 18. august 2026 kl. 18:30»,
  * with «–20:00» added for an end the same day, or the whole end date for an end on a later day. Without a time
- * yet: «tirsdag 18. august 2026, klokkeslett kommer».
+ * yet, only the dates: «tirsdag 18. august 2026, klokkeslett kommer», or «fredag 12. juni 2027 – søndag 14. juni
+ * 2027, klokkeslett kommer» for an end on a later day.
  */
 export function formatEventTime(start: string, end: string | null, timeUnknown = false): string {
   const startDate = parseISO(start);
-  if (timeUnknown) return `${format(startDate, 'EEEE d. MMMM yyyy', { locale: nb })}, klokkeslett kommer`;
+  if (timeUnknown) {
+    const day = (date: Date) => format(date, 'EEEE d. MMMM yyyy', { locale: nb });
+    const endsLater = end !== null && end.slice(0, 10) !== start.slice(0, 10);
+    return `${day(startDate)}${endsLater ? ` – ${day(parseISO(end))}` : ''}, klokkeslett kommer`;
+  }
   const text = format(startDate, "EEEE d. MMMM yyyy 'kl.' HH:mm", { locale: nb });
   if (end === null) return text;
   const endDate = parseISO(end);

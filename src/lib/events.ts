@@ -32,9 +32,6 @@ export function parseEvent(slug: string, data: unknown): EventType {
   }
   if (location === null) throw new Error(`\`location\` ${where} is missing`);
   const timeUnknown = fields.timeUnknown === true;
-  if (timeUnknown && end !== null) {
-    throw new Error(`\`end\` ${where} must be empty while the time isn't set (\`timeUnknown\`)`);
-  }
   // Without quotes YAML reads a postal code as a number, and drops the leading zero of one in Oslo, like 0150.
   const postalCode =
     typeof fields.postalCode === 'number' ? String(fields.postalCode).padStart(4, '0') : text(fields.postalCode);
@@ -110,12 +107,13 @@ export function postsByEvent(posts: { slug: string; date: string; events: EventT
 }
 
 /**
- * When an event is over: its `end`, or midnight after the day it starts if it has no end (or no time yet), in
- * the site's time zone.
+ * When an event is over, in the site's time zone: its `end`, or midnight after the day it starts if it has no
+ * end. Without a time yet, midnight after the day it ends (or starts, without an end), as the times are
+ * placeholders.
  */
-export function eventOver(event: Pick<EventType, 'start' | 'end'>): Date {
-  if (event.end !== null) return new Date(withTimeZoneOffset(event.end));
-  const nextDay = new Date(`${event.start.slice(0, 10)}T00:00:00Z`);
+export function eventOver(event: Pick<EventType, 'start' | 'end' | 'timeUnknown'>): Date {
+  if (event.end !== null && !event.timeUnknown) return new Date(withTimeZoneOffset(event.end));
+  const nextDay = new Date(`${(event.end ?? event.start).slice(0, 10)}T00:00:00Z`);
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
   return new Date(withTimeZoneOffset(`${nextDay.toISOString().slice(0, 10)}T00:00`));
 }
@@ -124,7 +122,7 @@ export function eventOver(event: Pick<EventType, 'start' | 'end'>): Date {
  * Splits events into those not over at `now`, soonest first, and those that are, newest first. `nextChange`
  * is when the first upcoming event is over and moves to the past, or null if none are upcoming.
  */
-export function splitEvents<T extends Pick<EventType, 'start' | 'end'>>(
+export function splitEvents<T extends Pick<EventType, 'start' | 'end' | 'timeUnknown'>>(
   events: T[],
   now: Date,
 ): { upcoming: T[]; past: T[]; nextChange: Date | null } {

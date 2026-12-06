@@ -132,15 +132,15 @@ collections:
         label: Klokkeslett ikke bestemt ennå
         hint: >-
           Kryss av hvis datoen er klar, men ikke klokkeslettet. Velg datoen over med et hvilket som helst klokkeslett:
-          siden viser «klokkeslett kommer», og Google får bare datoen. La «Slutter» stå tom. Fjern krysset når
-          klokkeslettet er klart. To forestillinger samme dag uten klokkeslett må ha ulikt klokkeslett over, for
+          siden viser «klokkeslett kommer», og Google får bare datoen. Er «Slutter» fylt ut, teller bare datoen der
+          også. Fjern krysset når klokkeslettet er klart. To forestillinger samme dag uten klokkeslett må ha ulikt klokkeslett over, for
           eksempel 00:00 og 00:01, så filene får ulike navn.
         widget: boolean
         default: false
         required: false
       - name: end
         label: Slutter
-        hint: Valgfritt. Tom hvis klokkeslettet ikke er bestemt.
+        hint: Valgfritt. Uten klokkeslett (krysset over) teller bare datoen.
         widget: datetime
         format: YYYY-MM-DDTHH:mm
         required: false

@@ -55,4 +55,9 @@ describe('eventsPageJsonLd', () => {
     expect(node).toMatchObject({ startDate: '2027-03-14' });
     expect(node).not.toHaveProperty('endDate');
   });
+
+  it('gives only the end date when the time is not set', () => {
+    const [node] = events(eventsPageJsonLd([{ ...event, timeUnknown: true, newestPost: null }]));
+    expect(node).toMatchObject({ startDate: '2027-03-14', endDate: '2027-03-14' });
+  });
 });

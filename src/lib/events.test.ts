@@ -77,9 +77,11 @@ describe('parseEvent', () => {
     expect(parseEvent('e', { ...data, timeUnknown: true }).timeUnknown).toBe(true);
   });
 
-  it('rejects an end while the time is not set', () => {
-    const data = { name: 'Konsert', start: '2026-12-01T00:00', end: '2026-12-01T19:30', location: 'Torvet' };
-    expect(() => parseEvent('e', { ...data, timeUnknown: true })).toThrow('`end` in event `e` must be empty');
+  it('keeps an end while the time is not set', () => {
+    // As saved by the CMS when the box is ticked on an event that has an end.
+    const data = { name: 'Konsert', start: '2026-12-14T17:30', end: '2026-12-14T18:30', location: 'Torvet' };
+    const parsed = parseEvent('e', { ...data, timeUnknown: true });
+    expect(parsed).toMatchObject({ end: '2026-12-14T18:30', timeUnknown: true });
   });
 
   it('rejects an end before the start', () => {
@@ -196,6 +198,13 @@ describe('eventOver', () => {
   it('is midnight after the start day without a time, whatever the placeholder time', () => {
     const noTime = event('a', { start: '2026-12-01T23:59', timeUnknown: true });
     expect(eventOver(noTime)).toEqual(new Date('2026-12-02T00:00:00+01:00'));
+  });
+
+  it('ignores the end time without a time, but not the end day', () => {
+    const sameDay = event('a', { start: '2026-12-14T17:30', end: '2026-12-14T18:30', timeUnknown: true });
+    expect(eventOver(sameDay)).toEqual(new Date('2026-12-15T00:00:00+01:00'));
+    const laterDay = event('a', { start: '2026-12-12T00:00', end: '2026-12-14T00:00', timeUnknown: true });
+    expect(eventOver(laterDay)).toEqual(new Date('2026-12-15T00:00:00+01:00'));
   });
 
   it('uses summer time in summer', () => {
