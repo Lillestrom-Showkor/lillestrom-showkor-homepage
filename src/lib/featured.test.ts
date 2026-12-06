@@ -42,6 +42,26 @@ describe('lastFeaturedDay', () => {
     expect(lastFeaturedDay(p)).toBe('2027-01-01');
   });
 
+  it('is 90 days after the post date when all events were before it', () => {
+    const p = post('2026-12-10', { events: [event('2026-12-09T18:00')] });
+    expect(lastFeaturedDay(p)).toBe('2027-03-10');
+  });
+
+  it('counts an event on the post date as before it', () => {
+    const p = post('2026-12-09', { events: [event('2026-12-09T18:00')] });
+    expect(lastFeaturedDay(p)).toBe('2027-03-09');
+  });
+
+  it('counts an event that ends on the post date as before it', () => {
+    const p = post('2027-01-01', { events: [event('2026-12-31T22:00', '2027-01-01T01:00')] });
+    expect(lastFeaturedDay(p)).toBe('2027-04-01');
+  });
+
+  it('is the day of the next event when the post has both past and later events', () => {
+    const p = post('2026-12-10', { events: [event('2026-12-09T18:00'), event('2027-02-14T18:00')] });
+    expect(lastFeaturedDay(p)).toBe('2027-02-14');
+  });
+
   it('is expires when set, even with events', () => {
     const p = post('2026-10-01', { expires: '2026-10-05', events: [event('2026-12-09T18:00')] });
     expect(lastFeaturedDay(p)).toBe('2026-10-05');
@@ -84,6 +104,12 @@ describe('selectFeaturedPost', () => {
   it('keeps an older post whose event is still ahead', () => {
     const concert = post('2026-09-01', { events: [event('2026-12-20T18:00')] });
     expect(selectFeaturedPost([concert], now)?.post).toBe(concert);
+  });
+
+  it('features a post written after its concert', () => {
+    const recap = post('2026-12-02', { events: [event('2026-12-01T18:00')] });
+    const older = post('2026-11-20');
+    expect(selectFeaturedPost([older, recap], now)?.post).toBe(recap);
   });
 
   it('still features the post on its last day', () => {
