@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 
 import EventArt from 'src/components/EventArt';
-import type EventType from 'src/interfaces/event';
+import type EventType from 'src/types/event';
 import { formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { eventPath } from 'src/lib/structuredData';

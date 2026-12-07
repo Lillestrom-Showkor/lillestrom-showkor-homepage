@@ -5,9 +5,9 @@ import { BODY_FONT_ORIGINS, BODY_FONT_STYLESHEET, headingFont } from 'src/lib/fo
 
 import 'src/styles/main.scss';
 
-// Only used by not-found.tsx and sitemap.ts; the rest of the site lives in src/pages.
-// Mirrors the tags in src/components/ThemeMeta.tsx, which can't be used here (next/head).
+// Each page adds its own title, description and link preview (see src/lib/metadata.ts).
 export const metadata: Metadata = {
+  metadataBase: new URL(info.url),
   title: info.name,
   description: info.description,
   icons: {

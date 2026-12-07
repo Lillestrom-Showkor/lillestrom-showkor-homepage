@@ -1,43 +1,66 @@
-import React from 'react';
+import { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import cn from 'classnames';
-import type { Root } from 'hast';
 
-import Layout from 'src/components/DefaultLayout';
-import ContentMeta from 'src/components/ContentMeta';
+import Layout from 'src/components/Layout';
+import JsonLd from 'src/components/JsonLd';
 import { eventColor } from 'src/components/EventArt';
 import NewTabLink from 'src/components/NewTabLink';
 import PostContent from 'src/components/PostContent';
 import PostPreview from 'src/components/PostPreview';
 import WinkingFlower from 'src/components/WinkingFlower';
-import type EventType from 'src/interfaces/event';
-import type PostType from 'src/interfaces/post';
-import { getEventPage } from 'src/lib/api';
+import type EventType from 'src/types/event';
+import { getEventPage as loadEventPage } from 'src/lib/api';
 import { formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { eventOver, getAllEvents } from 'src/lib/events';
-import { revalidateSeconds } from 'src/lib/featured';
+import { type ShareImage, pageMetadata } from 'src/lib/metadata';
 import { formatPrice, ticketInfo, ticketLink } from 'src/lib/tickets';
 import { eventPageJsonLd, eventPath } from 'src/lib/structuredData';
 
 import style from 'src/styles/pages/event.module.scss';
 import markdownStyles from 'src/styles/components/markdown-styles.module.scss';
 
-type Props = {
-  event: EventType;
-  /** All shows of the run the event belongs to, this one included, by start. */
-  shows: EventType[];
-  /** The run's place among all runs, for its colour, as on the events page. */
-  index: number;
-  /** The size of the event's image, when it has one. */
-  imageSize: { width: number; height: number } | null;
-  description: Root | null;
-  /** Newest first. */
-  posts: Omit<PostType, 'content'>[];
-  /** The event is over, so tickets are no longer sold. */
-  isOver: boolean;
-};
+// Only the events in data/events/ exist; any other address is a 404.
+export const dynamicParams = false;
+
+// Generated again once a day, so the page stops offering tickets after the event without a new deploy.
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [...getAllEvents().keys()].map((slug) => ({ slug }));
+}
+
+// The metadata and the page both need it: this reads the posts and events once for both. `slug` comes from
+// the address, so a letter like ø in it would still be percent-encoded.
+const getEventPage = cache((slug: string) => loadEventPage(decodeURIComponent(slug)));
+
+type PageData = Awaited<ReturnType<typeof getEventPage>>;
+
+/** The picture in link previews: the event's own, else the newest post's about it. */
+function shareImage({ event, imageSize, posts }: PageData): ShareImage | undefined {
+  const newestPost = posts[0] ?? null;
+  if (event.image !== null) return { src: event.image, ...imageSize, alt: event.imageAlt ?? event.name };
+  if (newestPost !== null) {
+    return { src: newestPost.image, ...newestPost.imageSize, alt: newestPost.imageAlt ?? newestPost.title };
+  }
+  return undefined;
+}
+
+export async function generateMetadata({ params }: PageProps<'/arrangementer/[slug]'>) {
+  const page = await getEventPage((await params).slug);
+  const { event } = page;
+  return pageMetadata({
+    title: event.name,
+    description:
+      event.excerpt ??
+      page.posts[0]?.excerpt ??
+      `${formatEventTime(event.start, event.end, event.timeUnknown)}, ${formatPlace(event)}.`,
+    path: eventPath(event),
+    image: shareImage(page),
+  });
+}
 
 /** The `dateTime` of an event's start: only the date when the time isn't set. */
 function timeAttribute(event: EventType): string {
@@ -48,7 +71,10 @@ function EventTime({ event }: { event: EventType }) {
   return <time dateTime={timeAttribute(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>;
 }
 
-export default function EventPage({ event, shows, index, imageSize, description, posts, isOver }: Props) {
+export default async function EventPage({ params }: PageProps<'/arrangementer/[slug]'>) {
+  const { event, shows, index, imageSize, description, posts } = await getEventPage((await params).slug);
+  // Tickets are no longer sold once the event is over.
+  const isOver = eventOver(event) <= new Date();
   const newestPost = posts[0] ?? null;
   const place = formatPlace(event);
   // Once the event is over, the card says so and nothing about tickets.
@@ -56,24 +82,10 @@ export default function EventPage({ event, shows, index, imageSize, description,
   const buyUrl = isOver ? null : ticketLink(event);
   // Prices don't matter when there are no tickets left.
   const prices = isOver || event.ticketSale === 'soldOut' ? [] : event.prices;
-  const shareImage =
-    event.image !== null
-      ? { src: event.image, ...imageSize, alt: event.imageAlt ?? event.name }
-      : newestPost !== null
-        ? { src: newestPost.image, ...newestPost.imageSize, alt: newestPost.imageAlt ?? newestPost.title }
-        : undefined;
   return (
     <Layout className={style.eventPage}>
-      <ContentMeta
-        title={event.name}
-        description={
-          event.excerpt ??
-          newestPost?.excerpt ??
-          `${formatEventTime(event.start, event.end, event.timeUnknown)}, ${place}.`
-        }
-        path={eventPath(event)}
-        image={shareImage}
-        jsonLd={eventPageJsonLd(
+      <JsonLd
+        data={eventPageJsonLd(
           event,
           newestPost && { slug: newestPost.slug, excerpt: newestPost.excerpt, image: newestPost.image },
         )}
@@ -198,26 +210,4 @@ export default function EventPage({ event, shows, index, imageSize, description,
       )}
     </Layout>
   );
-}
-
-type Params = { params: { slug: string } };
-
-export async function getStaticProps({ params }: Params) {
-  const now = new Date();
-  const page = await getEventPage(params.slug);
-  const over = eventOver(page.event);
-  const isOver = over <= now;
-  const props: Props = { ...page, isOver };
-  return {
-    props,
-    // Generates the page again when the event is over, so it stops offering tickets without a new deploy.
-    revalidate: revalidateSeconds(isOver ? null : over, now),
-  };
-}
-
-export async function getStaticPaths() {
-  return {
-    paths: [...getAllEvents().keys()].map((slug) => ({ params: { slug } })),
-    fallback: false,
-  };
 }

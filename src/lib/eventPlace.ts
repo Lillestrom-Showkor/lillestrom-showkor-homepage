@@ -1,5 +1,5 @@
 import info from 'data/info.json';
-import type EventType from 'src/interfaces/event';
+import type EventType from 'src/types/event';
 
 /**
  * Where an event is, for people: «Skårer kirke, Løkenåsveien 35, 1473 Lørenskog». The postal code goes before

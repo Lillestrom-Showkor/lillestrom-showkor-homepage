@@ -1,31 +1,30 @@
-import React from 'react';
 import Link from 'next/link';
 
-import Layout from 'src/components/DefaultLayout';
-import ContentMeta from 'src/components/ContentMeta';
+import Layout from 'src/components/Layout';
 import PostPreview from 'src/components/PostPreview';
-import Post from 'src/interfaces/post';
-import { aktueltPagePath } from 'src/lib/pagination';
+import { getAllPosts } from 'src/lib/api';
+import { pageMetadata } from 'src/lib/metadata';
+import { aktueltPagePath, pageCount, postsOnPage } from 'src/lib/pagination';
 
 import style from 'src/styles/pages/blog.module.scss';
 
-export type AktueltPageProps = {
-  posts: Omit<Post, 'content'>[];
-  /** Counted from 1. */
-  page: number;
-  totalPages: number;
-};
+/** The title, description and address of page `page` of /aktuelt, counted from 1. */
+export function aktueltMetadata(page: number) {
+  return pageMetadata({
+    title: page === 1 ? 'Aktuelt' : `Aktuelt – side ${page}`,
+    description: 'Nytt fra Lillestrøm Showkor: konserter, åpne øvelser og opptak av nye sangere.',
+    path: aktueltPagePath(page),
+  });
+}
 
-/** One page of /aktuelt: a list of posts, newest first, with links to newer and older pages. */
-export default function AktueltPage({ posts, page, totalPages }: AktueltPageProps) {
+/** One page of /aktuelt, counted from 1: a list of posts, newest first, with links to newer and older pages. */
+export default async function AktueltPage({ page }: { page: number }) {
+  const allPosts = await getAllPosts();
+  const posts = postsOnPage(allPosts, page);
+  const totalPages = pageCount(allPosts.length);
   const isFirstPage = page === 1;
   return (
     <Layout className={style.blog}>
-      <ContentMeta
-        title={isFirstPage ? 'Aktuelt' : `Aktuelt – side ${page}`}
-        description={'Nytt fra Lillestrøm Showkor: konserter, åpne øvelser og opptak av nye sangere.'}
-        path={aktueltPagePath(page)}
-      />
       <h1 className={style.heading}>
         Aktuelt
         {!isFirstPage && <> – side {page}</>}

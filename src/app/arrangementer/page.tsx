@@ -1,17 +1,17 @@
-import React from 'react';
+import { Fragment } from 'react';
 import Link from 'next/link';
 
 import info from 'data/info.json';
-import Layout from 'src/components/DefaultLayout';
-import ContentMeta from 'src/components/ContentMeta';
+import Layout from 'src/components/Layout';
+import JsonLd from 'src/components/JsonLd';
 import EventArt from 'src/components/EventArt';
 import NewTabLink from 'src/components/NewTabLink';
-import type EventType from 'src/interfaces/event';
+import type EventType from 'src/types/event';
 import { getAllEventsWithPosts } from 'src/lib/api';
 import { formatDate, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { groupShows, splitEvents } from 'src/lib/events';
-import { revalidateSeconds } from 'src/lib/featured';
+import { pageMetadata } from 'src/lib/metadata';
 import { ticketSummary } from 'src/lib/tickets';
 import { type EventPost, eventPath, eventsPageJsonLd } from 'src/lib/structuredData';
 
@@ -29,12 +29,14 @@ type PastEvent = Pick<EventType, 'slug' | 'name' | 'start'>;
 /** The upcoming shows of one event (see groupShows), and its place among all groups, for its colour. */
 type ShowGroup = { index: number; shows: UpcomingEvent[] };
 
-type EventsProps = {
-  /** Soonest first. */
-  upcoming: ShowGroup[];
-  /** The newest past events, newest first. */
-  past: PastEvent[];
-};
+// Generated again once a day, so an event that is over moves to the past without a new deploy.
+export const revalidate = 86400;
+
+export const metadata = pageMetadata({
+  title: 'Arrangementer',
+  description: 'Konserter, åpne øvelser og andre arrangementer med Lillestrøm Showkor.',
+  path: '/arrangementer',
+});
 
 /** The `dateTime` of an event's start: only the date when the time isn't set. */
 function timeAttribute(event: Pick<EventType, 'start' | 'timeUnknown'>): string {
@@ -46,16 +48,35 @@ const PAST_EVENTS_SHOWN = 10;
 
 const socialLinks = info.socialLinks.filter((link) => link.label === 'Instagram' || link.label === 'Facebook');
 
-export default function EventsPage({ upcoming, past }: EventsProps) {
+/**
+ * The upcoming events at `now`, grouped into runs of shows, soonest first, and the newest past events, newest
+ * first.
+ */
+async function getEvents(now: Date): Promise<{ upcoming: ShowGroup[]; past: PastEvent[] }> {
+  const events = await getAllEventsWithPosts();
+  const { upcoming, past } = splitEvents(events, now);
+  const isUpcoming = new Set(upcoming.map((event) => event.slug));
+  // Groups are made from all events, past ones included, so a group keeps its colour as time passes and a run
+  // that has started still counts as one.
+  const groups: ShowGroup[] = groupShows(events)
+    .map((shows, index) => ({
+      index,
+      shows: shows.filter((show) => isUpcoming.has(show.slug)).map(({ description, ...show }) => show),
+    }))
+    .filter((group) => group.shows.length > 0)
+    .sort((a, b) => (a.shows[0].start < b.shows[0].start ? -1 : a.shows[0].start > b.shows[0].start ? 1 : 0));
+  return {
+    upcoming: groups,
+    past: past.slice(0, PAST_EVENTS_SHOWN).map(({ slug, name, start }): PastEvent => ({ slug, name, start })),
+  };
+}
+
+export default async function EventsPage() {
+  const { upcoming, past } = await getEvents(new Date());
   const upcomingShows = upcoming.flatMap((group) => group.shows);
   return (
     <Layout className={style.events}>
-      <ContentMeta
-        title={'Arrangementer'}
-        description={'Konserter, åpne øvelser og andre arrangementer med Lillestrøm Showkor.'}
-        path={'/arrangementer'}
-        jsonLd={upcomingShows.length > 0 ? eventsPageJsonLd(upcomingShows) : undefined}
-      />
+      {upcomingShows.length > 0 && <JsonLd data={eventsPageJsonLd(upcomingShows)} />}
       <h1>Arrangementer</h1>
 
       <h2>Kommende arrangementer</h2>
@@ -99,10 +120,10 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
         <p className={style.empty}>
           Ingen planlagte arrangementer akkurat nå. Følg oss på{' '}
           {socialLinks.map((link, i) => (
-            <React.Fragment key={link.url}>
+            <Fragment key={link.url}>
               {i > 0 && ' eller '}
               <NewTabLink href={link.url}>{link.label}</NewTabLink>
-            </React.Fragment>
+            </Fragment>
           ))}
           , eller <Link href="/kontakt">kontakt oss</Link> for spørsmål om Booking eller Opptak.
         </p>
@@ -128,27 +149,3 @@ export default function EventsPage({ upcoming, past }: EventsProps) {
     </Layout>
   );
 }
-
-export const getStaticProps = async () => {
-  const now = new Date();
-  const events = await getAllEventsWithPosts();
-  const { upcoming, past, nextChange } = splitEvents(events, now);
-  const isUpcoming = new Set(upcoming.map((event) => event.slug));
-  // Groups are made from all events, past ones included, so a group keeps its colour as time passes and a run
-  // that has started still counts as one.
-  const groups: ShowGroup[] = groupShows(events)
-    .map((shows, index) => ({
-      index,
-      shows: shows.filter((show) => isUpcoming.has(show.slug)).map(({ description, ...show }) => show),
-    }))
-    .filter((group) => group.shows.length > 0)
-    .sort((a, b) => (a.shows[0].start < b.shows[0].start ? -1 : a.shows[0].start > b.shows[0].start ? 1 : 0));
-  return {
-    props: {
-      upcoming: groups,
-      past: past.slice(0, PAST_EVENTS_SHOWN).map(({ slug, name, start }): PastEvent => ({ slug, name, start })),
-    },
-    // Generates the page again when the next event is over, so it moves to the past without a new deploy.
-    revalidate: revalidateSeconds(nextChange, now),
-  };
-};

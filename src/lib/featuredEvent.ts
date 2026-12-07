@@ -1,4 +1,4 @@
-import type EventType from 'src/interfaces/event';
+import type EventType from 'src/types/event';
 import { eventOver } from './events';
 import { withTimeZoneOffset } from './structuredData';
 
@@ -34,39 +34,30 @@ export function featuredUntil(event: Pick<EventType, 'start' | 'end'>): Date {
 export type FeaturedEvent<T> = { event: T; over: boolean; others: number };
 
 /**
- * The event to show on the main page at `now`, and `nextChange`, when that may change, or null if no event will
- * ever be shown again.
+ * The event to show on the main page at `now`, or null.
  *
  * Shows the soonest event that isn't over and starts within `DAYS_BEFORE` days. Without one, the event that was
  * over most recently, for `DAYS_AFTER` days after it. Events where tickets aren't sold, like a closed visit, are
  * never shown, as the main page would read as an invitation.
  */
-export function selectFeaturedEvent<T extends Candidate>(
-  events: T[],
-  now: Date,
-): { featured: FeaturedEvent<T> | null; nextChange: Date | null } {
+export function selectFeaturedEvent<T extends Candidate>(events: T[], now: Date): FeaturedEvent<T> | null {
   const shown = events
     .filter((event) => event.ticketSale !== 'notSold')
     .map((event) => ({ event, from: featuredFrom(event), over: eventOver(event), until: featuredUntil(event) }));
-
-  const nextChange = shown
-    .flatMap(({ from, over, until }) => [from, over, until])
-    .filter((time) => time > now)
-    .reduce<Date | null>((first, time) => (first === null || time < first ? time : first), null);
 
   const soon = shown
     .filter(({ from, over }) => from <= now && now < over)
     .sort((a, b) => (a.event.start < b.event.start ? -1 : a.event.start > b.event.start ? 1 : 0));
   if (soon.length > 0) {
-    return { featured: { event: soon[0].event, over: false, others: soon.length - 1 }, nextChange };
+    return { event: soon[0].event, over: false, others: soon.length - 1 };
   }
 
   const recent = shown
     .filter(({ over, until }) => over <= now && now < until)
     .sort((a, b) => b.over.getTime() - a.over.getTime());
   if (recent.length > 0) {
-    return { featured: { event: recent[0].event, over: true, others: 0 }, nextChange };
+    return { event: recent[0].event, over: true, others: 0 };
   }
 
-  return { featured: null, nextChange };
+  return null;
 }

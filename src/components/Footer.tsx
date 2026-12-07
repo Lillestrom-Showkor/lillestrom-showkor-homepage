@@ -6,7 +6,7 @@ import info from 'data/info.json';
 import NewTabLink from 'src/components/NewTabLink';
 import CopyrightYear from 'src/components/CopyrightYear';
 
-import style from 'src/styles/components/footer.module.scss';
+import style from 'src/styles/components/Footer.module.scss';
 
 type FooterProps = {
   className?: string;
@@ -18,7 +18,7 @@ type FooterLinkProps = {
   icon: string;
 };
 
-// The icons are shown at 1rem (see footer.module.scss); 32px covers high-density screens.
+// The icons are shown at 1rem (see Footer.module.scss); 32px covers high-density screens.
 const FooterLink = ({ label, url, icon }: FooterLinkProps) => (
   <span className={style.footerLink}>
     <NewTabLink href={url}>

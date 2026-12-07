@@ -1,31 +1,25 @@
-import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 
-import Layout from 'src/components/DefaultLayout';
+import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
-import Post from 'src/interfaces/post';
-import { getAllPosts } from 'src/lib/api';
+import { pageMetadata } from 'src/lib/metadata';
 
 import korsangImg from 'public/images/korsang-farger.jpg';
 import style from 'src/styles/pages/join.module.scss';
-import ContentMeta from 'src/components/ContentMeta';
-import { formatDate } from 'src/lib/date';
-import Alert, { AlertType } from 'src/components/Alert';
 
 /** The heading above the sign-up form, which the introduction links to. */
 const SIGNUP_ID = 'meld-interesse';
 
-export default function AboutPage() {
+export const metadata = pageMetadata({
+  title: 'Begynne i koret?',
+  description:
+    'Vil du synge i kor i Lillestrøm? Lillestrøm Showkor tar opp nye sangere hver august. Les om åpen øvelse, prøvesang og prøveperiode, og meld interesse.',
+  path: '/opptak',
+});
+
+export default function JoinPage() {
   return (
     <Layout>
-      <ContentMeta
-        title={`Begynne i koret?`}
-        description={
-          'Vil du synge i kor i Lillestrøm? Lillestrøm Showkor tar opp nye sangere hver august. Les om åpen øvelse, prøvesang og prøveperiode, og meld interesse.'
-        }
-        path={'/opptak'}
-      />
       <article className={style.join}>
         <h1>Bli med i Lillestrøm Showkor!</h1>
         <p>Så hyggelig at du vurderer å bli en del av Lillestrøm Showkor!</p>

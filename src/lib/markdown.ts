@@ -14,8 +14,8 @@ import { join } from 'path';
 import type { Element, Root } from 'hast';
 import type { VFile } from 'vfile';
 
-import PostType from 'src/interfaces/post';
-import type EventType from 'src/interfaces/event';
+import PostType from 'src/types/post';
+import type EventType from 'src/types/event';
 import info from 'data/info.json';
 import remarkLiteralTextDirectives from './directives/literalText';
 import directiveYoutube from './directives/youtube';
@@ -100,7 +100,7 @@ function isLocalImage(src: string) {
 }
 
 /**
- * An event's description (src/interfaces/event.ts), as a tree for src/components/PostContent.tsx. Text and links
+ * An event's description (src/types/event.ts), as a tree for src/components/PostContent.tsx. Text and links
  * only: the event has its own picture field, so images are left out.
  */
 export function parseEventDescription(markdown: string): Root {

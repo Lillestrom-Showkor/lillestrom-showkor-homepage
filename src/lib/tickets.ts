@@ -1,5 +1,5 @@
-import type EventType from 'src/interfaces/event';
-import type { TicketPrice } from 'src/interfaces/event';
+import type EventType from 'src/types/event';
+import type { TicketPrice } from 'src/types/event';
 
 type Tickets = Pick<EventType, 'ticketUrl' | 'ticketSale'>;
 

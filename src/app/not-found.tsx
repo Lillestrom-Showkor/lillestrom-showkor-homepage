@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import Layout from 'src/components/DefaultLayout';
+import Layout from 'src/components/Layout';
 import info from 'data/info.json';
 
 import style from 'src/styles/pages/notfound.module.scss';
