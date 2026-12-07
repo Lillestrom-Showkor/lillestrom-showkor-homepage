@@ -1,3 +1,5 @@
+@use 'src/styles/abstracts/_constants' as constants;
+
 // Dela Gothic One has a single, heavy weight. Asking for bold would make browsers fake an even heavier one.
 h1,
 h2,
@@ -11,9 +13,14 @@ h3 {
   }
 }
 
-// One scale for headings on every page, in rem so a heading is the same size wherever it is.
+// One scale for headings on every page, in rem so a heading is the same size wherever it is. Page titles are
+// smaller on phones, where a long one fills several lines.
 h1 {
-  font-size: 2rem;
+  font-size: 1.75rem;
+
+  @media screen and (min-width: constants.$mobileMaxWidth) {
+    font-size: 2rem;
+  }
 }
 
 h2 {
