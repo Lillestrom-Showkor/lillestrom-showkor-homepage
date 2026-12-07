@@ -1,7 +1,7 @@
 import type { Element } from 'hast';
 import { describe, expect, it } from 'vitest';
 
-import parseMarkdown, { parseEventDescription } from './markdown';
+import parseMarkdown, { DEFAULT_POST_IMAGE, parseEventDescription } from './markdown';
 
 const postWith = (frontmatter: string) => `---\ntitle: 'Test'\ndate: '2026-12-01'\n${frontmatter}\n---\n\nTekst.\n`;
 
@@ -92,6 +92,35 @@ describe('excerpt', () => {
 
   it('is empty when the post has no text', async () => {
     expect((await post('![Koret](https://example.com/koret.jpg)')).excerpt).toBe('');
+  });
+});
+
+// The cover's text for those who can't see it was the post's title when the cover came from the text or was the
+// default, rather than a description of that picture.
+describe('cover image text', () => {
+  const post = (frontmatter: string, body: string) =>
+    parseMarkdown('test', `---\ntitle: 'Test'\ndate: '2026-12-01'\n${frontmatter}\n---\n\n${body}\n`);
+
+  it('is `imageAlt` for the picture at the top', async () => {
+    const cover = await post(
+      "image: '/images/cover.jpg'\nimageAlt: 'Koret på scenen'",
+      '![Publikum](/images/cover.jpg)',
+    );
+    expect([cover.image, cover.imageAlt]).toEqual(['/images/cover.jpg', 'Koret på scenen']);
+  });
+
+  it('is the text of the first picture in the post when there is no `image`', async () => {
+    const cover = await post('', 'Tekst.\n\n![Koret synger](/images/cover.jpg)\n\n![Publikum](/images/logo/share.png)');
+    expect([cover.image, cover.imageAlt]).toEqual(['/images/cover.jpg', 'Koret synger']);
+  });
+
+  it('is null, so the title is used, when the first picture in the post has no text', async () => {
+    expect((await post('', '![](/images/cover.jpg)')).imageAlt).toBeNull();
+  });
+
+  it('is the default text when the post has no pictures', async () => {
+    const cover = await post('', 'Tekst.');
+    expect([cover.image, cover.imageAlt]).toEqual([DEFAULT_POST_IMAGE.src, DEFAULT_POST_IMAGE.alt]);
   });
 });
 

@@ -13,7 +13,10 @@
     "height": 630,
     "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
   },
-  "defaultPostImage": "/images/logo/share.png",
+  "defaultPostImage": {
+    "src": "/images/logo/share.png",
+    "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
+  },
   "foundingDate": "2019-01",
   "orgNumber": "922985022",
   "vippsNumber": "766577",

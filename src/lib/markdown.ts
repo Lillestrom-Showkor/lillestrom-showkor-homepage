@@ -27,14 +27,15 @@ declare module 'vfile' {
   interface DataMap {
     /** The text of the post's first paragraph (see remarkExcerpt). */
     excerpt: string;
-    /** The post's images, in the order they come (see rehypePostImages). */
-    images: string[];
+    /** The post's local images, in the order they come (see rehypePostImages). */
+    images: { src: string; alt: string | null }[];
   }
 }
 
 export const POST_IMAGES_PATH = '/images/posts';
 
-export const DEFAULT_POST_IMAGE = info.defaultPostImage;
+/** The cover image of a post without pictures. */
+export const DEFAULT_POST_IMAGE: { src: string; alt: string } = info.defaultPostImage;
 
 /** Parses a post. `events` are the events in data/events/ that the post can link to. */
 export default async function parseMarkdown(
@@ -70,11 +71,14 @@ export default async function parseMarkdown(
   const meta = parseFrontmatter(slug, file.data.matter);
   const headerImage = meta.image !== null ? resolveImageSrc(slug, meta.image) : null;
   const bodyImages = file.data.images ?? [];
-  if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE))) {
-    throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE}\` in data/info.json not found in public/`);
+  if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE.src))) {
+    throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE.src}\` in data/info.json not found in public/`);
   }
 
-  const image = headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE;
+  // The cover is the picture at the top, else the first picture in the text, else the default, each with its own
+  // text for those who can't see it.
+  const cover = headerImage !== null ? { src: headerImage, alt: meta.imageAlt } : (bodyImages[0] ?? DEFAULT_POST_IMAGE);
+  const image = cover.src;
   return {
     content,
     date: meta.date,
@@ -82,7 +86,7 @@ export default async function parseMarkdown(
     image,
     imageSize: isLocalImage(image) ? await localImageSize(image) : null,
     headerImage,
-    imageAlt: headerImage !== null ? meta.imageAlt : null,
+    imageAlt: cover.alt,
     excerpt: file.data.excerpt ?? '',
     events: resolvePostEvents(slug, meta.events, events),
     expires: parseExpires(slug, meta.expires),
@@ -175,7 +179,7 @@ function rehypePostImages({ slug }: { slug: string }) {
       if (node.tagName === 'img' && typeof node.properties.src === 'string') nodes.push(node);
     });
 
-    const images: string[] = [];
+    const images: { src: string; alt: string | null }[] = [];
     for (const node of nodes) {
       const src = resolveImageSrc(slug, decodeURI(node.properties.src as string));
       node.properties.src = src;
@@ -188,7 +192,8 @@ function rehypePostImages({ slug }: { slug: string }) {
       const { width, height } = await localImageSize(src);
       node.properties.width = width;
       node.properties.height = height;
-      images.push(src);
+      const alt = node.properties.alt;
+      images.push({ src, alt: typeof alt === 'string' && alt.trim() !== '' ? alt : null });
     }
     file.data.images = images;
   };
