@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import cn from 'classnames';
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import { BODY_FONT_ORIGINS, BODY_FONT_STYLESHEET, headingFont } from 'src/lib/fonts';
 
 import 'src/styles/main.scss';

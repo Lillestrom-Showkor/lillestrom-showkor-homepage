@@ -114,6 +114,13 @@ Arrangementer samme dag som `date` eller tidligere teller ikke. Et innlegg som s
 
 Forsiden lages på nytt på serveren én gang i døgnet, så innlegget forsvinner uten at siden må publiseres på nytt. Det kan bli stående opptil et døgn etter at det har gått ut.
 
+## Fakta om koret
+
+Fakta om koret ligger i to filer, som koden leser sammen i `src/lib/info.ts`:
+
+- `data/settings.json` endres i CMS-et under «Innstillinger»: beskrivelsen av koret (i Google og når siden deles), når og hvor vi øver, Vipps-nummeret og lenkene nederst på siden. Øvelsestiden vises på forsiden og på opptakssiden, så den trenger bare å endres her.
+- `data/info.json` endres bare sammen med koden: adressen til siden, språk, tidssone, logoer, bilder som deles, org.nr. og adresse. CMS-et skriver bare feltene det kjenner, så disse holdes utenfor.
+
 ## Publiseringsverktøy (CMS)
 
 Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Oppsettet ligger i `public/admin/`.
@@ -127,7 +134,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
-- Innlegg i `data/posts/` sjekkes ikke av Prettier, fordi CMS-et formaterer Markdown på sin egen måte.
+- Innlegg i `data/posts/`, arrangementer i `data/events/` og `data/settings.json` sjekkes ikke av Prettier, fordi CMS-et formaterer filene på sin egen måte.
 
 ## Formatering og linting
 

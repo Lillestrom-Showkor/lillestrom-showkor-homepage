@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import { absoluteUrl } from 'src/lib/structuredData';
 
 export type ShareImage = { src: string; width?: number; height?: number; alt?: string };
@@ -26,7 +26,8 @@ export function pageMetadata({
   image = info.shareImage,
   article,
 }: PageMetadata): Metadata {
-  const compositeTitle = title ? `${info.name} | ${title}` : info.name;
+  // The page's own words first, as search results cut long titles short and give the first words most weight.
+  const compositeTitle = title ? `${title} | ${info.name}` : info.name;
   const url = path !== undefined ? absoluteUrl(path) : undefined;
   const openGraph = {
     siteName: info.name,

@@ -1,7 +1,7 @@
 import cn from 'classnames';
 import Image from 'next/image';
 
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import NewTabLink from 'src/components/NewTabLink';
 import CopyrightYear from 'src/components/CopyrightYear';
 

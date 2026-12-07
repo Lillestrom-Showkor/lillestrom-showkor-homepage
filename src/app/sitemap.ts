@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import { getAllPosts } from 'src/lib/api';
 import { getAllEvents } from 'src/lib/events';
 import { eventPath } from 'src/lib/structuredData';

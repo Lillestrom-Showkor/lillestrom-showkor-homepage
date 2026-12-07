@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
 import { pageMetadata } from 'src/lib/metadata';
+import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
 
 import korsangImg from 'public/images/korsang-farger.jpg';
 import style from './page.module.scss';
@@ -11,9 +12,9 @@ import style from './page.module.scss';
 const SIGNUP_ID = 'meld-interesse';
 
 export const metadata = pageMetadata({
-  title: 'Begynne i koret?',
+  title: 'Bli med i kor i Lillestrøm',
   description:
-    'Vil du synge i kor i Lillestrøm? Lillestrøm Showkor tar opp nye sangere hver august. Les om åpen øvelse, prøvesang og prøveperiode, og meld interesse.',
+    'Vil du synge i kor i Lillestrøm? Lillestrøm Showkor er et blandakor som tar opp nye sangere hver august. Les om øvelser, åpen øvelse og prøvesang, og meld interesse.',
   path: '/opptak',
 });
 
@@ -34,6 +35,13 @@ export default function JoinPage() {
           src={korsangImg}
           className={style.imageKorsang}
         />
+
+        <h2>Når og hvor øver vi?</h2>
+        <p>
+          Lillestrøm Showkor er et blandakor med sopraner, alter, tenorer og basser. Vi øver {rehearsalTimeAndPlace()},
+          med en pause underveis. Det er kort vei med tog fra Oslo og store deler av Akershus. I tillegg har vi et par
+          seminarer i året, ofte i helgene.
+        </p>
 
         <h2>Opptak</h2>
         <p>
