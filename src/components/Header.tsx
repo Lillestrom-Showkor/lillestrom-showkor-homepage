@@ -9,7 +9,7 @@ import logo from 'public/images/logo/logo-horizontal.svg';
 import style from 'src/styles/components/Header.module.scss';
 import MenuIcon from 'src/components/icons/MenuIcon';
 
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import Navigation from './Navigation';
 
 type HeaderProps = {

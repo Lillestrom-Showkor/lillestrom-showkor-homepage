@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import Layout from 'src/components/Layout';
 import JsonLd from 'src/components/JsonLd';
 import EventCard from 'src/components/EventCard';
@@ -33,7 +33,7 @@ type PastEvent = Pick<EventType, 'slug' | 'name'> & { start: string };
 export const revalidate = 86400;
 
 export const metadata = pageMetadata({
-  title: 'Arrangementer',
+  title: 'Konserter og arrangementer',
   description: 'Konserter, åpne øvelser og andre arrangementer med Lillestrøm Showkor.',
   path: '/arrangementer',
 });

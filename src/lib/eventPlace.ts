@@ -1,4 +1,4 @@
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import type EventType from 'src/types/event';
 import type { Place } from 'src/types/event';
 import { samePlace } from './events';

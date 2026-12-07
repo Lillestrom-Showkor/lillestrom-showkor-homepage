@@ -17,7 +17,7 @@ import { VFile } from 'vfile';
 
 import PostType from 'src/types/post';
 import type EventType from 'src/types/event';
-import info from 'data/info.json';
+import info from 'src/lib/info';
 import remarkLiteralTextDirectives from './directives/literalText';
 import directiveYoutube from './directives/youtube';
 import directiveGallery from './directives/gallery';

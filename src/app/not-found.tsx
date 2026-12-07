@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import Layout from 'src/components/Layout';
-import info from 'data/info.json';
+import info from 'src/lib/info';
 
 import style from './not-found.module.scss';
 
 export const metadata: Metadata = {
-  title: `${info.name} | Siden finnes ikke`,
+  title: `Siden finnes ikke | ${info.name}`,
 };
 
 export default function NotFound() {

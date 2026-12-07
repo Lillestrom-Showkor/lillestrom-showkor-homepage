@@ -1,4 +1,4 @@
-import info from 'data/info.json';
+import info from 'src/lib/info';
 
 /** The year at `now` in the site's time zone (`timeZone` in data/info.json). */
 export function yearInSiteTimeZone(now: Date): number {

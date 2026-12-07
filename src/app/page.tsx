@@ -20,6 +20,7 @@ import { selectFeaturedPost } from 'src/lib/featured';
 import { selectFeaturedEvent } from 'src/lib/featuredEvent';
 import { localImageSize } from 'src/lib/markdown';
 import { pageMetadata } from 'src/lib/metadata';
+import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
 import { sharedTicketLink, showsTicketSummary } from 'src/lib/tickets';
 import type { EventShow, Show } from 'src/types/event';
 import PostType from 'src/types/post';
@@ -50,7 +51,7 @@ type FeaturedEventProps = {
 // Generated again once a day, so the featured post and event follow the calendar without a new deploy.
 export const revalidate = 86400;
 
-export const metadata = pageMetadata({ title: 'Show, sang og glede på Romerike', path: '/' });
+export const metadata = pageMetadata({ title: 'Blandakor i Lillestrøm på Romerike', path: '/' });
 
 // The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
 const ABOUT_ID = 'hvem-er-vi';
@@ -141,7 +142,7 @@ export default async function Index() {
       <JsonLd data={organizationJsonLd()} />
       <section className={style.title}>
         {/* The logo in the header already shows the name, so the heading is only for screen readers. */}
-        <h1 className="visually-hidden">Lillestrøm Showkor</h1>
+        <h1 className="visually-hidden">Lillestrøm Showkor – blandakor i Lillestrøm på Romerike</h1>
         <Image
           alt="Lillestrøm Showkor synger på julekonsert i en kirke"
           src={heroImg}
@@ -169,8 +170,9 @@ export default async function Index() {
         title={'Hvem er vi?'}
       >
         <p>
-          Lillestrøm Showkor er et dynamisk kor i Lillestrøm, etablert i januar 2019. Vi har sangere fra store deler av
-          Nedre Romerike og elsker å utforske rytmisk musikk innen et bredt spekter av sjangre.
+          Lillestrøm Showkor er et dynamisk blandakor i Lillestrøm i Akershus, etablert i januar 2019. Vi er sopraner,
+          alter, tenorer og basser fra store deler av Nedre Romerike, og elsker å utforske rytmisk musikk innen et bredt
+          spekter av sjangre.
         </p>
         <p>
           Vårt mål er å underholde på ulike eventer og konserter, og med vår musikalske lekenhet og lidenskap blir hver
@@ -236,6 +238,7 @@ export default async function Index() {
           talentfullt kor som holder til i Lillestrøm. Hos oss kombineres sangglede med show og underholdning, og passer
           for alle som ønsker å synge i et sosialt og kreativt miljø.
         </p>
+        <p>Vi øver {rehearsalTimeAndPlace()}, som er kort vei med tog fra Oslo og store deler av Akershus.</p>
         <p>Gå til opptakssiden vår og registrer deg, så kontakter vi deg for mulig prøvesang eller åpen øvelse!</p>
         <Link href="/opptak" className={style.joinLink}>
           {'Opptak'}
