@@ -1,11 +1,12 @@
 import { visit } from 'unist-util-visit';
+import type { Root } from 'mdast';
 import type { VFile } from 'vfile';
 
 export const YOUTUBE_DIRECTIVE = 'youtube';
 
 /** Turns `::youtube[Title]{#videoId}` into an embedded YouTube player. */
 export default function directiveYoutube() {
-  return (tree, file: VFile) => {
+  return (tree: Root, file: VFile) => {
     visit(tree, function (node) {
       if (node.type === 'containerDirective' || node.type === 'leafDirective' || node.type === 'textDirective') {
         if (node.name !== YOUTUBE_DIRECTIVE) return;
@@ -27,7 +28,7 @@ export default function directiveYoutube() {
           src: `https://www.youtube.com/embed/${id}`,
           width: 560,
           height: 315,
-          frameBorder: 0,
+          frameBorder: '0',
           allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
           allowFullScreen: true,
         };

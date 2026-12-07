@@ -1,9 +1,9 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 
 type Props = {
   href: string;
   className?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 /** A link that opens in a new tab, and says so to screen readers. */

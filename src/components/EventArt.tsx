@@ -1,4 +1,3 @@
-import React from 'react';
 import Image from 'next/image';
 
 import flowerOrange from 'public/images/events/flower-orange.svg';

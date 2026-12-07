@@ -12,7 +12,8 @@ import { imageSizeFromFile } from 'image-size/fromFile';
 import { existsSync } from 'fs';
 import { join } from 'path';
 import type { Element, Root } from 'hast';
-import type { VFile } from 'vfile';
+import type { Root as MdastRoot } from 'mdast';
+import { VFile } from 'vfile';
 
 import PostType from 'src/types/post';
 import type EventType from 'src/types/event';
@@ -21,6 +22,15 @@ import remarkLiteralTextDirectives from './directives/literalText';
 import directiveYoutube from './directives/youtube';
 import directiveGallery from './directives/gallery';
 import { resolvePostEvents } from './events';
+
+declare module 'vfile' {
+  interface DataMap {
+    /** The text of the post's first paragraph (see remarkExcerpt). */
+    excerpt: string;
+    /** The post's images, in the order they come (see rehypePostImages). */
+    images: string[];
+  }
+}
 
 export const POST_IMAGES_PATH = '/images/posts';
 
@@ -32,7 +42,7 @@ export default async function parseMarkdown(
   markdown: string,
   events: Map<string, EventType> = new Map(),
 ): Promise<PostType> {
-  const file = await unified()
+  const processor = unified()
     .use(remarkParse)
     .use(remarkFrontmatter)
     .use(remarkDirective)
@@ -53,27 +63,27 @@ export default async function parseMarkdown(
     })
     .use(rehypeRemoveComments)
     .use(rehypeMinifyWhitespace)
-    .use(rehypePostImages, { slug })
-    .use(rehypeSerializable)
-    .process(markdown);
+    .use(rehypePostImages, { slug });
+  const file = new VFile(markdown);
+  const content = withoutPositions(await processor.run(processor.parse(file), file));
 
   const meta = file.data.matter as any;
   const headerImage = meta.image ? resolveImageSrc(slug, meta.image) : null;
-  const bodyImages = (file.data.images as string[]) ?? [];
+  const bodyImages = file.data.images ?? [];
   if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE))) {
     throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE}\` in data/info.json not found in public/`);
   }
 
   const image = headerImage ?? bodyImages[0] ?? DEFAULT_POST_IMAGE;
   return {
-    content: file.result as Root,
+    content,
     date: meta.date,
     title: meta.title,
     image,
     imageSize: isLocalImage(image) ? await localImageSize(image) : null,
     headerImage,
     imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
-    excerpt: file.data.excerpt as string,
+    excerpt: file.data.excerpt ?? '',
     events: resolvePostEvents(slug, meta.events, events),
     expires: parseExpires(slug, meta.expires),
     slug: slug,
@@ -110,7 +120,11 @@ export function parseEventDescription(markdown: string): Root {
     .use(rehypeSanitize, { ...defaultSchema, tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== 'img') })
     .use(rehypeRemoveComments)
     .use(rehypeMinifyWhitespace);
-  const tree = processor.runSync(processor.parse(markdown)) as Root;
+  return withoutPositions(processor.runSync(processor.parse(markdown)));
+}
+
+/** The tree without where each node was in the Markdown, which a page doesn't need (see PostContent). */
+function withoutPositions(tree: Root): Root {
   return JSON.parse(JSON.stringify(tree, (key, value) => (key === 'position' ? undefined : value)));
 }
 
@@ -148,25 +162,27 @@ function rehypePostImages({ slug }: { slug: string }) {
   };
 }
 
-function rehypeSerializable() {
-  this.compiler = (tree: Root) =>
-    JSON.parse(JSON.stringify(tree, (key, value) => (key === 'position' ? undefined : value)));
-}
-
+/** Gives the tree as the result, without positions, so a page can be built from it (see PostContent). */
+/**
+ * The text of the first paragraph with text in it, for previews and search engines. A paragraph with only a
+ * picture is skipped. Empty when the post has no text.
+ */
 function remarkExcerpt() {
-  return function (tree, file) {
-    const p = (tree.children as Array<any>).find((value) => value.type === 'paragraph');
-    if (p != null) {
-      const text = p.children.find((value) => value.type === 'text');
-      if (text !== null) {
+  return (tree: MdastRoot, file: VFile) => {
+    for (const node of tree.children) {
+      if (node.type !== 'paragraph') continue;
+      const text = node.children.find((child) => child.type === 'text');
+      if (text !== undefined) {
         file.data.excerpt = text.value;
+        return;
       }
     }
+    file.data.excerpt = '';
   };
 }
 
 function remarkMatter() {
-  return function (tree, file) {
+  return (_tree: MdastRoot, file: VFile) => {
     matter(file);
   };
 }

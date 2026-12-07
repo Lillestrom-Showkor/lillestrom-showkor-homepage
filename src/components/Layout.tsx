@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import cn from 'classnames';
 
 import Header from 'src/components/Header';
@@ -7,7 +8,7 @@ import Footer from 'src/components/Footer';
 import style from 'src/styles/components/Layout.module.scss';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   /** Styles the page's content. It goes on <main>, so it doesn't reach the header and footer. */
   className?: string;
   /** The id the skip link jumps to, when the page's content starts further down than <main>. */

@@ -1,4 +1,3 @@
-import React from 'react';
 import cn from 'classnames';
 import Image from 'next/image';
 
@@ -33,7 +32,7 @@ function groupDigits(number: string): string {
   return number.replace(/(\d{3})(?=\d)/g, '$1 ');
 }
 
-const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps) => {
+const Footer = ({ className }: FooterProps) => {
   return (
     <footer className={cn(className, style.footer)}>
       <section className={style.content}>

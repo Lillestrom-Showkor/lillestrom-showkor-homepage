@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import fs from 'fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getEventPage } from './api';
 import { getAllEvents } from './events';
@@ -22,5 +23,47 @@ describe('getEventPage', () => {
 
   it('stops on an event that does not exist', async () => {
     await expect(getEventPage('finnes-ikke')).rejects.toThrow('`finnes-ikke` is not in data/events/');
+  });
+});
+
+describe('getAllPosts', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  /** A fresh copy of the module, without posts kept from an earlier test, and a count of the posts it reads. */
+  async function load(nodeEnv: string) {
+    vi.stubEnv('NODE_ENV', nodeEnv);
+    vi.resetModules();
+    const reads = vi.spyOn(fs, 'readFileSync');
+    const { getAllPosts } = await import('./api');
+    const postReads = () => reads.mock.calls.filter(([path]) => String(path).endsWith('.md')).length;
+    return { getAllPosts, postReads };
+  }
+
+  it('reads the posts once in production', async () => {
+    const { getAllPosts, postReads } = await load('production');
+    const first = await getAllPosts();
+    const readOnce = postReads();
+    expect(readOnce).toBeGreaterThan(0);
+    expect(await getAllPosts()).toEqual(first);
+    expect(postReads()).toBe(readOnce);
+  });
+
+  it('reads the posts each time in development, so edits show', async () => {
+    const { getAllPosts, postReads } = await load('development');
+    await getAllPosts();
+    const readOnce = postReads();
+    await getAllPosts();
+    expect(postReads()).toBe(2 * readOnce);
+  });
+
+  it('gives each caller its own list, newest first', async () => {
+    const { getAllPosts } = await load('production');
+    const first = await getAllPosts();
+    first.reverse();
+    const second = await getAllPosts();
+    expect(second.map((post) => post.date)).toEqual([...second.map((post) => post.date)].sort().reverse());
   });
 });

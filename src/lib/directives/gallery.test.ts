@@ -1,3 +1,4 @@
+import type { Image, RootContent } from 'mdast';
 import { describe, expect, it } from 'vitest';
 
 import directiveGallery from './gallery';
@@ -24,12 +25,16 @@ describe('directiveGallery', () => {
       remarkLiteralTextDirectives,
       directiveGallery,
     );
-    expect(tree.children[0].children.map((image) => image.url)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
+    expect(tree.children[0].children.map((image: Image) => image.url)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
   });
 
   it('leaves other content around the gallery alone', () => {
     const tree = runDirectives('Før\n\n:::galleri\n![A](a.jpg)\n:::\n\nEtter', directiveGallery);
-    expect(tree.children.map((node) => node.type)).toEqual(['paragraph', 'containerDirective', 'paragraph']);
+    expect(tree.children.map((node: RootContent) => node.type)).toEqual([
+      'paragraph',
+      'containerDirective',
+      'paragraph',
+    ]);
   });
 
   it('fails on text in the gallery', () => {

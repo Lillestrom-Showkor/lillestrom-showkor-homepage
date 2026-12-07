@@ -1,4 +1,5 @@
 import { visit } from 'unist-util-visit';
+import type { Parent, Root, RootContent } from 'mdast';
 import type { VFile } from 'vfile';
 
 import { YOUTUBE_DIRECTIVE } from './youtube';
@@ -11,17 +12,21 @@ const KNOWN_DIRECTIVES = new Set([YOUTUBE_DIRECTIVE]);
  * would lose `:00`. Turn text directives we don't handle back into the text as written in the post.
  */
 export default function remarkLiteralTextDirectives() {
-  return (tree, file: VFile) => {
+  return (tree: Root, file: VFile) => {
     const source = String(file.value);
     visit(tree, (node, index, parent) => {
       if (node.type !== 'textDirective' || KNOWN_DIRECTIVES.has(node.name) || parent == null || index == null) return;
-      const { start, end } = node.position;
-      parent.children[index] = { type: 'text', value: source.slice(start.offset, end.offset), position: node.position };
+      // Parsed nodes always have a position; it says where the directive's text is in the post.
+      const { position } = node;
+      if (position === undefined) return;
+      const text = source.slice(position.start.offset, position.end.offset);
+      parent.children[index] = { type: 'text', value: text, position };
     });
     // Join neighbouring text nodes, so "kl. 18" + ":00" + " på ..." is one text again (the excerpt reads one text node).
     visit(tree, (node) => {
-      if (!Array.isArray(node.children)) return;
-      node.children = node.children.reduce((children, child) => {
+      if (!('children' in node)) return;
+      const parent = node as Parent;
+      parent.children = parent.children.reduce<RootContent[]>((children, child) => {
         const last = children[children.length - 1];
         if (child.type === 'text' && last?.type === 'text') {
           children[children.length - 1] = {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import cn from 'classnames';
 import info from 'data/info.json';
@@ -26,7 +27,7 @@ export const viewport: Viewport = {
   themeColor: '#d8efff',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang={info.language}>
       <head>
