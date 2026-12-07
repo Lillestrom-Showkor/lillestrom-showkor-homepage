@@ -39,8 +39,8 @@ export default function JoinPage() {
         <h2>Når og hvor øver vi?</h2>
         <p>
           Lillestrøm Showkor er et blandakor med sopraner, alter, tenorer og basser. Vi øver {rehearsalTimeAndPlace()},
-          med en pause underveis. Det er kort vei med tog fra Oslo og resten av Romerike, og vi har korister fra flere
-          steder i Akershus. I tillegg har vi et par seminarer i året, ofte i helgene.
+          med en pause underveis. Det er kort vei med tog fra Oslo og resten av Romerike. I tillegg har vi et par
+          seminarer i året, ofte i helgene.
         </p>
 
         <h2>Opptak</h2>
