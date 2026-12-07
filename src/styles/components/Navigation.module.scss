@@ -73,6 +73,18 @@
       text-decoration-line: none;
       text-underline-offset: 0.3em;
       width: 100%;
+      // Stacks the label on the bold copy below, in one column as wide as the bold text.
+      display: inline-grid;
+
+      // An invisible bold copy of the label: it keeps the link at its bold width, so bolding the current page
+      // doesn't shift the links after it. Hidden from screen readers by `visibility`.
+      &::after {
+        content: attr(data-label);
+        font-weight: bold;
+        visibility: hidden;
+        height: 0;
+        overflow: hidden;
+      }
 
       &:hover {
         text-decoration-line: underline;
