@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type EventType from 'src/types/event';
+import type { EventShow } from 'src/types/event';
 import { eventPageJsonLd, eventsPageJsonLd, postJsonLd } from './structuredData';
 
-const event: EventType = {
+/** One show, as an event of its own. */
+const event: EventShow = {
   slug: '2027-03-14-varkonsert',
   name: 'Vårkonsert',
   start: '2027-03-14T18:00',
@@ -21,7 +23,32 @@ const event: EventType = {
   ticketSale: null,
   prices: [],
   facebookUrl: null,
+  ownPlace: false,
+  ownTickets: false,
 };
+
+/** An event with `show` as its only show. */
+const asEvent = ({ start, end, timeUnknown, ownPlace, ownTickets, ...rest }: EventShow): EventType => ({
+  ...rest,
+  shows: [
+    {
+      start,
+      end,
+      timeUnknown,
+      ownPlace,
+      ownTickets,
+      location: rest.location,
+      address: rest.address,
+      postalCode: rest.postalCode,
+      city: rest.city,
+      ticketUrl: rest.ticketUrl,
+      ticketSale: rest.ticketSale,
+    },
+  ],
+});
+
+const pageJsonLd = (show: EventShow, post: Parameters<typeof eventPageJsonLd>[1]) =>
+  eventPageJsonLd(asEvent(show), post);
 
 const events = (page: ReturnType<typeof eventsPageJsonLd>) =>
   page['@graph'].filter((node) => node['@type'] === 'Event');
@@ -80,7 +107,7 @@ describe('eventPageJsonLd', () => {
 
   it('prefers the description and picture of the event to those of its newest post', () => {
     const post = { slug: 'varkonsert', excerpt: 'Velkommen!', image: '/images/konsert.jpg' };
-    const [node] = events(eventPageJsonLd(details, post));
+    const [node] = events(pageJsonLd(details, post));
     expect(node).toMatchObject({
       description: 'Vårens store konsert.',
       image: 'https://lillestromshowkor.no/images/events/varkonsert/plakat.jpg',
@@ -89,21 +116,21 @@ describe('eventPageJsonLd', () => {
   });
 
   it('links to where tickets are sold, and leaves the offer out without a ticket link', () => {
-    expect(events(eventPageJsonLd(details, null))[0]).toMatchObject({
+    expect(events(pageJsonLd(details, null))[0]).toMatchObject({
       offers: { '@type': 'Offer', url: 'https://www.hoopla.no/varkonsert' },
     });
-    expect(events(eventPageJsonLd(event, null))[0]).not.toHaveProperty('offers');
+    expect(events(pageJsonLd(event, null))[0]).not.toHaveProperty('offers');
   });
 
   it('says when tickets are sold only at the door, and gives no offer when none are sold', () => {
-    expect(events(eventPageJsonLd({ ...event, ticketSale: 'venue' }, null))[0]).toMatchObject({
+    expect(events(pageJsonLd({ ...event, ticketSale: 'venue' }, null))[0]).toMatchObject({
       offers: { '@type': 'Offer', availability: 'https://schema.org/InStoreOnly' },
     });
-    expect(events(eventPageJsonLd({ ...details, ticketSale: 'venue' }, null))[0]).toHaveProperty('offers', {
+    expect(events(pageJsonLd({ ...details, ticketSale: 'venue' }, null))[0]).toHaveProperty('offers', {
       '@type': 'Offer',
       url: 'https://www.hoopla.no/varkonsert',
     });
-    expect(events(eventPageJsonLd({ ...event, ticketSale: 'notSold' }, null))[0]).not.toHaveProperty('offers');
+    expect(events(pageJsonLd({ ...event, ticketSale: 'notSold' }, null))[0]).not.toHaveProperty('offers');
   });
 
   it('gives an offer for each price, in Norwegian kroner', () => {
@@ -111,26 +138,62 @@ describe('eventPageJsonLd', () => {
       { group: 'Voksne', amount: 250 },
       { group: null, amount: 100 },
     ];
-    expect(events(eventPageJsonLd({ ...details, prices }, null))[0]).toHaveProperty('offers', [
+    expect(events(pageJsonLd({ ...details, prices }, null))[0]).toHaveProperty('offers', [
       { '@type': 'Offer', url: 'https://www.hoopla.no/varkonsert', name: 'Voksne', price: 250, priceCurrency: 'NOK' },
       { '@type': 'Offer', url: 'https://www.hoopla.no/varkonsert', price: 100, priceCurrency: 'NOK' },
     ]);
     expect(
-      events(eventPageJsonLd({ ...event, ticketSale: 'venue', prices: [{ group: null, amount: 200 }] }, null))[0],
+      events(pageJsonLd({ ...event, ticketSale: 'venue', prices: [{ group: null, amount: 200 }] }, null))[0],
     ).toHaveProperty('offers', [
       { '@type': 'Offer', availability: 'https://schema.org/InStoreOnly', price: 200, priceCurrency: 'NOK' },
     ]);
   });
 
   it('marks a sold out event, and one that needs no ticket as free', () => {
-    expect(events(eventPageJsonLd({ ...details, ticketSale: 'soldOut' }, null))[0]).toHaveProperty('offers', {
+    expect(events(pageJsonLd({ ...details, ticketSale: 'soldOut' }, null))[0]).toHaveProperty('offers', {
       '@type': 'Offer',
       url: 'https://www.hoopla.no/varkonsert',
       availability: 'https://schema.org/SoldOut',
     });
-    const free = events(eventPageJsonLd({ ...event, ticketSale: 'free' }, null))[0];
+    const free = events(pageJsonLd({ ...event, ticketSale: 'free' }, null))[0];
     expect(free).toHaveProperty('isAccessibleForFree', true);
     expect(free).not.toHaveProperty('offers');
+  });
+});
+
+describe('eventPageJsonLd with several shows', () => {
+  it('gives one Event for each show, with its own time, place and offers', () => {
+    const run: EventType = {
+      ...asEvent({ ...event, ticketUrl: 'https://www.hoopla.no/konsert' }),
+      prices: [{ group: null, amount: 200 }],
+    };
+    run.shows = [
+      run.shows[0],
+      {
+        ...run.shows[0],
+        start: '2027-03-21T18:00',
+        end: null,
+        location: 'Skårer kirke',
+        address: null,
+        postalCode: null,
+        city: 'Lørenskog',
+        ownPlace: true,
+        ticketSale: 'soldOut',
+        ownTickets: true,
+      },
+    ];
+    const nodes = events(eventPageJsonLd(run, null));
+    expect(nodes).toHaveLength(2);
+    expect(nodes[0]).toMatchObject({ startDate: '2027-03-14T18:00:00+01:00', location: { name: 'Kulturhuset' } });
+    expect(nodes[0]).toHaveProperty('offers', [
+      { '@type': 'Offer', url: 'https://www.hoopla.no/konsert', price: 200, priceCurrency: 'NOK' },
+    ]);
+    expect(nodes[1]).toMatchObject({
+      startDate: '2027-03-21T18:00:00+01:00',
+      location: { name: 'Skårer kirke', address: { addressLocality: 'Lørenskog' } },
+      offers: [{ availability: 'https://schema.org/SoldOut', price: 200 }],
+    });
+    expect(nodes[1]).not.toHaveProperty('endDate');
   });
 });
 
@@ -145,7 +208,7 @@ describe('postJsonLd', () => {
       headerImage: null,
       imageAlt: null,
       excerpt: 'Velkommen!',
-      events: [event],
+      events: [asEvent(event)],
       expires: null,
     };
     const [node] = postJsonLd(post)['@graph'].filter((node) => node['@type'] === 'Event');

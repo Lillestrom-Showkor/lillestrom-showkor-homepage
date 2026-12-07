@@ -84,6 +84,66 @@
   text-transform: uppercase;
 }
 
+// The shows, a little apart, so the details of one aren't read as the next's.
+.shows {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.show {
+  display: grid;
+
+  .when {
+    font-weight: 600;
+  }
+}
+
+// Each show in its own block, when there are several, so they can be counted at a glance. The white
+// tint lifts brown text to at least 8:1 on the orange card. The border shows the block on the paler cards, where
+// the tint barely does.
+.showBlock {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(colors.$text, 0.25);
+  border-radius: 0.75rem;
+  background-color: rgba(white, 0.45);
+}
+
+// A show's place and tickets, where they differ from the event's.
+.showDetail {
+  font-size: 0.9375rem;
+}
+
+.showTickets {
+  font-weight: 600;
+}
+
+// A show that is over, when there are several: an empty, dashed block with its date not bold, and a label.
+// Not faded, as brown has only about 5:1 contrast on the orange card and fading drops it below 4.5:1.
+.showPast {
+  border-style: dashed;
+  border-color: rgba(colors.$text, 0.5);
+  background-color: transparent;
+
+  .when {
+    font-weight: normal;
+  }
+}
+
+// Cream on brown, like the ticket button, so it reads on every card colour.
+.pastLabel {
+  justify-self: start;
+  margin-top: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background-color: colors.$text;
+  color: colors.$brandCream;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

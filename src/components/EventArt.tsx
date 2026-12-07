@@ -26,8 +26,8 @@ export function eventColor(index: number): EventColor {
 
 type Props = {
   /**
-   * The event's place among all events by start, past ones included and shows of the same event counted once
-   * (see groupShows), so neighbours get different colours.
+   * The event's place among all events by their first show, past ones included (see eventIndex in
+   * src/lib/events.ts), so neighbours get different colours.
    */
   index: number;
   className?: string;

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { join } from 'path';
 import parseMarkdown, { localImageSize, parseEventDescription } from './markdown';
-import { getAllEvents, groupShows, postsByEvent } from './events';
+import { eventIndex, getAllEvents, postsByEvent } from './events';
 import type { EventPost } from './structuredData';
 import type PostType from 'src/types/post';
 
@@ -65,16 +65,15 @@ export async function getAllEventsWithPosts() {
 }
 
 /**
- * What an event's own page shows: the event, all shows of the run it belongs to (see groupShows), its run's place
- * among all runs, which picks its colour as on the events page, the size of its image, its description as a tree
+ * What an event's own page shows: the event, its place among all events, which picks its colour as on the events
+ * page, the size of its image, its description as a tree
  * for src/components/PostContent.tsx, and the posts about it, newest first.
  */
 export async function getEventPage(slug: string) {
-  const runs = groupShows([...getAllEvents().values()]);
-  const index = runs.findIndex((shows) => shows.some((show) => show.slug === slug));
-  if (index === -1) throw new Error(`Event \`${slug}\` is not in data/events/`);
-  const shows = runs[index];
-  const event = shows.find((show) => show.slug === slug)!;
+  const events = getAllEvents();
+  const event = events.get(slug);
+  if (event === undefined) throw new Error(`Event \`${slug}\` is not in data/events/`);
+  const index = eventIndex([...events.values()], slug);
   const posts = (await getAllPosts())
     .filter((post) => post.events.some((linked) => linked.slug === slug))
     .map(({ content, ...post }) => post);
@@ -83,5 +82,5 @@ export async function getEventPage(slug: string) {
   }
   const imageSize = event.image !== null ? await localImageSize(event.image) : null;
   const description = event.description !== null ? parseEventDescription(event.description) : null;
-  return { event, shows, index, imageSize, description, posts };
+  return { event, index, imageSize, description, posts };
 }

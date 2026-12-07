@@ -13,15 +13,15 @@ import style from './page.module.scss';
 import JsonLd from 'src/components/JsonLd';
 import { eventFlower } from 'src/components/EventArt';
 import { getAllPosts } from 'src/lib/api';
-import { eventDateTime, formatEventTime } from 'src/lib/date';
-import { formatPlace } from 'src/lib/eventPlace';
-import { getAllEvents, runIndex } from 'src/lib/events';
+import { eventDateTime, formatEventTime, formatShowsSummary } from 'src/lib/date';
+import { formatPlaces } from 'src/lib/eventPlace';
+import { eventIndex, eventShows, getAllEvents, upcomingShows } from 'src/lib/events';
 import { selectFeaturedPost } from 'src/lib/featured';
 import { selectFeaturedEvent } from 'src/lib/featuredEvent';
 import { localImageSize } from 'src/lib/markdown';
 import { pageMetadata } from 'src/lib/metadata';
-import { ticketLink, ticketSummary } from 'src/lib/tickets';
-import type EventType from 'src/types/event';
+import { sharedTicketLink, showsTicketSummary } from 'src/lib/tickets';
+import type { EventShow, Show } from 'src/types/event';
 import PostType from 'src/types/post';
 import Link from 'next/link';
 import NewTabLink from 'src/components/NewTabLink';
@@ -31,8 +31,11 @@ type ImageWithSize = { src: string; width: number; height: number };
 
 /** The event shown on the main page (see selectFeaturedEvent), with what its section needs. */
 type FeaturedEventProps = {
-  event: Omit<EventType, 'description'>;
-  /** The event is over, and shown for the week after it. */
+  /** The event as the show to tell about: its next show, or its last once it is over. */
+  event: Omit<EventShow, 'description'>;
+  /** The shows to tell about, as on the event's card: those still to come, or all once it is over. */
+  shows: Show[];
+  /** The event is over, and shown for the week after its last show. */
   over: boolean;
   /** How many other events are coming up soon as well. */
   others: number;
@@ -40,7 +43,7 @@ type FeaturedEventProps = {
   post: Pick<PostType, 'slug' | 'title' | 'excerpt'> | null;
   /** The event's image, else the post's, else null for the event's flower. */
   image: (ImageWithSize & { alt: string }) | null;
-  /** The event's place among all runs of shows, for the colour of its flower, as on the events page. */
+  /** The event's place among all events, for the colour of its flower, as on the events page. */
   index: number;
 };
 
@@ -69,7 +72,7 @@ function alternating<K extends string>(keys: (K | false)[]): Record<K, { imageLe
 
 function FeaturedEventSection({
   id,
-  featured: { event, over, others, post, image, index },
+  featured: { event, shows, over, others, post, image, index },
   imageLeft,
   className,
 }: {
@@ -78,8 +81,10 @@ function FeaturedEventSection({
   imageLeft: boolean;
   className: string;
 }) {
-  const tickets = over ? null : ticketSummary(event);
-  const buy = over ? null : ticketLink(event);
+  const showTickets = eventShows({ ...event, shows });
+  // «Utsolgt» only when every show is, and a button only when every show sells tickets in the same place.
+  const tickets = over ? null : showsTicketSummary(showTickets);
+  const buy = over ? null : sharedTicketLink(showTickets);
   const excerpt = post?.excerpt ?? event.excerpt;
   const more = post !== null ? `/posts/${post.slug}` : eventPath(event);
   const title = post?.title ?? event.name;
@@ -93,9 +98,15 @@ function FeaturedEventSection({
       title={<Link href={eventPath(event)}>{event.name}</Link>}
     >
       <p className={style.when}>
-        <time dateTime={eventDateTime(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>
+        {shows.length === 1 ? (
+          <time dateTime={eventDateTime(shows[0])}>
+            {formatEventTime(shows[0].start, shows[0].end, shows[0].timeUnknown)}
+          </time>
+        ) : (
+          formatShowsSummary(shows)
+        )}
       </p>
-      <p className={style.where}>{formatPlace(event)}</p>
+      <p className={style.where}>{formatPlaces(shows)}</p>
       {over && <p className={style.thanks}>Takk til alle som kom!</p>}
       {tickets !== null && <p className={style.tickets}>{tickets}</p>}
       {excerpt !== null && <p>{excerpt}</p>}
@@ -105,7 +116,7 @@ function FeaturedEventSection({
           {/* Says about what, for screen readers; the visible words come first, for voice control. */}
           <span className="visually-hidden">{` om ${title}`}</span>
         </Link>
-        {buy !== null && <NewTabLink href={buy}>{'Kjøp billett'}</NewTabLink>}
+        {buy !== null && <NewTabLink href={buy}>{'Kjøp billetter'}</NewTabLink>}
         {others > 0 && <Link href="/arrangementer">{'Flere arrangementer'}</Link>}
       </p>
     </IndexSection>
@@ -253,7 +264,8 @@ async function getFeatured(now: Date): Promise<{
 
   let featuredEvent: FeaturedEventProps | null = null;
   if (shown !== null) {
-    const { description, ...event } = shown.event;
+    // The show to tell about, with the event's name, image and prices.
+    const { description, ...event } = eventShows({ ...shown.event, shows: [shown.show] })[0];
     const post = postAboutEvent ? featured! : null;
     let image: FeaturedEventProps['image'] = null;
     if (event.image !== null) {
@@ -263,11 +275,12 @@ async function getFeatured(now: Date): Promise<{
     }
     featuredEvent = {
       event,
+      shows: shown.over ? shown.event.shows : upcomingShows(shown.event, now),
       over: shown.over,
       others: shown.others,
       post: post !== null ? { slug: post.slug, title: post.title, excerpt: post.excerpt } : null,
       image,
-      index: runIndex(events, event.slug),
+      index: eventIndex(events, event.slug),
     };
   }
 

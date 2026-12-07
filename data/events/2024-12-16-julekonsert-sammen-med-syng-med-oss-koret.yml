@@ -1,4 +1,5 @@
 name: 'Julekonsert sammen med "Syng med oss"-koret'
-start: '2024-12-16T18:00'
+shows:
+  - start: '2024-12-16T18:00'
 location: 'Øvre Rælingen kirke'
 city: 'Rælingen'

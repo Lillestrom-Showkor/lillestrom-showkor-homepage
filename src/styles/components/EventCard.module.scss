@@ -86,13 +86,6 @@
   }
 }
 
-// The link to each show sits above the name's link, which covers the card.
-.showLink {
-  position: relative;
-  z-index: 1;
-  color: colors.$text;
-}
-
 .tickets {
   font-weight: 600;
 }

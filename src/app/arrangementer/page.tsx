@@ -7,11 +7,12 @@ import JsonLd from 'src/components/JsonLd';
 import EventCard from 'src/components/EventCard';
 import NewTabLink from 'src/components/NewTabLink';
 import type EventType from 'src/types/event';
+import type { Show } from 'src/types/event';
 import { getAllEventsWithPosts } from 'src/lib/api';
 import { formatDate } from 'src/lib/date';
-import { groupShows, splitEvents } from 'src/lib/events';
+import { eventIndex, eventShows, lastShow, splitEvents, upcomingShows } from 'src/lib/events';
 import { pageMetadata } from 'src/lib/metadata';
-import { ticketSummary } from 'src/lib/tickets';
+import { showsTicketSummary } from 'src/lib/tickets';
 import { type EventPost, eventPath, eventsPageJsonLd } from 'src/lib/structuredData';
 
 import style from './page.module.scss';
@@ -22,11 +23,11 @@ import style from './page.module.scss';
  */
 type UpcomingEvent = Omit<EventType, 'description'> & { newestPost: EventPost | null };
 
-/** What the list shows of a past event. */
-type PastEvent = Pick<EventType, 'slug' | 'name' | 'start'>;
+/** An upcoming event, the shows of it that aren't over, and its place among all events, for its colour. */
+type UpcomingItem = { index: number; event: UpcomingEvent; shows: Show[] };
 
-/** The upcoming shows of one event (see groupShows), and its place among all groups, for its colour. */
-type ShowGroup = { index: number; shows: UpcomingEvent[] };
+/** What the list shows of a past event: its name and when its last show was. */
+type PastEvent = Pick<EventType, 'slug' | 'name'> & { start: string };
 
 // Generated again once a day, so an event that is over moves to the past without a new deploy.
 export const revalidate = 86400;
@@ -43,42 +44,50 @@ const PAST_EVENTS_SHOWN = 10;
 const socialLinks = info.socialLinks.filter((link) => link.label === 'Instagram' || link.label === 'Facebook');
 
 /**
- * The upcoming events at `now`, grouped into runs of shows, soonest first, and the newest past events, newest
- * first.
+ * The upcoming events at `now`, by their next show, with the shows that aren't over, and the newest past events,
+ * by their last show.
  */
-async function getEvents(now: Date): Promise<{ upcoming: ShowGroup[]; past: PastEvent[] }> {
+async function getEvents(now: Date): Promise<{ upcoming: UpcomingItem[]; past: PastEvent[] }> {
   const events = await getAllEventsWithPosts();
   const { upcoming, past } = splitEvents(events, now);
-  const isUpcoming = new Set(upcoming.map((event) => event.slug));
-  // Groups are made from all events, past ones included, so a group keeps its colour as time passes and a run
-  // that has started still counts as one.
-  const groups: ShowGroup[] = groupShows(events)
-    .map((shows, index) => ({
-      index,
-      shows: shows.filter((show) => isUpcoming.has(show.slug)).map(({ description, ...show }) => show),
-    }))
-    .filter((group) => group.shows.length > 0)
-    .sort((a, b) => (a.shows[0].start < b.shows[0].start ? -1 : a.shows[0].start > b.shows[0].start ? 1 : 0));
   return {
-    upcoming: groups,
-    past: past.slice(0, PAST_EVENTS_SHOWN).map(({ slug, name, start }): PastEvent => ({ slug, name, start })),
+    // The place among all events, past ones included, so an event keeps its colour as time passes.
+    upcoming: upcoming.map(({ description, ...event }) => ({
+      index: eventIndex(events, event.slug),
+      event,
+      shows: upcomingShows(event, now),
+    })),
+    past: past
+      .slice(0, PAST_EVENTS_SHOWN)
+      .map((event): PastEvent => ({ slug: event.slug, name: event.name, start: lastShow(event).start })),
   };
 }
 
 export default async function EventsPage() {
   const { upcoming, past } = await getEvents(new Date());
-  const upcomingShows = upcoming.flatMap((group) => group.shows);
+  // One `Event` for each upcoming show, for search engines.
+  const shows = upcoming.flatMap(({ event, shows }) =>
+    eventShows({ ...event, shows }).map((show) => ({ ...show, newestPost: event.newestPost })),
+  );
   return (
     <Layout className={style.events}>
-      {upcomingShows.length > 0 && <JsonLd data={eventsPageJsonLd(upcomingShows)} />}
+      {shows.length > 0 && <JsonLd data={eventsPageJsonLd(shows)} />}
       <h1>Arrangementer</h1>
 
       <h2>Kommende arrangementer</h2>
       {upcoming.length > 0 ? (
         <ul className={style.upcoming}>
-          {upcoming.map(({ index, shows }) => (
-            <li key={shows[0].slug}>
-              <EventCard index={index} shows={shows} size="large" nameAs="h3" tickets={ticketSummary(shows[0])} />
+          {upcoming.map(({ index, event, shows }) => (
+            <li key={event.slug}>
+              <EventCard
+                index={index}
+                event={event}
+                shows={shows}
+                size="large"
+                nameAs="h3"
+                // «Utsolgt» only when every upcoming show is.
+                tickets={showsTicketSummary(eventShows({ ...event, shows }))}
+              />
             </li>
           ))}
         </ul>

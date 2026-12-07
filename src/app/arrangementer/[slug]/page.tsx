@@ -10,13 +10,14 @@ import NewTabLink from 'src/components/NewTabLink';
 import PostContent from 'src/components/PostContent';
 import PostPreview from 'src/components/PostPreview';
 import WinkingFlower from 'src/components/WinkingFlower';
-import type EventType from 'src/types/event';
+import type { Show } from 'src/types/event';
 import { getEventPage as loadEventPage } from 'src/lib/api';
 import { eventDateTime, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
-import { eventOver, getAllEvents } from 'src/lib/events';
+import { eventPageShows } from 'src/lib/eventPage';
+import { firstShow, getAllEvents } from 'src/lib/events';
 import { type ShareImage, pageMetadata } from 'src/lib/metadata';
-import { formatPrice, ticketInfo, ticketLink } from 'src/lib/tickets';
+import { formatPrice } from 'src/lib/tickets';
 import { eventPageJsonLd, eventPath } from 'src/lib/structuredData';
 
 import style from './page.module.scss';
@@ -25,7 +26,8 @@ import markdownStyles from 'src/styles/components/markdown-styles.module.scss';
 // Only the events in data/events/ exist; any other address is a 404.
 export const dynamicParams = false;
 
-// Generated again once a day, so the page stops offering tickets after the event without a new deploy.
+// Generated again once a day, so the page stops offering tickets for each show after it is over without a new
+// deploy.
 export const revalidate = 86400;
 
 export function generateStaticParams() {
@@ -56,27 +58,22 @@ export async function generateMetadata({ params }: PageProps<'/arrangementer/[sl
     description:
       event.excerpt ??
       page.posts[0]?.excerpt ??
-      `${formatEventTime(event.start, event.end, event.timeUnknown)}, ${formatPlace(event)}.`,
+      `${formatEventTime(firstShow(event).start, firstShow(event).end, firstShow(event).timeUnknown)}, ${formatPlace(firstShow(event))}.`,
     path: eventPath(event),
     image: shareImage(page),
   });
 }
 
-function EventTime({ event }: { event: EventType }) {
-  return <time dateTime={eventDateTime(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>;
+function EventTime({ show }: { show: Show }) {
+  // «kl.» and the time kept together, so a long date on a phone wraps before them rather than between them.
+  const text = formatEventTime(show.start, show.end, show.timeUnknown).replaceAll(' kl. ', ' kl.\u00a0');
+  return <time dateTime={eventDateTime(show)}>{text}</time>;
 }
 
 export default async function EventPage({ params }: PageProps<'/arrangementer/[slug]'>) {
-  const { event, shows, index, imageSize, description, posts } = await getEventPage((await params).slug);
-  // Tickets are no longer sold once the event is over.
-  const isOver = eventOver(event) <= new Date();
+  const { event, index, imageSize, description, posts } = await getEventPage((await params).slug);
+  const { lines, over: isOver, place, tickets, buyUrl, prices } = eventPageShows(event, new Date());
   const newestPost = posts[0] ?? null;
-  const place = formatPlace(event);
-  // Once the event is over, the card says so and nothing about tickets.
-  const tickets = isOver ? null : ticketInfo(event);
-  const buyUrl = isOver ? null : ticketLink(event);
-  // Prices don't matter when there are no tickets left.
-  const prices = isOver || event.ticketSale === 'soldOut' ? [] : event.prices;
   return (
     <Layout className={style.eventPage}>
       <JsonLd
@@ -97,31 +94,38 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
           </h1>
           <dl className={style.list}>
             <div>
-              <dt>{shows.length > 1 ? 'Forestillinger' : 'Når'}</dt>
-              {shows.length > 1 ? (
-                shows.map((show) => (
-                  <dd key={show.slug} className={style.when}>
-                    {show.slug === event.slug ? (
-                      <span aria-current="page">
-                        <EventTime event={show} />
+              <dt>{lines.length > 1 ? 'Forestillinger' : 'Når'}</dt>
+              <dd>
+                <ul className={style.shows}>
+                  {lines.map((line) => (
+                    <li
+                      key={`${line.show.start}|${line.show.location}`}
+                      // A block for each show when there are several, so they're easy to count.
+                      className={cn(style.show, lines.length > 1 && style.showBlock, line.over && style.showPast)}
+                    >
+                      <span className={style.when}>
+                        <EventTime show={line.show} />
                       </span>
-                    ) : (
-                      <Link href={eventPath(show)}>
-                        <EventTime event={show} />
-                      </Link>
-                    )}
-                  </dd>
-                ))
-              ) : (
-                <dd className={style.when}>
-                  <EventTime event={event} />
-                </dd>
-              )}
+                      {line.over && lines.length > 1 && <span className={style.pastLabel}>Er over</span>}
+                      {line.place !== null && <span className={style.showDetail}>{line.place}</span>}
+                      {(line.ticketInfo !== null || line.ticketUrl !== null) && (
+                        <span className={cn(style.showDetail, style.showTickets)}>
+                          {line.ticketInfo}
+                          {line.ticketInfo !== null && line.ticketUrl !== null && ' · '}
+                          {line.ticketUrl !== null && <NewTabLink href={line.ticketUrl}>Kjøp billetter</NewTabLink>}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
             </div>
-            <div>
-              <dt>Hvor</dt>
-              <dd>{place}</dd>
-            </div>
+            {place !== null && (
+              <div>
+                <dt>Hvor</dt>
+                <dd>{place}</dd>
+              </div>
+            )}
             {prices.length > 0 && (
               <div>
                 <dt>Pris</dt>
@@ -130,10 +134,12 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
                 ))}
               </div>
             )}
-            {tickets !== null && (
+            {tickets.length > 0 && (
               <div>
                 <dt>Billetter</dt>
-                <dd>{tickets}</dd>
+                {tickets.map((line) => (
+                  <dd key={line}>{line}</dd>
+                ))}
               </div>
             )}
           </dl>

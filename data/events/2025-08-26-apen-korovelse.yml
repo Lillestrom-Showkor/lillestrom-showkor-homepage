@@ -1,3 +1,4 @@
 name: 'Åpen korøvelse'
-start: '2025-08-26T18:30'
+shows:
+  - start: '2025-08-26T18:30'
 location: 'Sagdalen skole (bygg 2)'

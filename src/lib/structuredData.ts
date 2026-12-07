@@ -1,5 +1,7 @@
 import info from 'data/info.json';
 import type EventType from 'src/types/event';
+import type { EventShow } from 'src/types/event';
+import { eventShows } from './events';
 import type PostType from 'src/types/post';
 
 // schema.org data for search engines. Test changes with https://search.google.com/test/rich-results.
@@ -61,10 +63,11 @@ export function eventPath(event: Pick<EventType, 'slug'>): string {
 }
 
 /**
- * schema.org data for an event. Its description and picture are the event's own, or else those of `post`, the
+ * schema.org data for one show of an event: search engines get one `Event` for each show, all linking to the
+ * event's page. Its description and picture are the event's own, or else those of `post`, the
  * newest post about it, or else the site's share picture.
  */
-function eventJsonLd(event: Omit<EventType, 'description'>, post: EventPost | null) {
+function eventJsonLd(event: Omit<EventShow, 'description'>, post: EventPost | null) {
   const description = event.excerpt ?? post?.excerpt;
   const offers = eventOffers(event);
   return {
@@ -123,13 +126,19 @@ function eventOffers(event: Pick<EventType, 'ticketUrl' | 'ticketSale' | 'prices
   return Object.keys(offer).length > 1 ? offer : null;
 }
 
-/** schema.org data for an event's own page, with the newest post about it if any. */
+/** schema.org data for an event's own page, one `Event` for each show, with the newest post about it if any. */
 export function eventPageJsonLd(event: EventType, newestPost: EventPost | null) {
-  return { '@context': 'https://schema.org', '@graph': [organization(), eventJsonLd(event, newestPost)] };
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [organization(), ...eventShows(event).map((show) => eventJsonLd(show, newestPost))],
+  };
 }
 
-/** schema.org data for the events page: each of `events` (the upcoming ones), with its newest post if any. */
-export function eventsPageJsonLd(events: (Omit<EventType, 'description'> & { newestPost: EventPost | null })[]) {
+/**
+ * schema.org data for the events page: each of `events` (the upcoming shows), with the newest post about its event
+ * if any.
+ */
+export function eventsPageJsonLd(events: (Omit<EventShow, 'description'> & { newestPost: EventPost | null })[]) {
   return {
     '@context': 'https://schema.org',
     '@graph': [organization(), ...events.map(({ newestPost, ...event }) => eventJsonLd(event, newestPost))],
@@ -152,7 +161,7 @@ export function postJsonLd(post: Omit<PostType, 'content'>) {
     author: { '@id': organizationId },
     publisher: { '@id': organizationId },
   };
-  const events = post.events.map((event) => eventJsonLd(event, post));
+  const events = post.events.flatMap((event) => eventShows(event).map((show) => eventJsonLd(show, post)));
 
   return {
     '@context': 'https://schema.org',

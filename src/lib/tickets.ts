@@ -66,3 +66,25 @@ export function ticketInfo(event: Tickets): string | null {
       return null;
   }
 }
+
+/** Shows with their tickets and the event's prices, as `eventShows` in src/lib/events.ts gives them. */
+type ShowTickets = Tickets & Pick<EventType, 'prices'>;
+
+/**
+ * The ticket line for several shows of an event, as `ticketSummary` gives it for one: «Utsolgt» only when every
+ * show is sold out, else about the first show that isn't.
+ */
+export function showsTicketSummary(shows: ShowTickets[]): string | null {
+  const available = shows.find((show) => show.ticketSale !== 'soldOut');
+  if (available === undefined) return shows.length > 0 ? 'Utsolgt' : null;
+  return ticketSummary(available);
+}
+
+/**
+ * Where to buy tickets for all of `shows` that aren't sold out, when it is the same place for all of them. Null when
+ * they differ, so a single button wouldn't be right for every show, or when there is none.
+ */
+export function sharedTicketLink(shows: Tickets[]): string | null {
+  const links = new Set(shows.filter((show) => show.ticketSale !== 'soldOut').map(ticketLink));
+  return links.size === 1 ? [...links][0] : null;
+}

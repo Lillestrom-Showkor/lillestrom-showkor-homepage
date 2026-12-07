@@ -4,7 +4,15 @@ import { parse } from 'yaml';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
-import { type default as EventType, type TicketPrice, type TicketSale, ticketSales } from 'src/types/event';
+import {
+  type default as EventType,
+  type Place,
+  type Show,
+  type TicketPrice,
+  type TicketSale,
+  type Tickets,
+  ticketSales,
+} from 'src/types/event';
 import { withTimeZoneOffset } from './structuredData';
 
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -61,80 +69,173 @@ function ticketPrices(value: unknown, where: string): TicketPrice[] {
   });
 }
 
-/** Checks the fields of the event in `data/events/<slug>.yml`. */
-export function parseEvent(slug: string, data: unknown): EventType {
-  const fields = (data ?? {}) as Record<string, unknown>;
-  const where = `in event \`${slug}\``;
-  const name = text(fields.name);
-  const start = text(fields.start);
-  const end = text(fields.end);
+/** The four fields of a place, from `fields`, or null when its location is empty. */
+function parsePlace(fields: Record<string, unknown>, where: string): Place | null {
   const location = text(fields.location);
-  if (name === null) throw new Error(`\`name\` ${where} is missing`);
-  if (start === null || !LOCAL_TIME.test(start)) {
-    throw new Error(`\`start\` ${where} must be a time like 2026-12-01T18:00`);
-  }
-  if (end !== null && (!LOCAL_TIME.test(end) || end < start)) {
-    throw new Error(`\`end\` ${where} must be a time like 2026-12-01T19:30, after \`start\``);
-  }
-  if (location === null) throw new Error(`\`location\` ${where} is missing`);
-  const timeUnknown = fields.timeUnknown === true;
   // Without quotes YAML reads a postal code as a number, and drops the leading zero of one in Oslo, like 0150.
   const postalCode =
     typeof fields.postalCode === 'number' ? String(fields.postalCode).padStart(4, '0') : text(fields.postalCode);
   if (postalCode !== null && !/^\d{4}$/.test(postalCode)) {
     throw new Error(`\`postalCode\` ${where} must be four digits, like 1473`);
   }
+  const address = text(fields.address);
+  const city = text(fields.city);
+  if (location === null) {
+    if (address !== null || postalCode !== null || city !== null) throw new Error(`\`location\` ${where} is missing`);
+    return null;
+  }
+  return { location, address, postalCode, city };
+}
+
+/** Whether no tickets are sold: none are needed, or none are sold at all. */
+function sellsNoTickets(ticketSale: TicketSale | null): boolean {
+  return ticketSale === 'free' || ticketSale === 'notSold';
+}
+
+/** A ticket sale, or null when empty. */
+function parseTicketSale(value: unknown, where: string): TicketSale | null {
+  const ticketSale = text(value);
+  if (ticketSale !== null && !(ticketSales as readonly string[]).includes(ticketSale)) {
+    throw new Error(`\`ticketSale\` ${where} must be one of ${ticketSales.join(', ')}`);
+  }
+  return ticketSale as TicketSale | null;
+}
+
+/**
+ * One show of an event, from an item of its `shows`. A show takes the event's place unless it has a `place` of its
+ * own, which is taken whole, so a show never mixes one venue's name with another's address. Its ticket link and
+ * ticket sale each fall back to the event's.
+ */
+function parseShow(value: unknown, number: number, event: Place & Tickets, where: string): Show {
+  const fields = (value ?? {}) as Record<string, unknown>;
+  const at = `in show ${number} ${where}`;
+  const start = text(fields.start);
+  const end = text(fields.end);
+  if (start === null || !LOCAL_TIME.test(start)) {
+    throw new Error(`\`start\` ${at} must be a time like 2026-12-01T18:00`);
+  }
+  if (end !== null && (!LOCAL_TIME.test(end) || end < start)) {
+    throw new Error(`\`end\` ${at} must be a time like 2026-12-01T19:30, after \`start\``);
+  }
+  const ownPlace = parsePlace(
+    (fields.place ?? {}) as Record<string, unknown>,
+    `in the place of show ${number} ${where}`,
+  );
+  const ticketUrl = webAddress(fields.ticketUrl, 'ticketUrl', at);
+  const ticketSale = parseTicketSale(fields.ticketSale, at);
+  if (sellsNoTickets(ticketSale) && ticketUrl !== null) {
+    throw new Error(`Show ${number} ${where} has a \`ticketUrl\`, but its \`ticketSale\` says no tickets are sold`);
+  }
+  return {
+    start,
+    end,
+    timeUnknown: fields.timeUnknown === true,
+    ...(ownPlace ?? placeOf(event)),
+    // A show that sells no tickets doesn't take the event's ticket link.
+    ticketUrl: ticketUrl ?? (sellsNoTickets(ticketSale) ? null : event.ticketUrl),
+    ticketSale: ticketSale ?? event.ticketSale,
+    ownPlace: ownPlace !== null,
+    ownTickets: ticketUrl !== null || ticketSale !== null,
+  };
+}
+
+/** Only the place of an event or a show. */
+export function placeOf({ location, address, postalCode, city }: Place): Place {
+  return { location, address, postalCode, city };
+}
+
+/** Checks the fields of the event in `data/events/<slug>.yml`. */
+export function parseEvent(slug: string, data: unknown): EventType {
+  const fields = (data ?? {}) as Record<string, unknown>;
+  const where = `in event \`${slug}\``;
+  const name = text(fields.name);
+  if (name === null) throw new Error(`\`name\` ${where} is missing`);
+  const place = parsePlace(fields, where);
+  if (place === null) throw new Error(`\`location\` ${where} is missing`);
   const image = text(fields.image);
   if (image !== null && !image.startsWith('/')) {
     throw new Error(`\`image\` ${where} must be a path in public/, like /images/events/${slug}/plakat.jpg`);
   }
   const description = text(fields.description);
-  const ticketUrl = webAddress(fields.ticketUrl, 'ticketUrl', where);
-  const ticketSale = text(fields.ticketSale);
-  if (ticketSale !== null && !(ticketSales as readonly string[]).includes(ticketSale)) {
-    throw new Error(`\`ticketSale\` ${where} must be one of ${ticketSales.join(', ')}`);
-  }
+  const tickets: Tickets = {
+    ticketUrl: webAddress(fields.ticketUrl, 'ticketUrl', where),
+    ticketSale: parseTicketSale(fields.ticketSale, where),
+  };
   const prices = ticketPrices(fields.prices, where);
-  if ((ticketSale === 'free' || ticketSale === 'notSold') && (ticketUrl !== null || prices.length > 0)) {
+  if (fields.start !== undefined) {
+    throw new Error(`Event \`${slug}\` has a \`start\` of its own: its times go in \`shows\`, one item for each show`);
+  }
+  if (!Array.isArray(fields.shows) || fields.shows.length === 0) {
+    throw new Error(`Event \`${slug}\` has no shows: \`shows\` must list at least one, with its \`start\``);
+  }
+  const shows = fields.shows
+    .map((show, i) => parseShow(show, i + 1, { ...place, ...tickets }, where))
+    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  if (sellsNoTickets(tickets.ticketSale) && (tickets.ticketUrl !== null || prices.length > 0)) {
     throw new Error(`Event \`${slug}\` has a \`ticketUrl\` or \`prices\`, but \`ticketSale\` says no tickets are sold`);
   }
   return {
     slug,
     name,
-    start,
-    end,
-    timeUnknown,
-    location,
-    address: text(fields.address),
-    postalCode,
-    city: text(fields.city),
+    ...place,
+    shows,
     image,
     imageAlt: image !== null ? text(fields.imageAlt) : null,
     description,
     excerpt: firstParagraph(description),
-    ticketUrl,
-    ticketSale: ticketSale as TicketSale | null,
+    ...tickets,
     prices,
     facebookUrl: webAddress(fields.facebookUrl, 'facebookUrl', where),
   };
 }
 
+/** The first show of an event. */
+export function firstShow(event: Pick<EventType, 'shows'>): Show {
+  return event.shows[0];
+}
+
+/** The last show of an event, by start. */
+export function lastShow(event: Pick<EventType, 'shows'>): Show {
+  return event.shows[event.shows.length - 1];
+}
+
 /**
- * Stops the build if two events have the same start time and place, which most likely means the same event was
- * added twice in the CMS. Events without a time are left out, as their time is only a placeholder.
+ * Each show of an event as an event of its own, with the event's name, description and prices. A show that sells
+ * no tickets has no prices.
  */
-export function assertNoDuplicateEvents(events: EventType[]): void {
+export function eventShows<T extends Pick<EventType, 'shows' | 'prices'>>({
+  shows,
+  ...event
+}: T): (Omit<T, 'shows'> & Show)[] {
+  return shows.map((show) => ({ ...event, ...show, prices: sellsNoTickets(show.ticketSale) ? [] : event.prices }));
+}
+
+/** Whether all `shows` are at the same place, so it can be said once for all of them. */
+export function samePlace(shows: Place[]): boolean {
+  const key = (place: Place) => JSON.stringify(placeOf(place));
+  return shows.every((show) => key(show) === key(shows[0]));
+}
+
+/**
+ * Stops the build if two shows have the same start time and place, which most likely means the same event was
+ * added twice in the CMS. Shows without a time are left out, as their time is only a placeholder.
+ */
+export function assertNoDuplicateEvents(events: Pick<EventType, 'slug' | 'shows'>[]): void {
   const seen = new Map<string, string>();
   for (const event of events) {
-    if (event.timeUnknown) continue;
-    const key = `${event.start}|${event.location.trim().toLowerCase()}`;
-    const other = seen.get(key);
-    if (other !== undefined) {
-      throw new Error(
-        `Events \`${other}\` and \`${event.slug}\` have the same start and place. Delete one of them and link posts to the other.`,
-      );
+    for (const show of event.shows) {
+      if (show.timeUnknown) continue;
+      const key = `${show.start}|${show.location.trim().toLowerCase()}`;
+      const other = seen.get(key);
+      if (other !== undefined) {
+        throw new Error(
+          other === event.slug
+            ? `Event \`${event.slug}\` has two shows with the same start and place. Delete one of them.`
+            : `Events \`${other}\` and \`${event.slug}\` have shows with the same start and place. Delete one of them and link posts to the other.`,
+        );
+      }
+      seen.set(key, event.slug);
     }
-    seen.set(key, event.slug);
   }
 }
 
@@ -159,7 +260,7 @@ export function parseEventFiles(files: EventFile[]): Map<string, EventType> {
   const events = files
     .filter(({ name }) => /\.ya?ml$/.test(name))
     .map(({ name, text }) => parseEvent(name.replace(/\.ya?ml$/, ''), parse(text)))
-    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+    .sort(byFirstShow);
   assertNoDuplicateEvents(events);
   return new Map(events.map((event) => [event.slug, event]));
 }
@@ -195,80 +296,66 @@ export function postsByEvent(posts: { slug: string; date: string; events: EventT
   return result;
 }
 
+/** Orders events by the start of their first show. */
+function byFirstShow(a: Pick<EventType, 'shows'>, b: Pick<EventType, 'shows'>): number {
+  const [x, y] = [firstShow(a).start, firstShow(b).start];
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
 /**
- * When an event is over, in the site's time zone: its `end`, or midnight after the day it starts if it has no
- * end. Without a time yet, midnight after the day it ends (or starts, without an end), as the times are
- * placeholders.
+ * When a show is over, in the site's time zone: its `end`, or midnight after the day it starts if it has no end.
+ * Without a time yet, midnight after the day it ends (or starts, without an end), as the times are placeholders.
  */
-export function eventOver(event: Pick<EventType, 'start' | 'end' | 'timeUnknown'>): Date {
-  if (event.end !== null && !event.timeUnknown) return new Date(withTimeZoneOffset(event.end));
-  const nextDay = new Date(`${(event.end ?? event.start).slice(0, 10)}T00:00:00Z`);
+export function showOver(show: Pick<Show, 'start' | 'end' | 'timeUnknown'>): Date {
+  if (show.end !== null && !show.timeUnknown) return new Date(withTimeZoneOffset(show.end));
+  const nextDay = new Date(`${(show.end ?? show.start).slice(0, 10)}T00:00:00Z`);
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
   return new Date(withTimeZoneOffset(`${nextDay.toISOString().slice(0, 10)}T00:00`));
 }
 
-/** Splits events into those not over at `now`, soonest first, and those that are, newest first. */
-export function splitEvents<T extends Pick<EventType, 'start' | 'end' | 'timeUnknown'>>(
-  events: T[],
+/** When an event is over: when the last of its shows to finish is over. */
+export function eventOver(event: Pick<EventType, 'shows'>): Date {
+  return new Date(Math.max(...event.shows.map((show) => showOver(show).getTime())));
+}
+
+/** The shows of an event that aren't over at `now`, earliest first. */
+export function upcomingShows<T extends Pick<Show, 'start' | 'end' | 'timeUnknown'>>(
+  event: { shows: T[] },
   now: Date,
-): { upcoming: T[]; past: T[] } {
-  const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-  const upcoming = byStart.filter((event) => eventOver(event) > now);
-  const past = byStart.filter((event) => eventOver(event) <= now).reverse();
+): T[] {
+  return event.shows.filter((show) => showOver(show) > now);
+}
+
+/**
+ * Splits events into those with shows not over at `now`, by their next show, and those that are over, newest
+ * first by their last show.
+ */
+export function splitEvents<T extends Pick<EventType, 'shows'>>(events: T[], now: Date): { upcoming: T[]; past: T[] } {
+  const upcoming = events
+    .filter((event) => eventOver(event) > now)
+    .map((event) => ({ event, next: upcomingShows(event, now)[0].start }))
+    .sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : 0))
+    .map(({ event }) => event);
+  const past = events
+    .filter((event) => eventOver(event) <= now)
+    .sort((a, b) => (lastShow(a).start > lastShow(b).start ? -1 : lastShow(a).start < lastShow(b).start ? 1 : 0));
   return { upcoming, past };
 }
 
-/** How long after a show the next one can start and still belong to the same run. */
-const SHOW_RUN_MS = 7 * 24 * 60 * 60 * 1000;
-
-function startMs(event: Pick<EventType, 'start'>): number {
-  // Both are local times, so reading them as UTC gives the right difference.
-  return new Date(`${event.start}:00Z`).getTime();
+/**
+ * The place of the event `slug` among all `events` by their first show, past ones included, which picks its
+ * colour, so an event has the same colour everywhere. -1 when `slug` isn't among `events`.
+ */
+export function eventIndex(events: Pick<EventType, 'slug' | 'shows'>[], slug: string): number {
+  return [...events].sort(byFirstShow).findIndex((event) => event.slug === slug);
 }
 
 /**
- * Groups shows of the same event, so the events page can list them as one: events with the same name and place
- * (ignoring case and spaces at the ends), each starting at most a week after the one before. A yearly event with
- * the same name, like the open rehearsal, is its own group each year. The groups are ordered by their first
- * show, and the shows in each by start.
+ * The events a post links to, by their first show, each with its place among all `events`, for its colour.
  */
-export function groupShows<T extends Pick<EventType, 'name' | 'location' | 'start'>>(events: T[]): T[][] {
-  const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-  const groups: T[][] = [];
-  const open = new Map<string, T[]>();
-  for (const event of byStart) {
-    const key = `${event.name.trim().toLowerCase()}|${event.location.trim().toLowerCase()}`;
-    const group = open.get(key);
-    const previous = group?.[group.length - 1];
-    if (group !== undefined && previous !== undefined && startMs(event) - startMs(previous) <= SHOW_RUN_MS) {
-      group.push(event);
-    } else {
-      const created = [event];
-      groups.push(created);
-      open.set(key, created);
-    }
-  }
-  return groups;
-}
-
-/**
- * The place among all runs (see groupShows) of the run with the event `slug`, which picks its colour, so an event
- * has the same colour everywhere. -1 when `slug` isn't among `events`.
- */
-export function runIndex(events: Pick<EventType, 'slug' | 'name' | 'location' | 'start'>[], slug: string): number {
-  return groupShows(events).findIndex((shows) => shows.some((show) => show.slug === slug));
-}
-
-/**
- * The events a post links to, as runs (see groupShows) with their place among the runs of all `events`, for their
- * colour. Each run has only the shows the post links to, by start, and the runs are ordered by their first show.
- */
-export function postEventRuns<T extends Pick<EventType, 'slug' | 'name' | 'location' | 'start'>>(
-  linked: Pick<EventType, 'slug'>[],
-  events: T[],
-): { index: number; shows: T[] }[] {
-  const slugs = new Set(linked.map((event) => event.slug));
-  return groupShows(events)
-    .map((shows, index) => ({ index, shows: shows.filter((show) => slugs.has(show.slug)) }))
-    .filter((run) => run.shows.length > 0);
+export function postEventCards<T extends Pick<EventType, 'slug' | 'shows'>>(
+  linked: T[],
+  events: Pick<EventType, 'slug' | 'shows'>[],
+): { index: number; event: T }[] {
+  return [...linked].sort(byFirstShow).map((event) => ({ index: eventIndex(events, event.slug), event }));
 }
