@@ -12,7 +12,7 @@ export default function BookingPage() {
   return (
     <Layout>
       <ContentMeta
-        title={'Kontakt Oss'}
+        title={'Kontakt oss'}
         description={
           'Kontakt Lillestrøm Showkor om booking av koret til konserter og arrangementer, sponsing, medier eller andre henvendelser.'
         }

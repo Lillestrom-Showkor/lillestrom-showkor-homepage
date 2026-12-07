@@ -14,11 +14,11 @@ type Props = {
 
 const Layout = ({ children, className }: Props) => {
   return (
-    <section className={cn(className, style.layout)}>
+    <section className={style.layout}>
       <SkipLink />
       <Header className={style.header} />
       {/* tabIndex -1 lets the skip link move focus here, not just scroll. */}
-      <main id={MAIN_ID} tabIndex={-1} className={style.main}>
+      <main id={MAIN_ID} tabIndex={-1} className={cn(className, style.main)}>
         {children}
       </main>
       <Footer className={style.footer} />

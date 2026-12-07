@@ -41,7 +41,7 @@ const Footer: React.FunctionComponent<FooterProps> = ({ className }: FooterProps
           <span>
             {`${String.fromCodePoint(0x000a9)} `}
             <CopyrightYear />
-            {` - ${info.name}`}
+            {` – ${info.name}`}
           </span>
           <span>{`Org. nr.: ${groupDigits(info.orgNumber)}`}</span>
           <span>{`Vipps: ${groupDigits(info.vippsNumber)}`}</span>
