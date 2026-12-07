@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { type ComponentProps, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,7 +15,9 @@ describe.each([
   ['IndexLayout', IndexLayout],
 ])('%s', (_, Component) => {
   it("puts the page's class on <main>, not around the header and footer", () => {
-    const html = renderToStaticMarkup(createElement(Component, { className: 'page', children: 'content' }));
+    const html = renderToStaticMarkup(
+      createElement(Component, { className: 'page' } as ComponentProps<typeof Component>, 'content'),
+    );
     expect(html).toMatch(/<main[^>]*class="[^"]*\bpage\b/);
     expect(html).not.toMatch(/<section[^>]*class="[^"]*\bpage\b/);
   });
