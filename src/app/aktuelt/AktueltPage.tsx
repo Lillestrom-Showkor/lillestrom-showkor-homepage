@@ -25,7 +25,7 @@ export default async function AktueltPage({ page }: { page: number }) {
   const isFirstPage = page === 1;
   return (
     <Layout className={style.blog}>
-      <h1 className={style.heading}>
+      <h1>
         Aktuelt
         {!isFirstPage && <> – side {page}</>}
       </h1>

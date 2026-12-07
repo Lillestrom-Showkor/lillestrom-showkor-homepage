@@ -20,8 +20,6 @@
   }
 
   .title {
-    font-size: 1.5rem;
-
     a {
       text-decoration-line: none;
       color: colors.$text;
@@ -56,7 +54,6 @@
   }
 
   .excerpt {
-    font-size: 1.25rem;
     line-height: 1.25;
     @media screen and (min-width: constants.$mobileMaxWidth) {
       grid-area: excerpt;
