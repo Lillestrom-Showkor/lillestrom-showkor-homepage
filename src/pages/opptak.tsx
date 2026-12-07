@@ -13,6 +13,9 @@ import ContentMeta from 'src/components/ContentMeta';
 import { formatDate } from 'src/lib/date';
 import Alert, { AlertType } from 'src/components/Alert';
 
+/** The heading above the sign-up form, which the introduction links to. */
+const SIGNUP_ID = 'meld-interesse';
+
 export default function AboutPage() {
   return (
     <Layout>
@@ -27,9 +30,9 @@ export default function AboutPage() {
         <h1>Bli med i Lillestrøm Showkor!</h1>
         <p>Så hyggelig at du vurderer å bli en del av Lillestrøm Showkor!</p>
         <p>
-          Hvis du allerede vet at du ønsker å bli med, kan du registrere interessen din i skjemaet nederst på siden. Vil
-          du å vite litt mer om hvordan opptaket fungerer og hva du kan forvente som medlem, finner du informasjonen
-          nedenfor.
+          Hvis du allerede vet at du ønsker å bli med, kan du registrere interessen din i{' '}
+          <a href={`#${SIGNUP_ID}`}>skjemaet nederst på siden</a>. Vil du vite litt mer om hvordan opptaket fungerer og
+          hva du kan forvente som medlem, finner du informasjonen nedenfor.
         </p>
 
         <Image
@@ -88,7 +91,7 @@ export default function AboutPage() {
         </p>
         <p>Vi gleder oss til å bli kjent med deg!</p>
 
-        <h2>Meld interesse her:</h2>
+        <h2 id={SIGNUP_ID}>Meld interesse her:</h2>
         <ContactForm subject={'Innmelding Lillestrøm Showkor'} showPhoneEntry={true} id={'form'} />
       </article>
     </Layout>
