@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type EventType from 'src/interfaces/event';
-import { featuredUntil, lastFeaturedDay, revalidateSeconds, selectFeaturedPost } from './featured';
+import type EventType from 'src/types/event';
+import { featuredUntil, lastFeaturedDay, selectFeaturedPost } from './featured';
 
 type Candidate = { slug: string; date: string; expires: string | null; events: EventType[] };
 
@@ -102,55 +102,29 @@ describe('selectFeaturedPost', () => {
   it('picks the newest post that has not expired', () => {
     const older = post('2026-11-20');
     const newer = post('2026-12-01');
-    expect(selectFeaturedPost([older, newer], now)?.post).toBe(newer);
+    expect(selectFeaturedPost([older, newer], now)).toBe(newer);
   });
 
   it('skips a newer post that has expired', () => {
     const expiredNewer = post('2026-12-01', { expires: '2026-12-05' });
     const older = post('2026-11-20');
-    expect(selectFeaturedPost([expiredNewer, older], now)?.post).toBe(older);
+    expect(selectFeaturedPost([expiredNewer, older], now)).toBe(older);
   });
 
   it('keeps an older post whose event is still ahead', () => {
     const concert = post('2026-09-01', { events: [event('2026-12-20T18:00')] });
-    expect(selectFeaturedPost([concert], now)?.post).toBe(concert);
+    expect(selectFeaturedPost([concert], now)).toBe(concert);
   });
 
   it('features a post written after its concert', () => {
     const recap = post('2026-12-02', { events: [event('2026-12-01T18:00')] });
     const older = post('2026-11-20');
-    expect(selectFeaturedPost([older, recap], now)?.post).toBe(recap);
+    expect(selectFeaturedPost([older, recap], now)).toBe(recap);
   });
 
   it('still features the post on its last day', () => {
     const p = post('2026-11-01', { expires: '2026-12-06' });
-    expect(selectFeaturedPost([p], new Date('2026-12-06T22:59:00Z'))?.post).toBe(p);
+    expect(selectFeaturedPost([p], new Date('2026-12-06T22:59:00Z'))).toBe(p);
     expect(selectFeaturedPost([p], new Date('2026-12-06T23:00:00Z'))).toBeNull();
-  });
-
-  it('says when the featured post expires', () => {
-    const p = post('2026-11-01', { expires: '2026-12-10' });
-    expect(selectFeaturedPost([p], now)?.until.toISOString()).toBe('2026-12-10T23:00:00.000Z');
-  });
-});
-
-describe('revalidateSeconds', () => {
-  const now = new Date('2026-12-06T12:00:00Z');
-
-  it('does not revalidate without a featured post', () => {
-    expect(revalidateSeconds(null, now)).toBe(false);
-  });
-
-  it('revalidates when the featured post expires', () => {
-    expect(revalidateSeconds(new Date('2026-12-06T15:00:00Z'), now)).toBe(3 * 60 * 60);
-  });
-
-  it('revalidates at least once a day', () => {
-    expect(revalidateSeconds(new Date('2026-12-20T00:00:00Z'), now)).toBe(24 * 60 * 60);
-  });
-
-  it('waits at least a minute', () => {
-    expect(revalidateSeconds(new Date('2026-12-06T12:00:10Z'), now)).toBe(60);
-    expect(revalidateSeconds(new Date('2026-12-06T11:00:00Z'), now)).toBe(60);
   });
 });

@@ -1,23 +1,22 @@
-import React from 'react';
 import Image from 'next/image';
 
-import Layout from 'src/components/DefaultLayout';
-import style from 'src/styles/pages/contact.module.scss';
+import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
+import { pageMetadata } from 'src/lib/metadata';
 
 import oppdragImg from 'public/images/gruppebilde.jpg';
-import ContentMeta from 'src/components/ContentMeta';
+import style from 'src/styles/pages/contact.module.scss';
 
-export default function BookingPage() {
+export const metadata = pageMetadata({
+  title: 'Kontakt oss',
+  description:
+    'Kontakt Lillestrøm Showkor om booking av koret til konserter og arrangementer, sponsing, medier eller andre henvendelser.',
+  path: '/kontakt',
+});
+
+export default function ContactPage() {
   return (
     <Layout>
-      <ContentMeta
-        title={'Kontakt oss'}
-        description={
-          'Kontakt Lillestrøm Showkor om booking av koret til konserter og arrangementer, sponsing, medier eller andre henvendelser.'
-        }
-        path={'/kontakt'}
-      />
       <article className={style.contact}>
         <h1>Kontakt Lillestrøm Showkor</h1>
         <Image

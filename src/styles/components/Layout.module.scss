@@ -13,11 +13,6 @@
     padding: 0 constants.$pagePadding;
   }
 
-  .nav {
-    flex: 0 0 auto;
-    align-self: stretch;
-  }
-
   main {
     flex: 1 1 auto;
     position: relative;
@@ -38,5 +33,23 @@
     flex: 0 0 auto;
     margin-top: 1rem;
     align-self: stretch;
+  }
+
+  // The page's sections set their own padding and width (see IndexSection.module.scss).
+  &.fullWidth {
+    main {
+      margin-top: 0;
+      padding: 0;
+
+      @media screen and (min-width: constants.$maxWidthBreakpoint) {
+        padding: 0;
+        max-width: none;
+      }
+    }
+
+    .footer {
+      margin-top: 0;
+      padding: 1rem;
+    }
   }
 }

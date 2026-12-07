@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type EventType from 'src/interfaces/event';
+import type EventType from 'src/types/event';
 import { eventPageJsonLd, eventsPageJsonLd, postJsonLd } from './structuredData';
 
 const event: EventType = {

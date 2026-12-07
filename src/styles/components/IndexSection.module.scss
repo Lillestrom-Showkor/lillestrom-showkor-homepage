@@ -1,40 +1,5 @@
 @use 'src/styles/abstracts/_constants' as constants;
 
-.layout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100%;
-  min-width: 20rem;
-
-  .header {
-    flex: 0 0 auto;
-    align-self: stretch;
-    padding: 0 constants.$pagePadding;
-  }
-
-  .nav {
-    flex: 0 0 auto;
-    align-self: stretch;
-  }
-
-  main {
-    flex: 1 1 auto;
-    position: relative;
-    overflow-wrap: break-word;
-
-    width: 100%;
-    transition-property: padding;
-    transition-duration: 200ms;
-  }
-
-  .footer {
-    flex: 0 0 auto;
-    padding: 1rem;
-    align-self: stretch;
-  }
-}
-
 .layoutSection {
   width: 100%;
 

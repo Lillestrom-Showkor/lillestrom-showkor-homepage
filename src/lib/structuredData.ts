@@ -1,6 +1,6 @@
 import info from 'data/info.json';
-import type EventType from 'src/interfaces/event';
-import type PostType from 'src/interfaces/post';
+import type EventType from 'src/types/event';
+import type PostType from 'src/types/post';
 
 // schema.org data for search engines. Test changes with https://search.google.com/test/rich-results.
 // The facts about the choir come from data/info.json.

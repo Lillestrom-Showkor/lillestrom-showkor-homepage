@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
-import { type default as EventType, type TicketPrice, type TicketSale, ticketSales } from 'src/interfaces/event';
+import { type default as EventType, type TicketPrice, type TicketSale, ticketSales } from 'src/types/event';
 import { withTimeZoneOffset } from './structuredData';
 
 const eventsDirectory = join(process.cwd(), 'data/events');
@@ -188,21 +188,15 @@ export function eventOver(event: Pick<EventType, 'start' | 'end' | 'timeUnknown'
   return new Date(withTimeZoneOffset(`${nextDay.toISOString().slice(0, 10)}T00:00`));
 }
 
-/**
- * Splits events into those not over at `now`, soonest first, and those that are, newest first. `nextChange`
- * is when the first upcoming event is over and moves to the past, or null if none are upcoming.
- */
+/** Splits events into those not over at `now`, soonest first, and those that are, newest first. */
 export function splitEvents<T extends Pick<EventType, 'start' | 'end' | 'timeUnknown'>>(
   events: T[],
   now: Date,
-): { upcoming: T[]; past: T[]; nextChange: Date | null } {
+): { upcoming: T[]; past: T[] } {
   const byStart = [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   const upcoming = byStart.filter((event) => eventOver(event) > now);
   const past = byStart.filter((event) => eventOver(event) <= now).reverse();
-  const nextChange = upcoming
-    .map(eventOver)
-    .reduce<Date | null>((first, over) => (first === null || over < first ? over : first), null);
-  return { upcoming, past, nextChange };
+  return { upcoming, past };
 }
 
 /** How long after a show the next one can start and still belong to the same run. */

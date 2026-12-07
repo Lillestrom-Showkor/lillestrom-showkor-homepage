@@ -3,7 +3,7 @@
  */
 const nextConfig = {
   // Since Next 16.5, loading @formspree/react as an external package gives it a
-  // different React instance than the page, and prerendering /join and /contact
+  // different React instance than the page, and prerendering /opptak and /kontakt
   // fails with "Cannot read properties of null (reading 'useState')".
   // Bundling it makes it share the page's React.
   transpilePackages: ['@formspree/react'],
@@ -15,12 +15,13 @@ const nextConfig = {
       'process.env.BUILD_YEAR': String(new Date().getFullYear()),
     },
   },
-  // The main page is generated again on the server when its featured post expires (ISR), and the events page
-  // when an event is over. They then read the posts, events and images' sizes from disk. Make sure those files
+  // The main page, the events page and each event's page are generated again on the server once a day (ISR, see
+  // `revalidate` in them). They then read the posts, events and images' sizes from disk. Make sure those files
   // are deployed with them.
   outputFileTracingIncludes: {
     '/': ['./data/posts/**/*', './data/events/**/*', './public/images/**/*'],
     '/arrangementer': ['./data/posts/**/*', './data/events/**/*', './public/images/**/*'],
+    '/arrangementer/\\[slug\\]': ['./data/posts/**/*', './data/events/**/*', './public/images/**/*'],
   },
   // The pages moved to Norwegian addresses in December 2026. Keep these so old links and search results work.
   async redirects() {

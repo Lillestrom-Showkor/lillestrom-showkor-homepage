@@ -3,7 +3,7 @@ import os from 'os';
 import { join } from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type EventType from 'src/interfaces/event';
+import type EventType from 'src/types/event';
 import { getPostSlugs, getPostBySlug } from './api';
 import {
   assertNoDuplicateEvents,
@@ -344,15 +344,6 @@ describe('splitEvents', () => {
   it('keeps an event without an end upcoming for the rest of its day', () => {
     expect(splitEvents([middle], new Date('2026-12-09T23:59:00+01:00')).upcoming).toEqual([middle]);
     expect(splitEvents([middle], new Date('2026-12-10T00:00:00+01:00')).past).toEqual([middle]);
-  });
-
-  it('gives when the first upcoming event is over as the next change', () => {
-    const { nextChange } = splitEvents([late, middle, early], new Date('2026-12-05T12:00:00+01:00'));
-    expect(nextChange).toEqual(new Date('2026-12-10T00:00:00+01:00'));
-  });
-
-  it('has no next change without upcoming events', () => {
-    expect(splitEvents([early], new Date('2027-01-01T00:00:00+01:00')).nextChange).toBeNull();
   });
 });
 

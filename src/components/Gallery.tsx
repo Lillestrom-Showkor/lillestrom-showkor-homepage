@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
