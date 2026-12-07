@@ -160,7 +160,7 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
             width={imageSize.width}
             height={imageSize.height}
             alt={event.imageAlt ?? event.name}
-            // Full width of the card on phones, then about 40% of the content column (see page.module.scss).
+            // Full width of the card on phones, then about 40% of the content column (see src/app/arrangementer/[slug]/page.module.scss).
             sizes={'(min-width: 68rem) 26rem, (min-width: 48rem) 40vw, 100vw'}
             loading="eager"
             fetchPriority="high"
