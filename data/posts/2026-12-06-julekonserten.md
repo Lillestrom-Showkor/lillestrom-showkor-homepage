@@ -12,7 +12,7 @@ expires: ''
 
 Fredag 4.desember kunne et tresifret antall besøkende høre Lillestrøm Showkor sette julestemningen på plass i Skårer Kirke. Her er noen av bildene som ble tatt av fotografen vår under konserten. De er komprimert for deling på nett, så kvaliteten er dessverre dårligere enn originalene.
 
-Bildene er tatt av fotograf Ole-Martin Løvåsen. Følg ham gjerne på Instagram ([@omblinkskudd](https://www.instagram.com/omblinkskudd)).
+Bildene er tatt av fotograf Ole-Martin Løvåsen. Følg ham gjerne på Instagram ([@lovasenfoto](https://www.instagram.com/lovasenfoto)).
 
 :::galleri
 ![Hele koret på podiet med dirigenten foran og band og flygel til venstre](julekonsert_1.jpg)
