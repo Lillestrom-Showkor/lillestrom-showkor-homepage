@@ -7,8 +7,6 @@ import { unified } from 'unified';
 import { type default as EventType, type TicketPrice, type TicketSale, ticketSales } from 'src/types/event';
 import { withTimeZoneOffset } from './structuredData';
 
-const eventsDirectory = join(process.cwd(), 'data/events');
-
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 // An unquoted time in YAML may be read as a Date. The CMS writes an empty string when a field is cleared.
@@ -140,14 +138,35 @@ export function assertNoDuplicateEvents(events: EventType[]): void {
   }
 }
 
-/** All events in data/events/, keyed by slug, oldest first. */
-export function getAllEvents(directory = eventsDirectory): Map<string, EventType> {
-  const files = fs.existsSync(directory) ? fs.readdirSync(directory).filter((file) => /\.ya?ml$/.test(file)) : [];
+/** An event file: its name, like `2026-12-04-1900-julekonsert.yml`, and its text. */
+export type EventFile = { name: string; text: string };
+
+/**
+ * The files in data/events/. Each path is written out from `process.cwd()` and the folder's name, so the build
+ * can tell which files the server needs: with a path it can't follow, it copies the whole project into every page
+ * that reads events.
+ */
+function readEventFiles(): EventFile[] {
+  if (!fs.existsSync(join(process.cwd(), 'data', 'events'))) return [];
+  return fs.readdirSync(join(process.cwd(), 'data', 'events')).map((name) => ({
+    name,
+    text: fs.readFileSync(join(process.cwd(), 'data', 'events', name), 'utf8'),
+  }));
+}
+
+/** The events in `files`, keyed by slug, the file's name without `.yml`, oldest first. Other files are skipped. */
+export function parseEventFiles(files: EventFile[]): Map<string, EventType> {
   const events = files
-    .map((file) => parseEvent(file.replace(/\.ya?ml$/, ''), parse(fs.readFileSync(join(directory, file), 'utf8'))))
+    .filter(({ name }) => /\.ya?ml$/.test(name))
+    .map(({ name, text }) => parseEvent(name.replace(/\.ya?ml$/, ''), parse(text)))
     .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   assertNoDuplicateEvents(events);
   return new Map(events.map((event) => [event.slug, event]));
+}
+
+/** All events in data/events/, keyed by slug, oldest first. */
+export function getAllEvents(): Map<string, EventType> {
+  return parseEventFiles(readEventFiles());
 }
 
 /** The events a post links to in its `events` field, a list of event slugs. */

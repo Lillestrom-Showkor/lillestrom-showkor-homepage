@@ -9,11 +9,11 @@ import heroImg from 'public/images/cover_julekonsert_2026.jpg';
 import bookingImg from 'public/images/connect-white-winter-hymnal.jpg';
 import joinImg from 'public/images/korsang-farger.jpg';
 
-import style from 'src/styles/pages/index.module.scss';
+import style from './page.module.scss';
 import JsonLd from 'src/components/JsonLd';
 import { eventFlower } from 'src/components/EventArt';
 import { getAllPosts } from 'src/lib/api';
-import { formatEventTime } from 'src/lib/date';
+import { eventDateTime, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { getAllEvents, runIndex } from 'src/lib/events';
 import { selectFeaturedPost } from 'src/lib/featured';
@@ -67,11 +67,6 @@ function alternating<K extends string>(keys: (K | false)[]): Record<K, { imageLe
   ) as Record<K, { imageLeft: boolean; tint: string }>;
 }
 
-/** The `dateTime` of an event's start: only the date when the time isn't set. */
-function timeAttribute(event: Pick<EventType, 'start' | 'timeUnknown'>): string {
-  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
-}
-
 function FeaturedEventSection({
   id,
   featured: { event, over, others, post, image, index },
@@ -98,7 +93,7 @@ function FeaturedEventSection({
       title={<Link href={eventPath(event)}>{event.name}</Link>}
     >
       <p className={style.when}>
-        <time dateTime={timeAttribute(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>
+        <time dateTime={eventDateTime(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>
       </p>
       <p className={style.where}>{formatPlace(event)}</p>
       {over && <p className={style.thanks}>Takk til alle som kom!</p>}

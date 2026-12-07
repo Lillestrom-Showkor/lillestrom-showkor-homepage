@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import EventArt from 'src/components/EventArt';
 import type EventType from 'src/types/event';
-import { formatEventTime } from 'src/lib/date';
+import { eventDateTime, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { eventPath } from 'src/lib/structuredData';
 
@@ -16,11 +16,6 @@ export type PostEventShow = Pick<
 
 /** The shows of one event that a post links to, and the event's place among all runs, for its colour. */
 export type PostEventRun = { index: number; shows: PostEventShow[] };
-
-/** The `dateTime` of an event's start: only the date when the time isn't set. */
-function timeAttribute(event: Pick<EventType, 'start' | 'timeUnknown'>): string {
-  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
-}
 
 /** A small card for each event a post links to, with its name, time and place, linking to the event's page. */
 const PostEvents = ({ runs }: { runs: PostEventRun[] }) => {
@@ -41,7 +36,7 @@ const PostEvents = ({ runs }: { runs: PostEventRun[] }) => {
                 </p>
                 {shows.length === 1 ? (
                   <p className={style.when}>
-                    <time dateTime={timeAttribute(first)}>
+                    <time dateTime={eventDateTime(first)}>
                       {formatEventTime(first.start, first.end, first.timeUnknown)}
                     </time>
                   </p>
@@ -50,7 +45,7 @@ const PostEvents = ({ runs }: { runs: PostEventRun[] }) => {
                     {shows.map((show) => (
                       <li key={show.slug} className={style.when}>
                         <Link href={eventPath(show)} className={style.showLink}>
-                          <time dateTime={timeAttribute(show)}>
+                          <time dateTime={eventDateTime(show)}>
                             {formatEventTime(show.start, show.end, show.timeUnknown)}
                           </time>
                         </Link>

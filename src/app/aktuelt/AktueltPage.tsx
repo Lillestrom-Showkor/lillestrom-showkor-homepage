@@ -6,7 +6,7 @@ import { getAllPosts } from 'src/lib/api';
 import { pageMetadata } from 'src/lib/metadata';
 import { aktueltPagePath, pageCount, postsOnPage } from 'src/lib/pagination';
 
-import style from 'src/styles/pages/blog.module.scss';
+import style from './AktueltPage.module.scss';
 
 /** The title, description and address of page `page` of /aktuelt, counted from 1. */
 export function aktueltMetadata(page: number) {

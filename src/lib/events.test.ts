@@ -1,7 +1,5 @@
 import fs from 'fs';
-import os from 'os';
-import { join } from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type EventType from 'src/types/event';
 import { getPostSlugs, getPostBySlug } from './api';
@@ -9,6 +7,7 @@ import {
   assertNoDuplicateEvents,
   eventOver,
   getAllEvents,
+  parseEventFiles,
   groupShows,
   parseEvent,
   postEventRuns,
@@ -216,23 +215,27 @@ describe('assertNoDuplicateEvents', () => {
   });
 });
 
-describe('getAllEvents', () => {
-  let directory: string | null = null;
-  afterEach(() => {
-    if (directory) fs.rmSync(directory, { recursive: true, force: true });
-    directory = null;
-  });
-
+describe('parseEventFiles', () => {
   it('reads the YAML files, oldest first, keyed by file name', () => {
-    directory = fs.mkdtempSync(join(os.tmpdir(), 'events-'));
-    fs.writeFileSync(join(directory, '2026-12-09-b.yml'), "name: 'B'\nstart: '2026-12-09T18:00'\nlocation: 'Torvet'\n");
-    fs.writeFileSync(join(directory, '2026-12-01-a.yml'), "name: 'A'\nstart: '2026-12-01T18:00'\nlocation: 'Kirken'\n");
-    fs.writeFileSync(join(directory, 'README.txt'), 'not an event');
-    expect([...getAllEvents(directory).keys()]).toEqual(['2026-12-01-a', '2026-12-09-b']);
+    const events = parseEventFiles([
+      { name: '2026-12-09-b.yml', text: "name: 'B'\nstart: '2026-12-09T18:00'\nlocation: 'Torvet'\n" },
+      { name: '2026-12-01-a.yml', text: "name: 'A'\nstart: '2026-12-01T18:00'\nlocation: 'Kirken'\n" },
+      { name: 'README.txt', text: 'not an event' },
+    ]);
+    expect([...events.keys()]).toEqual(['2026-12-01-a', '2026-12-09-b']);
+  });
+});
+
+describe('getAllEvents', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('reads the events in data/events/', () => {
+    expect(getAllEvents().size).toBeGreaterThan(0);
   });
 
   it('is empty without the folder', () => {
-    expect(getAllEvents(join(os.tmpdir(), 'no-such-events-folder')).size).toBe(0);
+    vi.spyOn(fs, 'existsSync').mockReturnValue(false);
+    expect(getAllEvents().size).toBe(0);
   });
 });
 

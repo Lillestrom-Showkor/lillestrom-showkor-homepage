@@ -5,6 +5,53 @@ import parseMarkdown, { parseEventDescription } from './markdown';
 
 const postWith = (frontmatter: string) => `---\ntitle: 'Test'\ndate: '2026-12-01'\n${frontmatter}\n---\n\nTekst.\n`;
 
+/** A post with exactly this frontmatter, without the title and date `postWith` adds. */
+const postWithOnly = (frontmatter: string) => `---\n${frontmatter}\n---\n\nTekst.\n`;
+
+// A mistake in a post's frontmatter stops the build with a message that says which post and field, rather than
+// putting «undefined» on the page or sorting the post in the wrong place.
+describe('frontmatter', () => {
+  it('reads the title and date', async () => {
+    const post = await parseMarkdown('test', postWith(''));
+    expect([post.title, post.date]).toEqual(['Test', '2026-12-01']);
+  });
+
+  it('stops on a post without frontmatter', async () => {
+    await expect(parseMarkdown('test', 'Bare tekst.\n')).rejects.toThrow('`title` in post `test`');
+  });
+
+  it.each([
+    ['missing', "date: '2026-12-01'"],
+    ['empty', "title: ''\ndate: '2026-12-01'"],
+    ['not text', "title: 12\ndate: '2026-12-01'"],
+  ])('stops on a title that is %s', async (_, frontmatter) => {
+    await expect(parseMarkdown('test', postWithOnly(frontmatter))).rejects.toThrow('`title` in post `test`');
+  });
+
+  it.each([
+    ['missing', "title: 'Test'"],
+    ['not a date', "title: 'Test'\ndate: 'i går'"],
+    ['a date and time', "title: 'Test'\ndate: '2026-12-01T18:00'"],
+  ])('stops on a date that is %s', async (_, frontmatter) => {
+    await expect(parseMarkdown('test', postWithOnly(frontmatter))).rejects.toThrow('`date` in post `test`');
+  });
+
+  it('reads an unquoted date', async () => {
+    expect((await parseMarkdown('test', postWithOnly("title: 'Test'\ndate: 2026-12-01"))).date).toBe('2026-12-01');
+  });
+
+  it('stops on an image or image text that is not text', async () => {
+    await expect(parseMarkdown('test', postWith('image: 12'))).rejects.toThrow('`image` in post `test`');
+    await expect(
+      parseMarkdown('test', postWith("image: 'https://example.com/a.jpg'\nimageAlt: [a, b]")),
+    ).rejects.toThrow('`imageAlt` in post `test`');
+  });
+
+  it('has no picture at the top when `image` is empty, as the CMS writes a cleared image', async () => {
+    expect((await parseMarkdown('test', postWith("image: ''"))).headerImage).toBeNull();
+  });
+});
+
 describe('expires', () => {
   it('is null when missing', async () => {
     expect((await parseMarkdown('test', postWith(''))).expires).toBeNull();

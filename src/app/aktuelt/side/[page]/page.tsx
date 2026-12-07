@@ -1,4 +1,4 @@
-import AktueltPage, { aktueltMetadata } from 'src/components/AktueltPage';
+import AktueltPage, { aktueltMetadata } from '../../AktueltPage';
 import { getPostSlugs } from 'src/lib/api';
 import { pageCount } from 'src/lib/pagination';
 

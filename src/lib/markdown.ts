@@ -67,8 +67,8 @@ export default async function parseMarkdown(
   const file = new VFile(markdown);
   const content = withoutPositions(await processor.run(processor.parse(file), file));
 
-  const meta = file.data.matter as any;
-  const headerImage = meta.image ? resolveImageSrc(slug, meta.image) : null;
+  const meta = parseFrontmatter(slug, file.data.matter);
+  const headerImage = meta.image !== null ? resolveImageSrc(slug, meta.image) : null;
   const bodyImages = file.data.images ?? [];
   if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE))) {
     throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE}\` in data/info.json not found in public/`);
@@ -82,7 +82,7 @@ export default async function parseMarkdown(
     image,
     imageSize: isLocalImage(image) ? await localImageSize(image) : null,
     headerImage,
-    imageAlt: headerImage && meta.imageAlt ? meta.imageAlt : null,
+    imageAlt: headerImage !== null ? meta.imageAlt : null,
     excerpt: file.data.excerpt ?? '',
     events: resolvePostEvents(slug, meta.events, events),
     expires: parseExpires(slug, meta.expires),
@@ -90,14 +90,46 @@ export default async function parseMarkdown(
   };
 }
 
-function parseExpires(slug: string, expires: unknown): string | null {
-  // An unquoted date in YAML is read as a Date. The CMS writes an empty string when the field is cleared.
-  const day = expires instanceof Date ? expires.toISOString().slice(0, 10) : expires;
+/** A day, `YYYY-MM-DD`, from frontmatter; null when empty, as the CMS writes a cleared date. */
+function parseDay(slug: string, field: string, value: unknown): string | null {
+  // An unquoted date may be read as a Date, depending on the YAML parser's settings.
+  const day = value instanceof Date ? value.toISOString().slice(0, 10) : value;
   if (day == null || day === '') return null;
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-    throw new Error(`\`expires\` in post \`${slug}\` must be a date like 2026-12-01`);
+    throw new Error(`\`${field}\` in post \`${slug}\` must be a date like 2026-12-01`);
   }
   return day;
+}
+
+function parseExpires(slug: string, expires: unknown): string | null {
+  return parseDay(slug, 'expires', expires);
+}
+
+/** Text from frontmatter, or null when missing or empty, as the CMS writes a cleared field. */
+function optionalText(slug: string, field: string, value: unknown): string | null {
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string') throw new Error(`\`${field}\` in post \`${slug}\` must be text`);
+  return value;
+}
+
+/**
+ * The checked fields of a post's frontmatter, so a mistake stops the build with the post and field named, rather
+ * than putting «undefined» on the page. `events` and `expires` are checked where they're read.
+ */
+function parseFrontmatter(slug: string, matter: unknown) {
+  const fields: Record<string, unknown> = typeof matter === 'object' && matter !== null ? { ...matter } : {};
+  const title = optionalText(slug, 'title', fields.title);
+  if (title === null || title.trim() === '') throw new Error(`\`title\` in post \`${slug}\` is missing`);
+  const date = parseDay(slug, 'date', fields.date);
+  if (date === null) throw new Error(`\`date\` in post \`${slug}\` is missing`);
+  return {
+    title,
+    date,
+    image: optionalText(slug, 'image', fields.image),
+    imageAlt: optionalText(slug, 'imageAlt', fields.imageAlt),
+    events: fields.events,
+    expires: fields.expires,
+  };
 }
 
 export function resolveImageSrc(slug: string, src: string): string {

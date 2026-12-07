@@ -5,7 +5,7 @@ import ContactForm from 'src/components/ContactForm';
 import { pageMetadata } from 'src/lib/metadata';
 
 import korsangImg from 'public/images/korsang-farger.jpg';
-import style from 'src/styles/pages/join.module.scss';
+import style from './page.module.scss';
 
 /** The heading above the sign-up form, which the introduction links to. */
 const SIGNUP_ID = 'meld-interesse';

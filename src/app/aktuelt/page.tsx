@@ -1,4 +1,4 @@
-import AktueltPage, { aktueltMetadata } from 'src/components/AktueltPage';
+import AktueltPage, { aktueltMetadata } from './AktueltPage';
 
 export const metadata = aktueltMetadata(1);
 

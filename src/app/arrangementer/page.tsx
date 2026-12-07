@@ -8,14 +8,14 @@ import EventArt from 'src/components/EventArt';
 import NewTabLink from 'src/components/NewTabLink';
 import type EventType from 'src/types/event';
 import { getAllEventsWithPosts } from 'src/lib/api';
-import { formatDate, formatEventTime } from 'src/lib/date';
+import { eventDateTime, formatDate, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { groupShows, splitEvents } from 'src/lib/events';
 import { pageMetadata } from 'src/lib/metadata';
 import { ticketSummary } from 'src/lib/tickets';
 import { type EventPost, eventPath, eventsPageJsonLd } from 'src/lib/structuredData';
 
-import style from 'src/styles/pages/events.module.scss';
+import style from './page.module.scss';
 
 /**
  * An upcoming event with the newest post that links to it, for its search engine data. Without the description,
@@ -37,11 +37,6 @@ export const metadata = pageMetadata({
   description: 'Konserter, åpne øvelser og andre arrangementer med Lillestrøm Showkor.',
   path: '/arrangementer',
 });
-
-/** The `dateTime` of an event's start: only the date when the time isn't set. */
-function timeAttribute(event: Pick<EventType, 'start' | 'timeUnknown'>): string {
-  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
-}
 
 /** How many past events the page lists. */
 const PAST_EVENTS_SHOWN = 10;
@@ -94,7 +89,7 @@ export default async function EventsPage() {
                   </h3>
                   {shows.length === 1 ? (
                     <p className={style.when}>
-                      <time dateTime={timeAttribute(first)}>
+                      <time dateTime={eventDateTime(first)}>
                         {formatEventTime(first.start, first.end, first.timeUnknown)}
                       </time>
                     </p>
@@ -102,7 +97,7 @@ export default async function EventsPage() {
                     <ul className={style.shows} aria-label={'Forestillinger'}>
                       {shows.map((show) => (
                         <li key={show.slug} className={style.when}>
-                          <time dateTime={timeAttribute(show)}>
+                          <time dateTime={eventDateTime(show)}>
                             {formatEventTime(show.start, show.end, show.timeUnknown)}
                           </time>
                         </li>
