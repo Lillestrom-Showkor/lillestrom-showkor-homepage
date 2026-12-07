@@ -4,12 +4,11 @@ import Link from 'next/link';
 import info from 'data/info.json';
 import Layout from 'src/components/Layout';
 import JsonLd from 'src/components/JsonLd';
-import EventArt from 'src/components/EventArt';
+import EventCard from 'src/components/EventCard';
 import NewTabLink from 'src/components/NewTabLink';
 import type EventType from 'src/types/event';
 import { getAllEventsWithPosts } from 'src/lib/api';
-import { eventDateTime, formatDate, formatEventTime } from 'src/lib/date';
-import { formatPlace } from 'src/lib/eventPlace';
+import { formatDate } from 'src/lib/date';
 import { groupShows, splitEvents } from 'src/lib/events';
 import { pageMetadata } from 'src/lib/metadata';
 import { ticketSummary } from 'src/lib/tickets';
@@ -77,39 +76,11 @@ export default async function EventsPage() {
       <h2>Kommende arrangementer</h2>
       {upcoming.length > 0 ? (
         <ul className={style.upcoming}>
-          {upcoming.map(({ index, shows }) => {
-            const [first] = shows;
-            const tickets = ticketSummary(first);
-            return (
-              <li key={first.slug} className={style.event}>
-                <EventArt index={index} className={style.art} />
-                <div className={style.details}>
-                  <h3>
-                    <Link href={eventPath(first)}>{first.name}</Link>
-                  </h3>
-                  {shows.length === 1 ? (
-                    <p className={style.when}>
-                      <time dateTime={eventDateTime(first)}>
-                        {formatEventTime(first.start, first.end, first.timeUnknown)}
-                      </time>
-                    </p>
-                  ) : (
-                    <ul className={style.shows} aria-label={'Forestillinger'}>
-                      {shows.map((show) => (
-                        <li key={show.slug} className={style.when}>
-                          <time dateTime={eventDateTime(show)}>
-                            {formatEventTime(show.start, show.end, show.timeUnknown)}
-                          </time>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className={style.where}>{formatPlace(first)}</p>
-                  {tickets !== null && <p className={style.tickets}>{tickets}</p>}
-                </div>
-              </li>
-            );
-          })}
+          {upcoming.map(({ index, shows }) => (
+            <li key={shows[0].slug}>
+              <EventCard index={index} shows={shows} size="large" nameAs="h3" tickets={ticketSummary(shows[0])} />
+            </li>
+          ))}
         </ul>
       ) : (
         <p className={style.empty}>
