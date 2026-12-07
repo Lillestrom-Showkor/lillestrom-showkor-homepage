@@ -3,22 +3,24 @@ import cn from 'classnames';
 
 import EventArt from 'src/components/EventArt';
 import type EventType from 'src/types/event';
-import { eventDateTime, formatEventTime } from 'src/lib/date';
-import { formatPlace } from 'src/lib/eventPlace';
+import type { Show } from 'src/types/event';
+import { eventDateTime, formatEventTime, formatShowsSummary } from 'src/lib/date';
+import { formatPlaces } from 'src/lib/eventPlace';
 import { eventPath } from 'src/lib/structuredData';
 
 import style from 'src/styles/components/EventCard.module.scss';
 
 /** What a card shows of one show of an event. */
 export type EventCardShow = Pick<
-  EventType,
-  'slug' | 'name' | 'start' | 'end' | 'timeUnknown' | 'location' | 'address' | 'postalCode' | 'city'
+  Show,
+  'start' | 'end' | 'timeUnknown' | 'location' | 'address' | 'postalCode' | 'city'
 >;
 
 type Props = {
-  /** The event's place among all runs of shows, for its colour (see EventArt). */
+  /** The event's place among all events, for its colour (see EventArt). */
   index: number;
-  /** The shows of the event, soonest first. The first one gives the name and the place. */
+  event: Pick<EventType, 'slug' | 'name'>;
+  /** The shows to sum up, earliest first: on the events page only the upcoming ones. */
   shows: EventCardShow[];
   /** Small under a post's header image, large where the events are the page's content. */
   size: 'small' | 'large';
@@ -29,36 +31,29 @@ type Props = {
 };
 
 /**
- * A card for an event, with its flower, name, time and place. The whole card links to the event's page, and each
- * show of a run links to its own.
+ * A card for an event, with its flower, name, when its shows are and where. Several shows are summed up on one
+ * line, like «3 forestillinger fra 5. desember 2026 til 16. januar 2027», and the event's page lists them. The whole
+ * card links to the event's page.
  */
-const EventCard = ({ index, shows, size, nameAs: Name, tickets = null }: Props) => {
+const EventCard = ({ index, event, shows, size, nameAs: Name, tickets = null }: Props) => {
   const [first] = shows;
   return (
     <div className={cn(style.card, style[size])}>
       <EventArt index={index} className={style.art} />
       <div>
         <Name className={style.name}>
-          <Link href={eventPath(first)} className={style.cardLink}>
-            {first.name}
+          <Link href={eventPath(event)} className={style.cardLink}>
+            {event.name}
           </Link>
         </Name>
-        {shows.length === 1 ? (
-          <p className={style.when}>
+        <p className={style.when}>
+          {shows.length === 1 ? (
             <time dateTime={eventDateTime(first)}>{formatEventTime(first.start, first.end, first.timeUnknown)}</time>
-          </p>
-        ) : (
-          <ul className={style.shows} aria-label={'Forestillinger'}>
-            {shows.map((show) => (
-              <li key={show.slug} className={style.when}>
-                <Link href={eventPath(show)} className={style.showLink}>
-                  <time dateTime={eventDateTime(show)}>{formatEventTime(show.start, show.end, show.timeUnknown)}</time>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className={style.where}>{formatPlace(first)}</p>
+          ) : (
+            formatShowsSummary(shows)
+          )}
+        </p>
+        <p className={style.where}>{formatPlaces(shows)}</p>
         {tickets !== null && <p className={style.tickets}>{tickets}</p>}
       </div>
     </div>

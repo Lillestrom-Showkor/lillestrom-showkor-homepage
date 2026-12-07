@@ -4,7 +4,7 @@ import cn from 'classnames';
 import type { Root } from 'hast';
 
 import PostContent from 'src/components/PostContent';
-import PostEvents, { type PostEventRun } from 'src/components/PostEvents';
+import PostEvents, { type PostEventCard } from 'src/components/PostEvents';
 import { formatDate } from 'src/lib/date';
 
 import style from 'src/styles/components/Post.module.scss';
@@ -19,10 +19,10 @@ type PostProps = {
   date: string;
   content: Root;
   /** The events the post links to, shown as small cards before the text. */
-  eventRuns: PostEventRun[];
+  events: PostEventCard[];
 };
 
-const Post = ({ title, image, imageAlt, imageSize, date, content, eventRuns }: PostProps) => {
+const Post = ({ title, image, imageAlt, imageSize, date, content, events }: PostProps) => {
   return (
     <article className={style.post}>
       <h1>{title}</h1>
@@ -44,7 +44,7 @@ const Post = ({ title, image, imageAlt, imageSize, date, content, eventRuns }: P
           fetchPriority="high"
         />
       )}
-      <PostEvents runs={eventRuns} />
+      <PostEvents events={events} />
       <PostContent className={cn(style.content, markdownStyles.markdown)} content={content} />
     </article>
   );

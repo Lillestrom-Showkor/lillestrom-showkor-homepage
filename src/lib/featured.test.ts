@@ -2,28 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import type EventType from 'src/types/event';
 import { featuredUntil, lastFeaturedDay, selectFeaturedPost } from './featured';
+import { testEvent } from './testEvent';
 
 type Candidate = { slug: string; date: string; expires: string | null; events: EventType[] };
 
-const event = (start: string, end: string | null = null): EventType => ({
-  slug: start,
-  name: 'Konsert',
-  start,
-  end,
-  timeUnknown: false,
-  location: 'Øvingslokalet',
-  address: null,
-  postalCode: null,
-  city: null,
-  image: null,
-  imageAlt: null,
-  description: null,
-  excerpt: null,
-  ticketUrl: null,
-  ticketSale: null,
-  prices: [],
-  facebookUrl: null,
-});
+const event = (start: string, end: string | null = null): EventType =>
+  testEvent(start, { name: 'Konsert', location: 'Øvingslokalet', start, end });
 
 const post = (date: string, extra: Partial<Candidate> = {}): Candidate => ({
   slug: date,
@@ -85,6 +69,13 @@ describe('featuredUntil', () => {
 
   it('is midnight after the last day, Norwegian summer time', () => {
     expect(featuredUntil(post('2026-01-01', { expires: '2026-07-01' })).toISOString()).toBe('2026-07-01T22:00:00.000Z');
+  });
+});
+
+describe('lastFeaturedDay with several shows', () => {
+  it('is the day of the last show of the last event', () => {
+    const run = testEvent('run', { shows: [{ start: '2026-12-05T18:00' }, { start: '2027-01-16T18:00' }] });
+    expect(lastFeaturedDay(post('2026-11-20', { events: [run] }))).toBe('2027-01-16');
   });
 });
 

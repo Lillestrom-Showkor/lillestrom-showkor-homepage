@@ -5,7 +5,7 @@ import Post from 'src/components/Post';
 import Layout from 'src/components/Layout';
 import JsonLd from 'src/components/JsonLd';
 import { getPostBySlug, getPostSlugs } from 'src/lib/api';
-import { getAllEvents, postEventRuns } from 'src/lib/events';
+import { getAllEvents, postEventCards } from 'src/lib/events';
 import { pageMetadata } from 'src/lib/metadata';
 import { postJsonLd } from 'src/lib/structuredData';
 
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps<'/posts/[slug]'>) {
 export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
   const { post, events } = await getPost((await params).slug);
   // All events count, not only the post's, so each event gets the same colour as on the events page.
-  const eventRuns = postEventRuns(post.events, [...events.values()]);
+  const eventCards = postEventCards(post.events, [...events.values()]);
   return (
     <Layout>
       <JsonLd data={postJsonLd(post)} />
@@ -53,7 +53,7 @@ export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
         imageSize={post.headerImage !== null ? post.imageSize : null}
         date={post.date}
         content={post.content}
-        eventRuns={eventRuns}
+        events={eventCards}
       />
       {/* Again at the end, where the link at the top is out of sight, as on the event pages. */}
       <p className={style.back}>

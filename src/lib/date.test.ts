@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { eventDateTime, formatEventTime } from './date';
+import { eventDateTime, formatEventTime, formatShowsSummary } from './date';
 
 describe('formatEventTime', () => {
   it('gives the weekday, date and time in Norwegian', () => {
@@ -41,5 +41,40 @@ describe('eventDateTime', () => {
 
   it('is only the date when the time is not set yet', () => {
     expect(eventDateTime({ start: '2026-12-04T00:00', timeUnknown: true })).toBe('2026-12-04');
+  });
+});
+
+describe('formatShowsSummary', () => {
+  const show = (start: string, timeUnknown = false) => ({ start, end: null, timeUnknown });
+
+  it('gives one show as formatEventTime does', () => {
+    expect(formatShowsSummary([show('2026-12-12T15:00')])).toBe('lørdag 12. desember 2026 kl. 15:00');
+  });
+
+  it('gives the times of shows the same day', () => {
+    expect(formatShowsSummary([show('2026-12-12T15:00'), show('2026-12-12T19:00')])).toBe(
+      'lørdag 12. desember 2026 kl. 15:00 og 19:00',
+    );
+    expect(formatShowsSummary([show('2026-12-12T12:00'), show('2026-12-12T15:00'), show('2026-12-12T19:00')])).toBe(
+      'lørdag 12. desember 2026 kl. 12:00, 15:00 og 19:00',
+    );
+  });
+
+  it('gives the number of shows and the first and last day, shortened within a month or a year', () => {
+    expect(formatShowsSummary([show('2026-12-05T18:00'), show('2026-12-12T15:00')])).toBe(
+      '2 forestillinger fra 5. til 12. desember 2026',
+    );
+    expect(formatShowsSummary([show('2026-11-28T18:00'), show('2026-12-12T15:00')])).toBe(
+      '2 forestillinger fra 28. november til 12. desember 2026',
+    );
+    expect(formatShowsSummary([show('2026-12-05T18:00'), show('2026-12-12T15:00'), show('2027-01-16T18:00')])).toBe(
+      '3 forestillinger fra 5. desember 2026 til 16. januar 2027',
+    );
+  });
+
+  it('gives no times for shows the same day when one has no time yet', () => {
+    expect(formatShowsSummary([show('2026-12-12T00:00', true), show('2026-12-12T19:00')])).toBe(
+      '2 forestillinger fra 12. til 12. desember 2026',
+    );
   });
 });

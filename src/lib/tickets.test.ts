@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatPrice, priceSummary, ticketInfo, ticketLink, ticketSummary } from './tickets';
+import {
+  formatPrice,
+  priceSummary,
+  sharedTicketLink,
+  showsTicketSummary,
+  ticketInfo,
+  ticketLink,
+  ticketSummary,
+} from './tickets';
 
 const url = 'https://www.hoopla.no/konsert';
 
@@ -119,5 +127,60 @@ describe('ticketSummary', () => {
   it('says nothing when tickets are not sold or nothing is given', () => {
     expect(ticketSummary({ ticketUrl: null, ticketSale: 'notSold', prices: [] })).toBeNull();
     expect(ticketSummary({ ticketUrl: null, ticketSale: null, prices: [] })).toBeNull();
+  });
+});
+
+describe('showsTicketSummary', () => {
+  const prices = [{ group: null, amount: 250 }];
+  const open = { ticketUrl: url, ticketSale: null, prices };
+  const soldOut = { ...open, ticketSale: 'soldOut' as const };
+
+  it('says «Utsolgt» only when every show is sold out', () => {
+    expect(showsTicketSummary([soldOut, soldOut])).toBe('Utsolgt');
+    expect(showsTicketSummary([soldOut, open])).toBe('250 kr · Kjøpes på nett');
+  });
+
+  it('is about the first show that is not sold out', () => {
+    const door = { ticketUrl: null, ticketSale: 'venue' as const, prices };
+    expect(showsTicketSummary([soldOut, door, open])).toBe('250 kr · Kjøpes på stedet');
+  });
+
+  it('is null without shows', () => {
+    expect(showsTicketSummary([])).toBeNull();
+  });
+});
+
+describe('sharedTicketLink', () => {
+  const other = 'https://www.hoopla.no/annen';
+
+  it('gives the link when every show that is not sold out has the same', () => {
+    expect(
+      sharedTicketLink([
+        { ticketUrl: url, ticketSale: 'soldOut' },
+        { ticketUrl: url, ticketSale: null },
+      ]),
+    ).toBe(url);
+    expect(
+      sharedTicketLink([
+        { ticketUrl: other, ticketSale: 'soldOut' },
+        { ticketUrl: url, ticketSale: null },
+      ]),
+    ).toBe(url);
+  });
+
+  it('is null when the shows sell tickets in different places, or none have a link', () => {
+    expect(
+      sharedTicketLink([
+        { ticketUrl: url, ticketSale: null },
+        { ticketUrl: other, ticketSale: null },
+      ]),
+    ).toBeNull();
+    expect(
+      sharedTicketLink([
+        { ticketUrl: url, ticketSale: null },
+        { ticketUrl: null, ticketSale: 'venue' },
+      ]),
+    ).toBeNull();
+    expect(sharedTicketLink([{ ticketUrl: null, ticketSale: 'free' }])).toBeNull();
   });
 });

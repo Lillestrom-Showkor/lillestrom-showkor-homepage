@@ -1,51 +1,39 @@
 import fs from 'fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type EventType from 'src/types/event';
 import { getPostSlugs, getPostBySlug } from './api';
 import {
   assertNoDuplicateEvents,
+  eventIndex,
   eventOver,
+  eventShows,
   getAllEvents,
   parseEventFiles,
-  groupShows,
   parseEvent,
-  postEventRuns,
+  postEventCards,
   postsByEvent,
   resolvePostEvents,
-  runIndex,
+  samePlace,
+  showOver,
   splitEvents,
+  upcomingShows,
   firstParagraph,
 } from './events';
 import parseMarkdown from './markdown';
-
-const event = (slug: string, extra: Partial<EventType> = {}): EventType => ({
-  slug,
-  name: 'Julekonsert',
-  start: '2026-12-01T18:00',
-  end: null,
-  timeUnknown: false,
-  location: 'Lillestrøm Torv',
-  address: null,
-  postalCode: null,
-  city: null,
-  image: null,
-  imageAlt: null,
-  description: null,
-  excerpt: null,
-  ticketUrl: null,
-  ticketSale: null,
-  prices: [],
-  facebookUrl: null,
-  ...extra,
-});
+import { testEvent as event } from './testEvent';
 
 describe('parseEvent', () => {
+  const base = { name: 'Konsert', location: 'Torvet', shows: [{ start: '2026-12-01T18:00' }] };
+  const withShow = (show: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+    ...base,
+    ...extra,
+    shows: [{ start: '2026-12-01T18:00', ...show }],
+  });
+
   it('reads the fields, with empty optional fields as null', () => {
     const data = {
       name: 'Julekonsert',
-      start: '2026-12-01T18:00',
-      end: '',
+      shows: [{ start: '2026-12-01T18:00', end: '' }],
       location: 'Lillestrøm Torv',
       address: '',
     };
@@ -53,53 +41,116 @@ describe('parseEvent', () => {
   });
 
   it('reads an unquoted YAML time', () => {
-    const data = { name: 'Konsert', start: new Date('2026-12-01T18:00:00Z'), location: 'Torvet' };
-    expect(parseEvent('e', data).start).toBe('2026-12-01T18:00');
+    const data = withShow({ start: new Date('2026-12-01T18:00:00Z') });
+    expect(parseEvent('e', data).shows[0].start).toBe('2026-12-01T18:00');
   });
 
-  it('requires a name, a start time and a place', () => {
-    expect(() => parseEvent('e', { start: '2026-12-01T18:00', location: 'Torvet' })).toThrow('`name` in event `e`');
-    expect(() => parseEvent('e', { name: 'Konsert', start: '1. desember', location: 'Torvet' })).toThrow(
-      '`start` in event `e`',
-    );
-    expect(() => parseEvent('e', { name: 'Konsert', start: '2026-12-01T18:00' })).toThrow('`location` in event `e`');
+  it('requires a name, a place and at least one show with a start time', () => {
+    expect(() => parseEvent('e', { ...base, name: '' })).toThrow('`name` in event `e`');
+    expect(() => parseEvent('e', { ...base, location: '' })).toThrow('`location` in event `e`');
+    expect(() => parseEvent('e', withShow({ start: '1. desember' }))).toThrow('`start` in show 1 in event `e`');
+    for (const shows of [undefined, [], '']) {
+      expect(() => parseEvent('e', { ...base, shows })).toThrow('Event `e` has no shows');
+    }
+  });
+
+  it('stops on an event in the old format, with its start outside the shows', () => {
+    expect(() => parseEvent('e', { ...base, start: '2026-12-01T18:00' })).toThrow('`start` of its own');
+  });
+
+  it('reads the shows, earliest first', () => {
+    const data = { ...base, shows: [{ start: '2026-12-02T18:00' }, { start: '2026-12-01T15:00' }] };
+    expect(parseEvent('e', data).shows.map((show) => show.start)).toEqual(['2026-12-01T15:00', '2026-12-02T18:00']);
   });
 
   it('reads a postal code, also one written without quotes', () => {
-    const data = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet', postalCode: '1473' };
-    expect(parseEvent('e', data).postalCode).toBe('1473');
-    expect(parseEvent('e', { ...data, postalCode: 1473 }).postalCode).toBe('1473');
+    expect(parseEvent('e', { ...base, postalCode: '1473' }).postalCode).toBe('1473');
+    expect(parseEvent('e', { ...base, postalCode: 1473 }).postalCode).toBe('1473');
   });
 
   it('keeps the leading zero of a postal code read as a number', () => {
-    const data = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet', postalCode: 150 };
-    expect(parseEvent('e', data).postalCode).toBe('0150');
+    expect(parseEvent('e', { ...base, postalCode: 150 }).postalCode).toBe('0150');
   });
 
   it('rejects a postal code that is not four digits', () => {
-    const data = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet', postalCode: '1473 Lørenskog' };
-    expect(() => parseEvent('e', data)).toThrow('`postalCode` in event `e` must be four digits');
+    expect(() => parseEvent('e', { ...base, postalCode: '1473 Lørenskog' })).toThrow(
+      '`postalCode` in event `e` must be four digits',
+    );
   });
 
   it('reads whether the time is set', () => {
-    const data = { name: 'Konsert', start: '2026-12-01T00:00', location: 'Torvet' };
-    expect(parseEvent('e', data).timeUnknown).toBe(false);
-    expect(parseEvent('e', { ...data, timeUnknown: true }).timeUnknown).toBe(true);
+    expect(parseEvent('e', withShow({})).shows[0].timeUnknown).toBe(false);
+    expect(parseEvent('e', withShow({ timeUnknown: true })).shows[0].timeUnknown).toBe(true);
   });
 
   it('keeps an end while the time is not set', () => {
-    // As saved by the CMS when the box is ticked on an event that has an end.
-    const data = { name: 'Konsert', start: '2026-12-14T17:30', end: '2026-12-14T18:30', location: 'Torvet' };
-    const parsed = parseEvent('e', { ...data, timeUnknown: true });
-    expect(parsed).toMatchObject({ end: '2026-12-14T18:30', timeUnknown: true });
+    // As saved by the CMS when the box is ticked on a show that has an end.
+    const parsed = parseEvent('e', withShow({ start: '2026-12-14T17:30', end: '2026-12-14T18:30', timeUnknown: true }));
+    expect(parsed.shows[0]).toMatchObject({ end: '2026-12-14T18:30', timeUnknown: true });
   });
 
   it('rejects an end before the start', () => {
-    const data = { name: 'Konsert', start: '2026-12-01T18:00', end: '2026-12-01T17:00', location: 'Torvet' };
-    expect(() => parseEvent('e', data)).toThrow('`end` in event `e`');
+    expect(() => parseEvent('e', withShow({ end: '2026-12-01T17:00' }))).toThrow('`end` in show 1 in event `e`');
   });
 
-  const base = { name: 'Konsert', start: '2026-12-01T18:00', location: 'Torvet' };
+  it('gives each show the place of the event, unless it has its own', () => {
+    const own = { location: 'Kulturhuset', address: 'Eksempelgata 1', postalCode: '2000', city: '' };
+    const parsed = parseEvent('e', {
+      ...base,
+      address: 'Torggata 1',
+      city: 'Lillestrøm',
+      shows: [{ start: '2026-12-01T18:00' }, { start: '2026-12-02T18:00', place: own }],
+    });
+    expect(parsed.shows[0]).toMatchObject({
+      location: 'Torvet',
+      address: 'Torggata 1',
+      postalCode: null,
+      city: 'Lillestrøm',
+      ownPlace: false,
+    });
+    // Taken whole: the empty city is not filled in from the event's.
+    expect(parsed.shows[1]).toMatchObject({ ...own, city: null, ownPlace: true });
+  });
+
+  it('treats an empty place of a show as none, and stops on one without a location', () => {
+    const empty = { location: '', address: '', postalCode: '', city: '' };
+    expect(parseEvent('e', withShow({ place: empty })).shows[0]).toMatchObject({ location: 'Torvet', ownPlace: false });
+    expect(() => parseEvent('e', withShow({ place: { ...empty, address: 'Eksempelgata 1' } }))).toThrow(
+      '`location` in the place of show 1 in event `e`',
+    );
+  });
+
+  it("gives each show the event's ticket link and sale, unless it sets its own", () => {
+    const parsed = parseEvent('e', {
+      ...base,
+      ticketUrl: 'https://www.hoopla.no/konsert',
+      ticketSale: 'venue',
+      shows: [
+        { start: '2026-12-01T15:00' },
+        { start: '2026-12-01T19:00', ticketSale: 'soldOut' },
+        { start: '2026-12-02T19:00', ticketUrl: 'https://www.hoopla.no/annen' },
+      ],
+    });
+    expect(
+      parsed.shows.map(({ ticketUrl, ticketSale, ownTickets }) => ({ ticketUrl, ticketSale, ownTickets })),
+    ).toEqual([
+      { ticketUrl: 'https://www.hoopla.no/konsert', ticketSale: 'venue', ownTickets: false },
+      { ticketUrl: 'https://www.hoopla.no/konsert', ticketSale: 'soldOut', ownTickets: true },
+      { ticketUrl: 'https://www.hoopla.no/annen', ticketSale: 'venue', ownTickets: true },
+    ]);
+  });
+
+  it("does not give the event's ticket link to a show that sells no tickets", () => {
+    const parsed = parseEvent('e', withShow({ ticketSale: 'free' }, { ticketUrl: 'https://www.hoopla.no/konsert' }));
+    expect(parsed.shows[0]).toMatchObject({ ticketUrl: null, ticketSale: 'free' });
+  });
+
+  it('rejects a ticket link for a show that sells no tickets, and an unknown ticket sale for a show', () => {
+    expect(() =>
+      parseEvent('e', withShow({ ticketSale: 'notSold', ticketUrl: 'https://www.hoopla.no/konsert' })),
+    ).toThrow('Show 1 in event `e` has a `ticketUrl`');
+    expect(() => parseEvent('e', withShow({ ticketSale: 'door' }))).toThrow('`ticketSale` in show 1 in event `e`');
+  });
 
   it('reads the description and its first paragraph as plain text', () => {
     const description = 'Bli med på **årets** [julekonsert](https://example.com)!\n\nDørene åpner 18:30.';
@@ -184,6 +235,7 @@ describe('parseEvent', () => {
 
   it('rejects links that are not web addresses', () => {
     expect(() => parseEvent('e', { ...base, ticketUrl: 'www.hoopla.no' })).toThrow('`ticketUrl` in event `e`');
+    expect(() => parseEvent('e', withShow({ ticketUrl: 'www.hoopla.no' }))).toThrow('`ticketUrl` in show 1');
     expect(() => parseEvent('e', { ...base, facebookUrl: 'javascript:alert(1)' })).toThrow(
       '`facebookUrl` in event `e`',
     );
@@ -210,16 +262,30 @@ describe('assertNoDuplicateEvents', () => {
 
   it('stops on two events with the same start and place, ignoring case', () => {
     expect(() => assertNoDuplicateEvents([event('a'), event('b', { location: 'lillestrøm torv ' })])).toThrow(
-      'Events `a` and `b` have the same start and place',
+      'Events `a` and `b` have shows with the same start and place',
     );
+  });
+
+  it('compares every show, also two of the same event', () => {
+    const twoShows = event('a', { shows: [{ start: '2026-12-01T15:00' }, { start: '2026-12-09T18:00' }] });
+    expect(() => assertNoDuplicateEvents([twoShows, event('b', { start: '2026-12-09T18:00' })])).toThrow(
+      'Events `a` and `b`',
+    );
+    const same = event('a', { shows: [{ start: '2026-12-01T15:00' }, { start: '2026-12-01T15:00' }] });
+    expect(() => assertNoDuplicateEvents([same])).toThrow('Event `a` has two shows with the same start and place');
+  });
+
+  it("compares a show's own place", () => {
+    const elsewhere = event('b', { shows: [{ start: '2026-12-01T18:00', location: 'Kulturhuset', ownPlace: true }] });
+    expect(() => assertNoDuplicateEvents([event('a'), elsewhere])).not.toThrow();
   });
 });
 
 describe('parseEventFiles', () => {
-  it('reads the YAML files, oldest first, keyed by file name', () => {
+  it('reads the YAML files, by their first show, keyed by file name', () => {
     const events = parseEventFiles([
-      { name: '2026-12-09-b.yml', text: "name: 'B'\nstart: '2026-12-09T18:00'\nlocation: 'Torvet'\n" },
-      { name: '2026-12-01-a.yml', text: "name: 'A'\nstart: '2026-12-01T18:00'\nlocation: 'Kirken'\n" },
+      { name: '2026-12-09-b.yml', text: "name: 'B'\nshows:\n  - start: '2026-12-09T18:00'\nlocation: 'Torvet'\n" },
+      { name: '2026-12-01-a.yml', text: "name: 'A'\nshows:\n  - start: '2026-12-01T18:00'\nlocation: 'Kirken'\n" },
       { name: 'README.txt', text: 'not an event' },
     ]);
     expect([...events.keys()]).toEqual(['2026-12-01-a', '2026-12-09-b']);
@@ -350,108 +416,109 @@ describe('splitEvents', () => {
   });
 });
 
-describe('groupShows', () => {
-  const show = (slug: string, start: string, extra: Partial<EventType> = {}) => event(slug, { start, ...extra });
-  const slugs = (groups: EventType[][]) => groups.map((group) => group.map((e) => e.slug));
-
-  it('groups shows with the same name and place, in order of start', () => {
-    const groups = groupShows([
-      show('sat-evening', '2027-03-13T19:00'),
-      show('fri', '2027-03-12T19:00'),
-      show('sat-day', '2027-03-13T15:00'),
-    ]);
-    expect(slugs(groups)).toEqual([['fri', 'sat-day', 'sat-evening']]);
-  });
-
-  it('ignores case and spaces at the ends of the name and place', () => {
-    const groups = groupShows([
-      show('a', '2027-03-12T19:00'),
-      show('b', '2027-03-13T19:00', { name: ' julekonsert', location: 'LILLESTRØM TORV ' }),
-    ]);
-    expect(slugs(groups)).toEqual([['a', 'b']]);
-  });
-
-  it('keeps events with another name or place apart', () => {
-    const groups = groupShows([
-      show('a', '2027-03-12T19:00'),
-      show('b', '2027-03-13T19:00', { name: 'Vårkonsert' }),
-      show('c', '2027-03-14T19:00', { location: 'Kulturhuset' }),
-    ]);
-    expect(slugs(groups)).toEqual([['a'], ['b'], ['c']]);
-  });
-
-  it('starts a new group when the next show is more than a week later', () => {
-    const groups = groupShows([
-      show('2026', '2026-08-18T18:30'),
-      show('2027', '2027-08-17T18:30'),
-      show('week-later', '2027-08-24T18:30'),
-      show('too-late', '2027-08-31T18:31'),
-    ]);
-    expect(slugs(groups)).toEqual([['2026'], ['2027', 'week-later'], ['too-late']]);
-  });
-
-  it('orders groups by their first show, with other events in between', () => {
-    const groups = groupShows([
-      show('run-2', '2027-03-14T19:00'),
-      show('other', '2027-03-13T12:00', { name: 'Vårkonsert' }),
-      show('run-1', '2027-03-12T19:00'),
-    ]);
-    expect(slugs(groups)).toEqual([['run-1', 'run-2'], ['other']]);
+describe('eventOver with several shows', () => {
+  it('is when the last show is over', () => {
+    const run = event('a', {
+      shows: [{ start: '2026-12-01T18:00' }, { start: '2026-12-09T18:00', end: '2026-12-09T20:00' }],
+    });
+    expect(eventOver(run)).toEqual(new Date('2026-12-09T20:00:00+01:00'));
   });
 });
 
-describe('runIndex', () => {
-  const events = [
-    event('vaar', { name: 'Vårkonsert', start: '2026-04-10T19:00' }),
-    event('jul-fre', { start: '2026-12-04T19:00' }),
-    event('jul-lor', { start: '2026-12-05T19:00' }),
-    event('apen', { name: 'Åpen korøvelse', start: '2026-08-18T18:30' }),
-  ];
+describe('showOver', () => {
+  it('is the end of the show, or midnight after its day', () => {
+    expect(showOver({ start: '2026-12-01T18:00', end: '2026-12-01T19:30', timeUnknown: false })).toEqual(
+      new Date('2026-12-01T19:30:00+01:00'),
+    );
+    expect(showOver({ start: '2026-12-01T18:00', end: null, timeUnknown: false })).toEqual(
+      new Date('2026-12-02T00:00:00+01:00'),
+    );
+  });
+});
 
-  it('gives the place of the run among all runs, by first show', () => {
-    expect(runIndex(events, 'vaar')).toBe(0);
-    expect(runIndex(events, 'apen')).toBe(1);
+describe('several shows', () => {
+  const run = event('run', {
+    shows: [
+      { start: '2026-12-05T18:00', end: '2026-12-05T19:30' },
+      { start: '2026-12-12T15:00' },
+      { start: '2027-01-16T18:00' },
+    ],
+  });
+  const other = event('other', { start: '2026-12-10T18:00' });
+  const done = event('done', { start: '2026-11-20T18:00' });
+
+  it('keeps an event upcoming until its last show is over', () => {
+    expect(splitEvents([run], new Date('2027-01-16T23:59:00+01:00')).upcoming).toEqual([run]);
+    expect(splitEvents([run], new Date('2027-01-17T00:00:00+01:00')).past).toEqual([run]);
   });
 
-  it('gives every show of a run the same place', () => {
-    expect(runIndex(events, 'jul-fre')).toBe(2);
-    expect(runIndex(events, 'jul-lor')).toBe(2);
+  it('orders upcoming events by their next show, and past ones by their last', () => {
+    // On 6 December the run's next show is the 12th, after the other event on the 10th.
+    const { upcoming } = splitEvents([run, other, done], new Date('2026-12-06T12:00:00+01:00'));
+    expect(upcoming.map((e) => e.slug)).toEqual(['other', 'run']);
+    const { past } = splitEvents([run, other, done], new Date('2027-02-01T12:00:00+01:00'));
+    expect(past.map((e) => e.slug)).toEqual(['run', 'other', 'done']);
+  });
+
+  it('lists the shows that are not over', () => {
+    expect(upcomingShows(run, new Date('2026-12-05T19:30:00+01:00')).map((show) => show.start)).toEqual([
+      '2026-12-12T15:00',
+      '2027-01-16T18:00',
+    ]);
+  });
+
+  it('gives each show as an event of its own, without prices where no tickets are sold', () => {
+    const free = event('f', {
+      prices: [{ group: null, amount: 100 }],
+      shows: [{ start: '2026-12-01T18:00' }, { start: '2026-12-02T18:00', ticketSale: 'free', ownTickets: true }],
+    });
+    const shows = eventShows(free);
+    expect(shows.map(({ slug, name, start }) => ({ slug, name, start }))).toEqual([
+      { slug: 'f', name: 'Julekonsert', start: '2026-12-01T18:00' },
+      { slug: 'f', name: 'Julekonsert', start: '2026-12-02T18:00' },
+    ]);
+    expect(shows.map((show) => show.prices.length)).toEqual([1, 0]);
+  });
+
+  it('tells whether the shows are at the same place', () => {
+    expect(samePlace(run.shows)).toBe(true);
+    const elsewhere = { ...run.shows[2], location: 'Kulturhuset', ownPlace: true };
+    expect(samePlace([...run.shows.slice(0, 2), elsewhere])).toBe(false);
+  });
+});
+
+describe('eventIndex', () => {
+  const events = [
+    event('c', { start: '2026-12-20T18:00' }),
+    event('a', { shows: [{ start: '2026-12-01T18:00' }, { start: '2026-12-25T18:00' }] }),
+    event('b', { start: '2026-12-09T18:00' }),
+  ];
+
+  it('gives the place of the event among all events, by first show', () => {
+    expect(['a', 'b', 'c'].map((slug) => eventIndex(events, slug))).toEqual([0, 1, 2]);
   });
 
   it('gives -1 for an event that is not among them', () => {
-    expect(runIndex(events, 'missing')).toBe(-1);
+    expect(eventIndex(events, 'x')).toBe(-1);
   });
 });
 
-describe('postEventRuns', () => {
-  const vaar = event('vaar', { name: 'Vårkonsert', start: '2026-04-10T19:00' });
-  const apen = event('apen', { name: 'Åpen korøvelse', start: '2026-08-18T18:30' });
-  const julFre = event('jul-fre', { start: '2026-12-04T19:00' });
-  const julLor = event('jul-lor', { start: '2026-12-05T19:00' });
-  const all = [julLor, apen, vaar, julFre];
-  const shape = (runs: { index: number; shows: EventType[] }[]) =>
-    runs.map(({ index, shows }) => ({ index, shows: shows.map((show) => show.slug) }));
+describe('postEventCards', () => {
+  const events = [
+    event('a', { start: '2026-12-01T18:00' }),
+    event('b', { start: '2026-12-09T18:00' }),
+    event('c', { shows: [{ start: '2026-12-05T18:00' }, { start: '2026-12-20T18:00' }] }),
+  ];
 
-  it('has the same place, and so colour, as among all events, not only the linked ones', () => {
-    expect(shape(postEventRuns([apen], all))).toEqual([{ index: 1, shows: ['apen'] }]);
-  });
-
-  it('puts shows of the same event in one run, by start', () => {
-    expect(shape(postEventRuns([julLor, julFre], all))).toEqual([{ index: 2, shows: ['jul-fre', 'jul-lor'] }]);
-  });
-
-  it('leaves out the shows of a run the post does not link to', () => {
-    expect(shape(postEventRuns([julLor], all))).toEqual([{ index: 2, shows: ['jul-lor'] }]);
-  });
-
-  it('gives a run for each event, ordered by first show', () => {
-    expect(shape(postEventRuns([julFre, vaar], all))).toEqual([
-      { index: 0, shows: ['vaar'] },
-      { index: 2, shows: ['jul-fre'] },
+  it('orders the linked events by first show, with their place among all events, for their colour', () => {
+    const cards = postEventCards([events[1], events[2]], events);
+    expect(cards.map(({ index, event }) => [event.slug, index])).toEqual([
+      ['c', 1],
+      ['b', 2],
     ]);
   });
 
   it('is empty for a post without events', () => {
-    expect(postEventRuns([], all)).toEqual([]);
+    expect(postEventCards([], events)).toEqual([]);
   });
 });

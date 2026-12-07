@@ -60,18 +60,28 @@ Mange bilder, for eksempel fra en konsert, kan samles i et galleri i stedet for 
 
 ### Konserter og arrangementer
 
-Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-TTMM-slug.yml` (startdato, klokkeslett og navnet), så to forestillinger samme dag får hvert sitt navn. Som for innlegg blir filnavnet adressen (`/arrangementer/<filnavn>`), så bruk bare a–z, tall og bindestrek. Eldre arrangementer har bare datoen i navnet, `ÅÅÅÅ-MM-DD-slug.yml`. I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
+Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`. Nye arrangementer fra CMS-et får navn på formen `ÅÅÅÅ-MM-DD-slug.yml`, med datoen arrangementet først ble lagret. Eldre arrangementer er oppkalt etter starttiden, som `ÅÅÅÅ-MM-DD-TTMM-slug.yml` eller `ÅÅÅÅ-MM-DD-slug.yml`. Som for innlegg blir filnavnet adressen (`/arrangementer/<filnavn>`), så bruk bare a–z, tall og bindestrek. I CMS-et ligger de under «Arrangementer». `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
 
-Er datoen klar, men ikke klokkeslettet, settes `timeUnknown: true` (i CMS-et «Klokkeslett ikke bestemt ennå»). Da teller bare datoene i `start` og `end`: siden viser «klokkeslett kommer», og Google får bare datoene. `end` kan stå tom, eller beholde en sluttid som brukes igjen når krysset fjernes. Filnavnet beholder klokkeslettet det ble laget med, også når det riktige klokkeslettet legges inn:
+Et arrangement har én eller flere forestillinger under `shows` (i CMS-et «Forestillinger»), hver med `start` og valgfri `end` i norsk tid. Navn, sted, beskrivelse, bilde, priser og billetter skrives én gang for arrangementet. En forestilling kan ha sin egen `ticketUrl` og `ticketSale` (for eksempel `soldOut` når bare den er utsolgt), og sitt eget sted under `place` (i CMS-et «Annet sted»). Stedet tas da i sin helhet, så ingen felt hentes fra arrangementets sted. Har konsertene ulikt program, ulike priser eller ulik plakat, lag heller to arrangementer.
+
+Er datoen klar, men ikke klokkeslettet, settes `timeUnknown: true` på forestillingen (i CMS-et «Klokkeslett ikke bestemt ennå»). Da teller bare datoene i `start` og `end`: siden viser «klokkeslett kommer», og Google får bare datoene. `end` kan stå tom, eller beholde en sluttid som brukes igjen når krysset fjernes:
 
 ```yaml
 name: 'Julekonsert'
-start: '2026-12-01T18:00'
-end: '2026-12-01T19:30'
+shows:
+  - start: '2027-12-04T15:00'
+    end: '2027-12-04T16:30'
+  - start: '2027-12-04T19:00'
+    ticketSale: 'soldOut'
+  - start: '2027-12-11T18:00'
+    place:
+      location: 'Kulturhuset'
+      address: 'Eksempelgata 2'
 location: 'Konsertsalen'
 address: 'Eksempelgata 1'
 postalCode: '2000'
 city: 'Lillestrøm'
+ticketUrl: 'https://example.com/billetter'
 ```
 
 Et innlegg kobles til arrangementene det forteller om med en liste over filnavnene (uten `.yml`) under `events` i frontmatter. Da får Google vite dato og sted, og kan vise arrangementet i søkeresultatene:
@@ -84,11 +94,13 @@ events:
 - Koblingen lagres bare i innlegget. Hvilke innlegg som hører til et arrangement, regnes ut når siden bygges (`getAllEventsWithPosts` i `src/lib/api.ts`).
 - Et arrangement kan høre til flere innlegg, og et innlegg kan ha flere arrangementer.
 - I CMS-et velger du arrangementer i feltet «Arrangementer» i innlegget. Finnes ikke arrangementet ennå, kan du lage det der uten å forlate innlegget, og arrangementer kan også redigeres derfra. Det lagres sammen med innlegget, i samme pull request.
-- Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, eller hvis to arrangementer har samme starttid og sted (da er det trolig lagt inn to ganger).
+- Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, hvis et arrangement ikke har noen forestillinger, eller hvis to forestillinger har samme starttid og sted (da er det trolig lagt inn to ganger).
 
-Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren én gang i døgnet, så det trengs ingen ny deploy, men flyttingen kan komme opptil et døgn etter at arrangementet er over. Det samme gjelder siden til hvert arrangement, som slutter å vise «Kjøp billetter» når arrangementet er over. Bare de 10 nyeste tidligere arrangementene vises, i kort form med dato og navn. Flere forestillinger av samme arrangement (samme navn og sted, høyst en uke mellom hver) vises samlet, med alle tidspunktene. Lag én fil per forestilling. Kommende arrangementer vises med blomsten fra logoen, i oransje, rosa, blå og grønn etter tur (`src/components/EventArt.tsx`).
+Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og billetter. Har et arrangement flere forestillinger igjen, oppsummeres de på én linje («3 forestillinger fra 5. til 12. desember 2026»), og er de på ulike steder, står bare stedsnavnene (eller «Flere steder» når det er flere enn tre). «Utsolgt» står bare når alle forestillingene er utsolgt. En forestilling er over når `end` er passert, eller ved midnatt etter startdagen hvis den ikke har `end`, og arrangementet flyttes til «Tidligere arrangementer» når den siste er over. Siden lages på nytt på serveren én gang i døgnet, så det trengs ingen ny deploy, men flyttingen kan komme opptil et døgn etter. Bare de 10 nyeste tidligere arrangementene vises, i kort form med dato og navn. Kommende arrangementer vises med blomsten fra logoen, i oransje, rosa, blå og grønn etter tur (`src/components/EventArt.tsx`).
 
-Kommende arrangementer har også data for Google på `/arrangementer`, også de som ikke har noe innlegg. Beskrivelse og bilde hentes fra det nyeste innlegget om arrangementet. Uten innlegg brukes delingsbildet og ingen beskrivelse, og arrangementet lenkes til sin plass på siden (`/arrangementer#<filnavn>`).
+Siden til hvert arrangement viser alle forestillingene, hver i sin egen boks. Sted og billetter står én gang når forestillingene har det samme, og ellers ved hver forestilling. Selges billettene til forestillingene ulike steder, får hver sin lenke i stedet for én stor «Kjøp billetter»-knapp. Forestillinger som er over, merkes «Er over», og siden slutter å vise billetter når alle er over (`src/lib/eventPage.ts`).
+
+Kommende arrangementer har også data for Google på `/arrangementer`, også de som ikke har noe innlegg, med ett `Event` for hver forestilling, med sin egen tid, sitt sted og sine billetter. Beskrivelse og bilde hentes fra det nyeste innlegget om arrangementet. Uten innlegg brukes delingsbildet og ingen beskrivelse, og arrangementet lenkes til sin plass på siden (`/arrangementer#<filnavn>`).
 
 ### Innlegget på forsiden
 

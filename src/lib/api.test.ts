@@ -11,7 +11,7 @@ describe('getEventPage', () => {
     for (const slug of getAllEvents().keys()) {
       const page = await getEventPage(slug);
       expect(page.event.slug).toBe(slug);
-      expect(page.shows.map((show) => show.slug)).toContain(slug);
+      expect(page.index).toBeGreaterThanOrEqual(0);
     }
   });
 

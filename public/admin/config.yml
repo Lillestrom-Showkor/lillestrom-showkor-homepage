@@ -86,8 +86,9 @@ collections:
         multiple: true
         required: false
         value_field: '{{slug}}'
-        display_fields: ['{{start}} – {{name}} ({{location}})']
-        search_fields: [name, location, start]
+        # The times are in each event's list of shows. The file name starts with a date.
+        display_fields: ['{{name}} ({{location}}) – {{slug}}']
+        search_fields: [name, location, slug]
       - name: expires
         label: Vises på forsiden til og med
         hint: >-
@@ -110,44 +111,106 @@ collections:
     extension: yml
     format: yaml
     create: true
-    # The file name is the start date and time and the name, like `2027-03-14-1500-varkonsert.yml`, so two shows
-    # the same day get different names. Posts link to events by it. Events from before December 2026 have only
-    # the date, like `2026-12-01-julekonsert.yml`.
+    # The file name is the date the event was first saved and its name, like `2027-01-20-varkonsert.yml`. Posts
+    # link to events by it. The start of each show is in a list, which a file name can't be made from. Events from
+    # before 2027 are named by their start, like `2026-12-04-1900-julekonsert.yml` or `2026-12-01-julekonsert.yml`.
     identifier_field: name
-    slug: "{{fields.start | date('YYYY-MM-DD-HHmm')}}-{{slug}}"
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
     # Each event's pictures go in their own folder, like posts' do.
     media_folder: /public/images/events/{{filename}}
     public_folder: /images/events/{{filename}}
     preview_path: arrangementer/{{filename}}
-    # Dates and times as people write them in Norway. The stored value stays `YYYY-MM-DDTHH:mm`. An event
-    # without a time shows its placeholder time, so the list says so.
-    summary: "{{start | date('DD.MM.YYYY HH:mm')}} – {{name}} ({{location}}){{timeUnknown | ternary(' – klokkeslett kommer', '')}}"
-    sortable_fields: [start, name]
+    # The times are in the list of shows, which a summary can't read. The file name starts with a date.
+    summary: '{{name}} ({{location}}) – {{filename}}'
+    sortable_fields: [name, slug]
     fields:
       - name: name
         label: Navn
         hint: For eksempel «Julekonsert på Lillestrøm Torv».
         widget: string
-      - name: start
-        label: Starter
-        widget: datetime
-        format: YYYY-MM-DDTHH:mm
-      - name: timeUnknown
-        label: Klokkeslett ikke bestemt ennå
+      - name: shows
+        label: Forestillinger
+        label_singular: Forestilling
         hint: >-
-          Kryss av hvis datoen er klar, men ikke klokkeslettet. Velg datoen over med et hvilket som helst klokkeslett:
-          siden viser «klokkeslett kommer», og Google får bare datoen. Er «Slutter» fylt ut, teller bare datoen der
-          også. Fjern krysset når klokkeslettet er klart. To forestillinger samme dag uten klokkeslett må ha ulikt klokkeslett over, for
-          eksempel 00:00 og 00:01, så filene får ulike navn.
-        widget: boolean
-        default: false
-        required: false
-      - name: end
-        label: Slutter
-        hint: Valgfritt. Uten klokkeslett (krysset over) teller bare datoen.
-        widget: datetime
-        format: YYYY-MM-DDTHH:mm
-        required: false
+          Én rad for hver forestilling, for eksempel kl. 15 og kl. 19 samme dag. Stedet, billettene og prisene under
+          gjelder alle forestillingene, med mindre en forestilling har sitt eget sted eller egne billetter. Er det et
+          annet program, andre priser eller en annen plakat, lag heller et nytt arrangement.
+        widget: list
+        min: 1
+        default:
+          - timeUnknown: false
+        summary: "{{start | date('DD.MM.YYYY HH:mm')}}{{timeUnknown | ternary(' – klokkeslett kommer', '')}}"
+        fields:
+          - name: start
+            label: Starter
+            widget: datetime
+            format: YYYY-MM-DDTHH:mm
+          - name: timeUnknown
+            label: Klokkeslett ikke bestemt ennå
+            hint: >-
+              Kryss av hvis datoen er klar, men ikke klokkeslettet. Velg datoen over med et hvilket som helst
+              klokkeslett: siden viser «klokkeslett kommer», og Google får bare datoen. Er «Slutter» fylt ut, teller
+              bare datoen der også. Fjern krysset når klokkeslettet er klart.
+            widget: boolean
+            default: false
+            required: false
+          - name: end
+            label: Slutter
+            hint: Valgfritt. Uten klokkeslett (krysset over) teller bare datoen.
+            widget: datetime
+            format: YYYY-MM-DDTHH:mm
+            required: false
+          - name: place
+            label: Annet sted
+            hint: >-
+              Valgfritt. Bare hvis denne forestillingen er et annet sted enn arrangementet. Fyll ut hele stedet: ingen
+              av feltene hentes fra arrangementet.
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - name: location
+                label: Sted
+                widget: string
+                required: false
+              - name: address
+                label: Gateadresse
+                hint: Valgfritt. Bare gate og nummer.
+                widget: string
+                required: false
+                pattern: ['^(?!.*\d{4}\s+\D+$)[^,]*$', 'Skriv bare gate og nummer. Postnummer og by har egne felt.']
+              - name: postalCode
+                label: Postnummer
+                widget: string
+                required: false
+                pattern: ['^(\d{4})?$', 'Postnummeret skal være fire siffer.']
+              - name: city
+                label: By
+                hint: Valgfritt. Lillestrøm hvis tomt.
+                widget: string
+                required: false
+          - name: ticketUrl
+            label: Egen billettlenke
+            hint: Valgfritt. Bare hvis billettene til denne forestillingen selges et annet sted enn arrangementets.
+            widget: string
+            required: false
+            pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+          - name: ticketSale
+            label: Eget billettsalg
+            hint: >-
+              Valgfritt. For eksempel «Utsolgt» når bare denne forestillingen er utsolgt. Tomt betyr det samme som
+              arrangementet.
+            widget: select
+            required: false
+            options:
+              - label: Kjøpes på stedet
+                value: venue
+              - label: Ingen billett nødvendig
+                value: free
+              - label: Utsolgt
+                value: soldOut
+              - label: Ingen billettsalg
+                value: notSold
       - name: location
         label: Sted
         hint: For eksempel Lillestrøm kultursenter.
