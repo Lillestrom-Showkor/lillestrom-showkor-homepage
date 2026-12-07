@@ -25,7 +25,7 @@ type PostProps = {
 const Post = ({ title, image, imageAlt, imageSize, date, content, eventRuns }: PostProps) => {
   return (
     <article className={style.post}>
-      <h1 className={style.title}>{title}</h1>
+      <h1>{title}</h1>
       <div className={style.meta}>{formatDate(date)}</div>
       {image && (
         <Image

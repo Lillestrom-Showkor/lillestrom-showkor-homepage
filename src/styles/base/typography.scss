@@ -11,6 +11,19 @@ h3 {
   }
 }
 
+// One scale for headings on every page, in rem so a heading is the same size wherever it is.
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
 p,
 ol {
   font-weight: 400;

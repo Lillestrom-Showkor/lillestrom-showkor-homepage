@@ -2,10 +2,6 @@
 @use 'src/styles/abstracts/colors' as colors;
 
 .blog {
-  .heading {
-    font-size: 1.5em;
-  }
-
   .coverimg {
     width: constants.$mobileMaxWidth;
     height: constants.$mobileMaxWidth * 0.35;
