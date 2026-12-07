@@ -9,17 +9,14 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 
+# The job names are required checks in the "Protect main" ruleset: rename them there too.
 jobs:
   lint:
     name: Formatting and lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - name: Check formatting (fix with `npm run prettier`)
         run: npm run format:check
       - name: Lint
@@ -30,11 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - name: Typecheck
         run: npm run typecheck
 
@@ -43,11 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - name: Build
         run: npm run build
 
@@ -56,10 +45,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - name: Unit tests
         run: npm test

@@ -31,10 +31,16 @@ const nextConfig = {
       { source: '/blog', destination: '/aktuelt', permanent: true },
       // The first page of posts is /aktuelt itself, so it has one address.
       { source: '/aktuelt/side/1', destination: '/aktuelt', permanent: true },
-      // Posts renamed after they were published, when their date changed.
+      // Posts renamed after they were published: when their date changed, or to keep the address to plain letters.
       {
         source: '/posts/2026-12-05-julekonserten',
         destination: '/posts/2026-12-06-julekonserten',
+        permanent: true,
+      },
+      {
+        // Matched against the address as browsers send it, with ø percent-encoded.
+        source: '/posts/2024-05-30-byfesten-lillestr%C3%B8m',
+        destination: '/posts/2024-05-30-byfesten-lillestrom',
         permanent: true,
       },
     ];
