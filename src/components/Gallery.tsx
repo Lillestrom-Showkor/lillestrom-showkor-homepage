@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import Image from 'next/image';
 
@@ -64,7 +64,7 @@ const Gallery = ({ images }: Props) => {
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
   };
 
-  const onKeyDown = (event: React.KeyboardEvent) => {
+  const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowLeft') go(-1);
     else if (event.key === 'ArrowRight') go(1);
     else return;

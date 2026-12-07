@@ -1,5 +1,3 @@
-import React from 'react';
-
 type Props = {
   /** Sets the colours: the petals' with `color`, the eyes' with the `--eye-color` custom property. */
   className?: string;

@@ -1,4 +1,4 @@
-import React, { Children, isValidElement, type ComponentProps } from 'react';
+import { Children, isValidElement, type ComponentProps } from 'react';
 import Image from 'next/image';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { toJsxRuntime, type Components } from 'hast-util-to-jsx-runtime';

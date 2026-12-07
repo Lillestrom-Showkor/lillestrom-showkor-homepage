@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Image, { StaticImageData } from 'next/image';
 import cn from 'classnames';
 
@@ -11,9 +12,9 @@ const IMAGE_BOX_REM = 16;
 type SectionProps = {
   /** Give one to let the skip link jump here (see Layout's skipTo). */
   id?: string;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
-  title: string | React.ReactNode;
+  title: string | ReactNode;
   imageLeft?: boolean;
   imageSrc?: StaticImageData;
   imageAlt?: string;

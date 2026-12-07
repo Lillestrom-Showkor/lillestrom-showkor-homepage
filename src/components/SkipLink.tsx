@@ -1,5 +1,3 @@
-import React from 'react';
-
 /** The id of each layout's <main>, which the skip link jumps to unless the page names another target. */
 export const MAIN_ID = 'main';
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import cn from 'classnames';
 
 import style from 'src/styles/components/Alert.module.scss';

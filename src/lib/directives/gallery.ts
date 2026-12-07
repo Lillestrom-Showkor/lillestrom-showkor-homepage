@@ -1,4 +1,5 @@
 import { visit } from 'unist-util-visit';
+import type { Root } from 'mdast';
 import type { VFile } from 'vfile';
 
 export const GALLERY_DIRECTIVE = 'galleri';
@@ -18,7 +19,7 @@ export const GALLERY_DIRECTIVE = 'galleri';
  * gallery is many photos in a row that a screen reader user would otherwise only hear as file names.
  */
 export default function directiveGallery() {
-  return (tree, file: VFile) => {
+  return (tree: Root, file: VFile) => {
     visit(tree, (node) => {
       if (node.type !== 'containerDirective' && node.type !== 'leafDirective') return;
       if (node.name !== GALLERY_DIRECTIVE) return;

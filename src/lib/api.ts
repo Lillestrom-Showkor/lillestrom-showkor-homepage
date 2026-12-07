@@ -3,6 +3,7 @@ import { join } from 'path';
 import parseMarkdown, { localImageSize, parseEventDescription } from './markdown';
 import { getAllEvents, groupShows, postsByEvent } from './events';
 import type { EventPost } from './structuredData';
+import type PostType from 'src/types/post';
 
 const postsDirectory = join(process.cwd(), 'data/posts');
 
@@ -18,11 +19,31 @@ export async function getPostBySlug(slug: string, events = getAllEvents()) {
   return await parseMarkdown(realSlug, fileContents, events);
 }
 
-export async function getAllPosts() {
+async function readAllPosts() {
   const slugs = getPostSlugs();
   const events = getAllEvents();
   const posts = await Promise.all(slugs.map((slug) => getPostBySlug(slug, events)));
   return posts.sort((post1, post2) => (post1.date > post2.date ? -1 : 1));
+}
+
+let allPosts: Promise<PostType[]> | undefined;
+
+/**
+ * All posts in data/posts/, newest first.
+ *
+ * Most pages show some of the posts, so in production they are read and parsed once per process rather than once
+ * per page. The posts only change with a new deploy, which starts new processes. In development they are read
+ * each time, so a post you edit shows when you reload the page.
+ */
+export async function getAllPosts(): Promise<PostType[]> {
+  if (process.env.NODE_ENV !== 'production') return readAllPosts();
+  allPosts ??= readAllPosts().catch((error) => {
+    // Try again next time rather than keep the error.
+    allPosts = undefined;
+    throw error;
+  });
+  // A copy, so a caller that sorts or filters it in place doesn't change it for the next.
+  return [...(await allPosts)];
 }
 
 /**
