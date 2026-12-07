@@ -5,7 +5,7 @@ import ContactForm from 'src/components/ContactForm';
 import { pageMetadata } from 'src/lib/metadata';
 
 import oppdragImg from 'public/images/gruppebilde.jpg';
-import style from 'src/styles/pages/contact.module.scss';
+import style from './page.module.scss';
 
 export const metadata = pageMetadata({
   title: 'Kontakt oss',

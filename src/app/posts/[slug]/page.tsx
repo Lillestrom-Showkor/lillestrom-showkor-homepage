@@ -9,7 +9,7 @@ import { getAllEvents, postEventRuns } from 'src/lib/events';
 import { pageMetadata } from 'src/lib/metadata';
 import { postJsonLd } from 'src/lib/structuredData';
 
-import style from 'src/styles/pages/post.module.scss';
+import style from './page.module.scss';
 
 // Only the posts in data/posts/ exist; any other address is a 404.
 export const dynamicParams = false;

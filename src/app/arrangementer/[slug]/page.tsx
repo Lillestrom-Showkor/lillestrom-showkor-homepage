@@ -12,14 +12,14 @@ import PostPreview from 'src/components/PostPreview';
 import WinkingFlower from 'src/components/WinkingFlower';
 import type EventType from 'src/types/event';
 import { getEventPage as loadEventPage } from 'src/lib/api';
-import { formatEventTime } from 'src/lib/date';
+import { eventDateTime, formatEventTime } from 'src/lib/date';
 import { formatPlace } from 'src/lib/eventPlace';
 import { eventOver, getAllEvents } from 'src/lib/events';
 import { type ShareImage, pageMetadata } from 'src/lib/metadata';
 import { formatPrice, ticketInfo, ticketLink } from 'src/lib/tickets';
 import { eventPageJsonLd, eventPath } from 'src/lib/structuredData';
 
-import style from 'src/styles/pages/event.module.scss';
+import style from './page.module.scss';
 import markdownStyles from 'src/styles/components/markdown-styles.module.scss';
 
 // Only the events in data/events/ exist; any other address is a 404.
@@ -62,13 +62,8 @@ export async function generateMetadata({ params }: PageProps<'/arrangementer/[sl
   });
 }
 
-/** The `dateTime` of an event's start: only the date when the time isn't set. */
-function timeAttribute(event: EventType): string {
-  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
-}
-
 function EventTime({ event }: { event: EventType }) {
-  return <time dateTime={timeAttribute(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>;
+  return <time dateTime={eventDateTime(event)}>{formatEventTime(event.start, event.end, event.timeUnknown)}</time>;
 }
 
 export default async function EventPage({ params }: PageProps<'/arrangementer/[slug]'>) {
@@ -165,7 +160,7 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
             width={imageSize.width}
             height={imageSize.height}
             alt={event.imageAlt ?? event.name}
-            // Full width of the card on phones, then about 40% of the content column (see event.module.scss).
+            // Full width of the card on phones, then about 40% of the content column (see src/app/arrangementer/[slug]/page.module.scss).
             sizes={'(min-width: 68rem) 26rem, (min-width: 48rem) 40vw, 100vw'}
             loading="eager"
             fetchPriority="high"

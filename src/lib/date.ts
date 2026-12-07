@@ -26,3 +26,11 @@ export function formatEventTime(start: string, end: string | null, timeUnknown =
   if (start.slice(0, 10) === end.slice(0, 10)) return `${text}–${format(endDate, 'HH:mm')}`;
   return `${text} – ${format(endDate, "EEEE d. MMMM yyyy 'kl.' HH:mm", { locale: nb })}`;
 }
+
+/**
+ * The `dateTime` of an event's `<time>`: its start, `YYYY-MM-DDTHH:mm`, or only the date when the time isn't set
+ * yet, so search engines and screen readers aren't told a time that is only a placeholder.
+ */
+export function eventDateTime(event: { start: string; timeUnknown: boolean }): string {
+  return event.timeUnknown ? event.start.slice(0, 10) : event.start;
+}

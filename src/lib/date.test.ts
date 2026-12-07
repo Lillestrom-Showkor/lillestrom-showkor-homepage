@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatEventTime } from './date';
+import { eventDateTime, formatEventTime } from './date';
 
 describe('formatEventTime', () => {
   it('gives the weekday, date and time in Norwegian', () => {
@@ -31,5 +31,15 @@ describe('formatEventTime', () => {
     expect(formatEventTime('2026-12-31T22:00', '2027-01-01T01:00')).toBe(
       'torsdag 31. desember 2026 kl. 22:00 – fredag 1. januar 2027 kl. 01:00',
     );
+  });
+});
+
+describe('eventDateTime', () => {
+  it('is the start, with its time', () => {
+    expect(eventDateTime({ start: '2026-12-04T19:00', timeUnknown: false })).toBe('2026-12-04T19:00');
+  });
+
+  it('is only the date when the time is not set yet', () => {
+    expect(eventDateTime({ start: '2026-12-04T00:00', timeUnknown: true })).toBe('2026-12-04');
   });
 });
