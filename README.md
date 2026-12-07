@@ -4,7 +4,7 @@ Her er koden til hjemmesiden til Lillestrøm Showkor. Siden er laget i Next.js, 
 
 ## Innlegg og bilder
 
-Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`.
+Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`. Filnavnet blir adressen til innlegget (`/posts/<filnavn>`), så bruk bare små bokstaver a–z, tall og bindestrek: `lillestrom`, ikke `lillestrøm`. CMS-et lager slike navn av seg selv, og en test stopper et filnavn med andre tegn.
 
 Bilder til et innlegg legges i en egen mappe med samme navn som innlegget: `public/images/posts/<slug>/`.
 I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen de står i teksten:
@@ -26,6 +26,8 @@ Mer tekst ...
 ![Publikum](publikum.jpg)
 ```
 
+- `title` og `date` må være med, og `date` skrives `ÅÅÅÅ-MM-DD`. Mangler en av dem, eller har datoen feil form, stopper bygget med en feilmelding som sier hvilket innlegg og felt det gjelder.
+- Teksten i det første avsnittet blir utdraget som vises i lister og når innlegget deles. Et avsnitt med bare et bilde hoppes over.
 - `image` i frontmatter er bildet øverst i innlegget, og forsidebildet i lister og når innlegget deles i sosiale medier.
 - `imageAlt` beskriver forsidebildet for de som ikke ser det (skjermlesere og Google). Uten den brukes tittelen.
 - Uten `image` brukes det første bildet i teksten som forsidebilde, og ingen bilde vises øverst i innlegget. Har innlegget ingen bilder i det hele tatt, brukes standardbildet som er satt i `defaultPostImage` i `data/info.json` (nå logoen).
@@ -58,7 +60,7 @@ Mange bilder, for eksempel fra en konsert, kan samles i et galleri i stedet for 
 
 ### Konserter og arrangementer
 
-Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-TTMM-slug.yml` (startdato, klokkeslett og navnet), så to forestillinger samme dag får hvert sitt navn. Eldre arrangementer har bare datoen i navnet, `ÅÅÅÅ-MM-DD-slug.yml`. I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
+Konserter, åpne øvelser og andre arrangementer ligger som egne filer i `data/events/`, med navn på formen `ÅÅÅÅ-MM-DD-TTMM-slug.yml` (startdato, klokkeslett og navnet), så to forestillinger samme dag får hvert sitt navn. Som for innlegg blir filnavnet adressen (`/arrangementer/<filnavn>`), så bruk bare a–z, tall og bindestrek. Eldre arrangementer har bare datoen i navnet, `ÅÅÅÅ-MM-DD-slug.yml`. I CMS-et ligger de under «Arrangementer». Tidspunkt skrives i norsk tid, og `end`, `address`, `postalCode` og `city` er valgfrie (uten `city` brukes Lillestrøm). `address` er bare gate og nummer, siden postnummer og by har egne felt.
 
 Er datoen klar, men ikke klokkeslettet, settes `timeUnknown: true` (i CMS-et «Klokkeslett ikke bestemt ennå»). Da teller bare datoene i `start` og `end`: siden viser «klokkeslett kommer», og Google får bare datoene. `end` kan stå tom, eller beholde en sluttid som brukes igjen når krysset fjernes. Filnavnet beholder klokkeslettet det ble laget med, også når det riktige klokkeslettet legges inn:
 
@@ -84,7 +86,7 @@ events:
 - I CMS-et velger du arrangementer i feltet «Arrangementer» i innlegget. Finnes ikke arrangementet ennå, kan du lage det der uten å forlate innlegget, og arrangementer kan også redigeres derfra. Det lagres sammen med innlegget, i samme pull request.
 - Bygget stopper med en feilmelding hvis et innlegg peker på et arrangement som ikke finnes, eller hvis to arrangementer har samme starttid og sted (da er det trolig lagt inn to ganger).
 
-Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren når det skjer, så det trengs ingen ny deploy. Bare de 10 nyeste tidligere arrangementene vises, i kort form med dato og navn. Flere forestillinger av samme arrangement (samme navn og sted, høyst en uke mellom hver) vises samlet, med alle tidspunktene. Lag én fil per forestilling. Kommende arrangementer vises med blomsten fra logoen, i oransje, rosa, blå og grønn etter tur (`src/components/EventArt.tsx`).
+Alle arrangementer vises på `/arrangementer`. Kommende arrangementer står først, med tid, sted og lenke til det nyeste innlegget om dem. Et arrangement flyttes til «Tidligere arrangementer» når `end` er passert, eller ved midnatt etter startdagen hvis det ikke har `end`. Siden lages på nytt på serveren én gang i døgnet, så det trengs ingen ny deploy, men flyttingen kan komme opptil et døgn etter at arrangementet er over. Det samme gjelder siden til hvert arrangement, som slutter å vise «Kjøp billetter» når arrangementet er over. Bare de 10 nyeste tidligere arrangementene vises, i kort form med dato og navn. Flere forestillinger av samme arrangement (samme navn og sted, høyst en uke mellom hver) vises samlet, med alle tidspunktene. Lag én fil per forestilling. Kommende arrangementer vises med blomsten fra logoen, i oransje, rosa, blå og grønn etter tur (`src/components/EventArt.tsx`).
 
 Kommende arrangementer har også data for Google på `/arrangementer`, også de som ikke har noe innlegg. Beskrivelse og bilde hentes fra det nyeste innlegget om arrangementet. Uten innlegg brukes delingsbildet og ingen beskrivelse, og arrangementet lenkes til sin plass på siden (`/arrangementer#<filnavn>`).
 
@@ -98,7 +100,7 @@ Forsiden viser det nyeste innlegget som ikke har gått ut. Har alle gått ut, vi
 
 Arrangementer samme dag som `date` eller tidligere teller ikke. Et innlegg som skrives etter en konsert (også samme kveld), vises derfor i 90 dager, eller til et nyere innlegg tar over.
 
-Forsiden lages på nytt når innlegget går ut (og minst én gang i døgnet), så det forsvinner uten at siden må publiseres på nytt.
+Forsiden lages på nytt på serveren én gang i døgnet, så innlegget forsvinner uten at siden må publiseres på nytt. Det kan bli stående opptil et døgn etter at det har gått ut.
 
 ## Publiseringsverktøy (CMS)
 
@@ -137,3 +139,6 @@ Nye tester legges i en `.test.ts`-fil under `src/`, så finner Vitest dem av seg
 ## Sjekker på pull requests
 
 Hver pull request kjører formatering, lint, typesjekk, enhetstester og bygg, og må være grønne før de kan flettes inn i `main`.
+
+- Sjekkene ligger i `.github/workflows/checks.yml`. Jobbene henter `node_modules` fra en cache (`.github/actions/setup`), og kjører `npm ci` bare når `package-lock.json` eller Node-versjonen er endret.
+- Navnene på jobbene er påkrevde sjekker i regelsettet «Protect main» på GitHub. Endres et navn, må det endres der også.
