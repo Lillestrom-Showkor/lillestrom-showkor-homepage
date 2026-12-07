@@ -21,7 +21,12 @@ type NavItemProps = {
 const NavItem = ({ path, sections, title, currentPath, onClose }: NavItemProps) => (
   <li className={style.item}>
     {/* Closing matters for the current page's link, which doesn't load a new page. */}
-    <Link href={path} aria-current={navCurrent(path, currentPath, sections)} onClick={() => onClose?.()}>
+    <Link
+      href={path}
+      aria-current={navCurrent(path, currentPath, sections)}
+      data-label={title}
+      onClick={() => onClose?.()}
+    >
       {title}
     </Link>
   </li>

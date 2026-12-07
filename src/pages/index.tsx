@@ -132,13 +132,11 @@ export default function Index({ featuredEvent, featuredPost }: IndexProps) {
   return (
     <Layout className={style.index} skipTo={eventFirst ? EVENT_ID : ABOUT_ID}>
       <ContentMeta title={'Show, sang og glede på Romerike'} path={'/'} jsonLd={organizationJsonLd()} />
-      <section className={cn(style.title, style.collage)}>
-        <div className={style.content}>
-          <h1>Lillestrøm Showkor</h1>
-        </div>
-        {/* Faded background behind the title, so it is left out for screen readers. */}
+      <section className={style.title}>
+        {/* The logo in the header already shows the name, so the heading is only for screen readers. */}
+        <h1 className="visually-hidden">Lillestrøm Showkor</h1>
         <Image
-          alt=""
+          alt="Lillestrøm Showkor synger på julekonsert i en kirke"
           src={heroImg}
           className={style.coverImg}
           loading="eager"
