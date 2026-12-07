@@ -24,9 +24,14 @@
     }
 
     .img {
-      height: 10rem;
-      width: 16rem;
-      border-radius: 50%;
+      // Square, so the flower keeps its shape.
+      height: 14rem;
+      width: 14rem;
+      // Cut to the shape of the logo's flower. A faded circle underneath fills the notches between the
+      // petals, so the photo doesn't break into four pieces.
+      mask:
+        url('/images/logo/flower.svg') center / contain no-repeat,
+        radial-gradient(closest-side, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
       object-fit: cover;
       margin: 1rem 0 1rem 0;
     }

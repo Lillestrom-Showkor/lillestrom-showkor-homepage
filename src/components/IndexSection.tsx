@@ -20,7 +20,7 @@ type SectionProps = {
   imageAlt?: string;
 };
 
-/** A section of the main page: a heading, text and a round picture beside it. */
+/** A section of the main page: a heading, text and a picture beside it, in the shape of the logo's flower. */
 const IndexSection = ({ id, children, className, title, imageSrc, imageAlt = '', imageLeft = false }: SectionProps) => {
   return (
     // tabIndex -1 lets the skip link move focus here, not just scroll.
