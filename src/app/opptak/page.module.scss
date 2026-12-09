@@ -1,4 +1,17 @@
+@use 'src/styles/abstracts/_constants' as constants;
+
+// The text, with the sign-up form after it on phones and beside it on wider screens.
 .join {
+  display: grid;
+  gap: 2rem;
+
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.text {
   > p:first-child {
     margin-top: 0;
   }
@@ -6,13 +19,16 @@
   h2 {
     margin-top: 2rem;
   }
+}
 
-  .signup {
-    margin-top: 2rem;
-    max-width: 40rem;
+.signup {
+  h2 {
+    margin-top: 0;
+  }
 
-    h2 {
-      margin-top: 0;
-    }
+  // Stays in view while the text beside it scrolls past, as long as the window is tall enough to show all of it.
+  @media screen and (min-width: constants.$twoColumnBreakpoint) and (min-height: 40rem) {
+    position: sticky;
+    top: 1rem;
   }
 }
