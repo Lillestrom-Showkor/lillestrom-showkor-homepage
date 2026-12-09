@@ -7,12 +7,12 @@ events:
   - '2024-12-16-julekonsert-sammen-med-syng-med-oss-koret'
 ---
 
-16.desember er det klart for julekonsert med Lillestrøm Showkor og sangkoret "Syng med oss"! Konserten blir 16.desember kl. 18:00 i Øvre Rælingen Kirke.
+16. desember er det klart for julekonsert med Lillestrøm Showkor og sangkoret "Syng med oss"! Konserten starter kl. 18:00 i Øvre Rælingen kirke.
 
 Denne julekonserten kan du få høre sanger som Amazing Grace, Oh Holy Night, Stjernesludd og mange flere. I tillegg kommer koret "Syng med oss" til å bidra med kjente norske julesanger, hvor det helt sikkert blir mulighet for publikum å bli med på sangen.
 
-Sangkoret "Syng med oss" er et inkluderingskor, hvor personer med nedsatt funksjonsevne møtes i et kjærlig miljø for å lage musikk i fellesskap. Vi i Lillestrøm er stolte av å få holde konsert sammen med denne herlige gjengen!
+Sangkoret "Syng med oss" er et inkluderingskor, hvor personer med nedsatt funksjonsevne møtes i et kjærlig miljø for å lage musikk i fellesskap. Vi i Lillestrøm Showkor er stolte av å få holde konsert sammen med denne herlige gjengen!
 
-Vi håper å se deg på konserten og gleder oss til skape julestemning! Dørene åpner 16.desember klokken 17:30, og inngangsbilletten koster 100kr per voksen.
+Vi håper å se deg på konserten og gleder oss til å skape julestemning! Dørene åpner klokken 17:30, og inngangsbilletten koster 100 kr per voksen.
 
 ![Julekonsert Lillestrøm Showkor og Syng med oss](/images/julekonsert_invite.jpg 'Julekonsert Lillestrøm Showkor og Syng med oss')

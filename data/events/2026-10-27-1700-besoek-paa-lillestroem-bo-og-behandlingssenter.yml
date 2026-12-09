@@ -1,9 +1,9 @@
-name: 'Besøk på Lillestrøm Bo og Behandlingssenter'
+name: 'Besøk på Lillestrøm bo- og behandlingssenter'
 shows:
   - start: '2026-10-27T17:00'
     timeUnknown: false
     end: ''
-location: 'LIBOS'
-address: 'Alexander Kiellandsgate 9'
+location: 'Lillestrøm bo- og behandlingssenter (LIBOS)'
+address: 'Alexander Kiellands gate 9'
 postalCode: '2000'
 city: 'Lillestrøm'

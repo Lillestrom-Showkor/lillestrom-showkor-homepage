@@ -209,10 +209,10 @@ export default async function Index() {
         imageSrc={bookingImg}
         imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
         imageLeft={sections.booking.imageLeft}
-        title={'Konserter og Opptredener'}
+        title={'Konserter og opptredener'}
       >
         <p>
-          Vi opptrer på både små og store arenaer. Vi har årlig vært på sykehjem og Lysvandring og langs Sagelva med
+          Vi opptrer på både små og store arenaer. Vi har årlig vært på sykehjem og på Lysvandring langs Sagelva med
           rolige fremføringer for å glede unge og gamle. I tillegg har vi regelmessig større konserter. Blant annet har
           vi hatt flere konserter på Lillestrøm Kultursenter, samt på{' '}
           <NewTabLink href={'https://www.byfesten.no/'}>Byfesten i Lillestrøm</NewTabLink>.
