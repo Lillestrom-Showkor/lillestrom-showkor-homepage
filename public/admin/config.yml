@@ -345,14 +345,16 @@ singletons:
         label: Bilde for booking
         hint: >-
           Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen, og øverst på
-          kontaktsiden, som en bred stripe der bare midten av bildet synes. Velg et bilde av koret som opptrer. Bruk et bilde som er minst 1400 piksler bredt, ellers blir det uskarpt.
+          kontaktsiden, som en bred stripe der bare midten av bildet synes. Velg et bilde av koret som opptrer. Bruk
+          et bilde som er minst 1400 piksler bredt, ellers blir det uskarpt.
         widget: object
         fields: *photo
       - name: joinImage
         label: Bilde på opptakssiden
         hint: >-
           Vises øverst på opptakssiden, som en bred stripe der bare midten av bildet synes. Velg et bilde som viser
-          hvordan det er å være med i koret, for eksempel fra en øvelse. Bruk et bilde som er minst 1400 piksler bredt, ellers blir det uskarpt.
+          hvordan det er å være med i koret, for eksempel fra en øvelse. Bruk et bilde som er minst 1400 piksler bredt,
+          ellers blir det uskarpt.
         widget: object
         fields: *photo
       - name: rehearsals
