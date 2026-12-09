@@ -27,6 +27,15 @@ export type Tickets = {
   ticketSale: TicketSale | null;
 };
 
+/** Someone who supports an event, like a funder giving a grant or a sponsor, credited on the event's page. */
+export type Supporter = {
+  name: string;
+  /** Their logo, like `/images/events/<slug>/logo.svg`. Without one the name is shown as text. */
+  logo: string | null;
+  /** Their website. */
+  url: string | null;
+};
+
 /**
  * One show of an event, with the event's place and tickets filled in where the show doesn't set its own. Times are
  * local time in the `timeZone` of data/info.json, `YYYY-MM-DDTHH:mm`.
@@ -67,6 +76,8 @@ type EventType = Place &
     prices: TicketPrice[];
     /** The event on Facebook. */
     facebookUrl: string | null;
+    /** Those who support the event, in the order they were entered. Empty when there are none. */
+    supporters: Supporter[];
   };
 
 /**

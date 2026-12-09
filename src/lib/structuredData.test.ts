@@ -23,6 +23,7 @@ const event: EventShow = {
   ticketSale: null,
   prices: [],
   facebookUrl: null,
+  supporters: [],
   ownPlace: false,
   ownTickets: false,
 };

@@ -27,6 +27,7 @@ export function testEvent(
     ticketSale: null,
     prices: [],
     facebookUrl: null,
+    supporters: [],
     ...fields,
   };
   return {

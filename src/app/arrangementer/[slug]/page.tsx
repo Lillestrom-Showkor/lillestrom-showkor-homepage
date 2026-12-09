@@ -9,6 +9,7 @@ import { eventColor } from 'src/components/EventArt';
 import NewTabLink from 'src/components/NewTabLink';
 import PostContent from 'src/components/PostContent';
 import PostPreview from 'src/components/PostPreview';
+import Supporters from 'src/components/Supporters';
 import WinkingFlower from 'src/components/WinkingFlower';
 import type { Show } from 'src/types/event';
 import { getEventPage as loadEventPage } from 'src/lib/api';
@@ -158,6 +159,7 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
             </p>
           )}
           {isOver && <p className={style.over}>Arrangementet er over.</p>}
+          <Supporters supporters={event.supporters} />
         </div>
         {event.image !== null && imageSize !== null ? (
           <Image

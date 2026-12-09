@@ -7,3 +7,6 @@ location: 'Skårer kirke'
 address: 'Løkenåsveien 35'
 postalCode: '1473'
 city: 'Lørenskog'
+supporters:
+  - name: 'Norges Korforbund Oslo-Akershus'
+    url: 'https://www.kor.no/'

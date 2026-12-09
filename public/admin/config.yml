@@ -301,6 +301,33 @@ collections:
         widget: string
         required: false
         pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+      - name: supporters
+        label: Støttet av
+        label_singular: Støttespiller
+        hint: >-
+          Valgfritt. Den som har gitt tilskudd eller sponset arrangementet, for eksempel Norges Korforbund. Vises under
+          «Med støtte fra» på arrangementets side, også etter at det er over.
+        widget: list
+        required: false
+        summary: '{{name}}'
+        fields:
+          - name: name
+            label: Navn
+            hint: For eksempel «Norges Korforbund Oslo-Akershus». Brukes som bildebeskrivelse for logoen.
+            widget: string
+          - name: logo
+            label: Logo
+            hint: >-
+              Valgfritt. Helst SVG eller PNG med gjennomsiktig bakgrunn, slik den lastes ned fra støttespilleren. Uten
+              logo vises navnet som tekst.
+            widget: image
+            required: false
+          - name: url
+            label: Nettside
+            hint: Valgfritt. Logoen eller navnet lenker hit.
+            widget: string
+            required: false
+            pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
 
 # Single files, outside the collections. The CMS writes only the fields listed here, so data/settings.json holds
 # nothing else. What only changes with the code (the site's address, time zone, logos, org. nr.) is in data/info.json.
