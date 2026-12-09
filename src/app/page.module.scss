@@ -1,6 +1,10 @@
 @use 'src/styles/abstracts/_constants' as constants;
 @use 'src/styles/abstracts/_colors' as colors;
 
+// The widest the photo at the top of the page is stretched: the width of the widest regular screens (1440p).
+// Ultrawides go past it.
+$heroMaxWidth: 2560px;
+
 .index {
   .title {
     position: relative;
@@ -24,6 +28,14 @@
         height: auto;
         min-height: 16rem;
         max-height: 75svh;
+      }
+
+      // Ultrawides would stretch it soft and crop its top and bottom. There it stops growing, centred, with
+      // its sides faded into the white like its bottom.
+      @media screen and (min-width: $heroMaxWidth + 1px) {
+        max-width: $heroMaxWidth;
+        margin-inline: auto;
+        mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
       }
     }
 
