@@ -67,7 +67,15 @@ collections:
     media_folder: /public/images/posts/{{filename}}
     public_folder: /images/posts/{{filename}}
     preview_path: posts/{{filename}}
-    sortable_fields: [date, title]
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    view_groups:
+      - label: År
+        field: date
+        pattern: '\d{4}'
     fields:
       - name: title
         label: Tittel
@@ -130,15 +138,32 @@ collections:
     # The file name is the date the event was first saved and its name, like `2027-01-20-varkonsert.yml`. Posts
     # link to events by it. The start of each show is in a list, which a file name can't be made from. Events from
     # before 2027 are named by their start, like `2026-12-04-1900-julekonsert.yml` or `2026-12-01-julekonsert.yml`.
+    # So the list is sorted, grouped and filtered by the first show's start instead, which Sveltia reads as
+    # `shows.0.start`. The shows must then be in order, which src/lib/events.test.ts checks.
     identifier_field: name
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
     # Each event's pictures go in their own folder, like posts' do.
     media_folder: /public/images/events/{{filename}}
     public_folder: /images/events/{{filename}}
     preview_path: arrangementer/{{filename}}
-    # The times are in the list of shows, which a summary can't read. The file name starts with a date.
-    summary: '{{name}} ({{location}}) – {{filename}}'
-    sortable_fields: [name, slug]
+    summary: "{{shows.0.start | date('DD.MM.YYYY')}} – {{name}} ({{location}})"
+    sortable_fields:
+      fields: [shows.0.start, name]
+      default:
+        field: shows.0.start
+        direction: descending
+    view_groups:
+      - label: År
+        field: shows.0.start
+        pattern: '\d{4}'
+    # Compares the first show's start with today, so an event is «Kommende» all of the day it starts.
+    view_filters:
+      - label: Kommende
+        field: shows.0.start
+        gte: '{{today}}'
+      - label: Tidligere
+        field: shows.0.start
+        lt: '{{today}}'
     fields:
       - name: name
         label: Navn
@@ -148,9 +173,9 @@ collections:
         label: Forestillinger
         label_singular: Forestilling
         hint: >-
-          Én rad for hver forestilling, for eksempel kl. 15 og kl. 19 samme dag. Stedet, billettene og prisene under
-          gjelder alle forestillingene, med mindre en forestilling har sitt eget sted eller egne billetter. Er det et
-          annet program, andre priser eller en annen plakat, lag heller et nytt arrangement.
+          Én rad for hver forestilling, i tidsrekkefølge, for eksempel kl. 15 og kl. 19 samme dag. Stedet, billettene
+          og prisene under gjelder alle forestillingene, med mindre en forestilling har sitt eget sted eller egne
+          billetter. Er det et annet program, andre priser eller en annen plakat, lag heller et nytt arrangement.
         widget: list
         min: 1
         default:
