@@ -1,7 +1,19 @@
+@use 'src/styles/abstracts/_constants' as constants;
+
 .post {
   max-width: 100%;
 
+  // The title, date and text keep to a narrower, centred column, so lines stay short enough to read easily on
+  // wide screens. The header image and the event cards are narrower still, and centred in it.
+  > h1,
   .meta {
+    max-width: constants.$readingWidth;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .meta {
+    display: block;
     font-weight: 400;
     margin-bottom: 2rem;
   }
@@ -35,4 +47,13 @@
     aspect-ratio: 16 / 9;
     border-radius: 1rem;
   }
+}
+
+// Each block of a post's text keeps to the column, so a gallery can opt out and use the page's full width for its
+// photos (see Gallery.module.scss). Outside .post and in :where(), so it has no weight and the gallery's own rule
+// wins.
+:where(.post .content) > * {
+  max-width: constants.$readingWidth;
+  margin-left: auto;
+  margin-right: auto;
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import cn from 'classnames';
 
-import { formatDate } from 'src/lib/date';
+import { formatPostDate } from 'src/lib/date';
 
 import style from 'src/styles/components/PostPreview.module.scss';
 
@@ -22,25 +22,29 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageA
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <section className={cn(className, style.postPreview)}>
-      {/* A bigger target for mouse and touch. Keyboard and screen reader users get the title link below, which
-          goes to the same post, instead of meeting the link twice. */}
-      <Link className={style.imageLink} as={`/posts/${slug}`} href="/posts/[slug]" tabIndex={-1} aria-hidden="true">
+      <div className={style.imageFrame}>
         <Image
           className={style.image}
           src={coverImage}
           width={360}
           height={270}
-          alt={imageAlt ?? title}
+          // Read before the title now that it is no longer hidden inside a link; without a description of its
+          // own it is left out, rather than reading the title twice.
+          alt={imageAlt ?? ''}
           // Full width on phones, then 40% of the column up to 22rem (see PostPreview.module.scss).
           sizes={'(min-width: 55rem) 22rem, (min-width: 40rem) 40vw, 100vw'}
         />
-      </Link>
+      </div>
       <Heading className={style.title}>
-        <Link as={`/posts/${slug}`} href="/posts/[slug]">
+        {/* Covers the whole preview, so the image and the text can be clicked too, while keyboard and screen
+            reader users meet one link, the title. */}
+        <Link className={style.titleLink} as={`/posts/${slug}`} href="/posts/[slug]">
           {title}
         </Link>
       </Heading>
-      <span className={style.meta}>{formatDate(date)}</span>
+      <time className={style.meta} dateTime={date.slice(0, 10)}>
+        {formatPostDate(date)}
+      </time>
       <p className={style.excerpt}>{excerpt}</p>
     </section>
   );

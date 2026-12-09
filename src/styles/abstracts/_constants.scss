@@ -2,6 +2,8 @@ $mobileMaxWidth: 40rem;
 // From here the home page sections put their image beside the text, which keeps lines readable.
 $twoColumnBreakpoint: 48rem;
 $maxWidth: 64rem;
+// The widest a post's text gets: about 70 characters a line at its 18px, which is comfortable to read.
+$readingWidth: 36rem;
 // Space between the content and the sides of the window (set in main.scss).
 $pagePadding: var(--page-padding);
 // From here the content stops growing and the space at the sides grows instead: $maxWidth plus the widest
