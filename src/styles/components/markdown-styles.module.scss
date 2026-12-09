@@ -27,4 +27,6 @@
   height: auto;
   margin: 0 auto;
   display: block;
+  // The same soft corners as the site's other images. The gallery sets its own, smaller ones.
+  border-radius: 1rem;
 }

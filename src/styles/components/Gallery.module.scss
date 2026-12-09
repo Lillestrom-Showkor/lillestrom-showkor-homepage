@@ -34,7 +34,7 @@
 
 .thumbnailLink {
   display: block;
-  border-radius: 0.25rem;
+  border-radius: 0.5rem;
 
   &:focus-visible {
     outline: 3px solid colors.$text;
@@ -53,7 +53,7 @@
   height: auto;
   aspect-ratio: var(--aspect);
   object-fit: cover;
-  border-radius: 0.25rem;
+  border-radius: 0.5rem;
   background-color: colors.$brandBlue;
 }
 

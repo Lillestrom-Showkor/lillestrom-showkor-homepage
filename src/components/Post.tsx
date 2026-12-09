@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import cn from 'classnames';
 
@@ -35,8 +36,16 @@ const Post = ({ title, image, imageAlt, imageSize, date, content, events }: Post
           src={image}
           width={imageSize?.width ?? 1280}
           height={imageSize?.height ?? 720}
-          // Not wider than it is, so a small picture isn't blown up and blurred.
-          style={imageSize !== null ? { maxWidth: `${imageSize.width}px` } : undefined}
+          // Not wider than it is, so a small picture isn't blown up and blurred. Its shape lets a tall poster
+          // narrow to fit its height (see Post.module.scss).
+          style={
+            imageSize !== null
+              ? ({
+                  maxWidth: `${imageSize.width}px`,
+                  '--aspect': imageSize.width / imageSize.height,
+                } as CSSProperties)
+              : undefined
+          }
           alt={imageAlt ?? title}
           // Shown at most 35rem wide, or the column's width on smaller screens.
           sizes="(max-width: 37rem) 100vw, 35rem"

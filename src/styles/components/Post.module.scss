@@ -7,14 +7,17 @@
   }
 
   // Centred, at most 35rem wide, in its own shape, so posters aren't cropped. A tall poster stops at a height
-  // that leaves some of the post in sight, and is then shown whole.
+  // that leaves some of the post in sight, and is then shown whole. A tall poster is also narrowed to the width
+  // that height gives it (`--aspect` is set in Post.tsx), so the box hugs the picture and the rounded corners
+  // land on the picture, not on empty space beside it.
   .image {
     display: block;
-    width: min(100%, 35rem);
+    width: min(100%, 35rem, 32rem * var(--aspect, 100));
     height: auto;
     max-height: 32rem;
     margin: 0 auto;
     object-fit: contain;
+    border-radius: 1rem;
   }
 
   .unknownSize {
@@ -30,5 +33,6 @@
     max-width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
+    border-radius: 1rem;
   }
 }
