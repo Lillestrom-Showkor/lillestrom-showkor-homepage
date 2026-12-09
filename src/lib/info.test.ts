@@ -6,14 +6,14 @@ import { describe, expect, it } from 'vitest';
 import info from 'src/lib/info';
 
 /**
- * The photos on the front page, the contact page and Opptak are chosen in the CMS under «Innstillinger». A photo that isn't
- * in public/ would only show up as a broken page, so stop the build here instead.
+ * The photos on the front page and at the top of other pages are chosen in the CMS under «Innstillinger». A photo
+ * that isn't in public/ would only show up as a broken page, so stop the build here instead.
  */
 const photos = [
   { name: 'heroImage', photo: info.heroImage },
   { name: 'aboutImage', photo: info.aboutImage },
   { name: 'bookingImage', photo: info.bookingImage },
-  { name: 'joinImage', photo: info.joinImage },
+  ...Object.entries(info.pageBanners).map(([page, photo]) => ({ name: `pageBanners.${page}`, photo })),
 ];
 
 describe('photos in data/settings.json', () => {

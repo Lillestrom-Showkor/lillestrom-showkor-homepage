@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import Layout from 'src/components/Layout';
 import PostPreview from 'src/components/PostPreview';
+import PageBanner, { PageContent } from 'src/components/PageBanner';
 import { getAllPosts } from 'src/lib/api';
 import { pageMetadata } from 'src/lib/metadata';
 import { aktueltPagePath, pageCount, postsOnPage } from 'src/lib/pagination';
@@ -24,40 +25,47 @@ export default async function AktueltPage({ page }: { page: number }) {
   const totalPages = pageCount(allPosts.length);
   const isFirstPage = page === 1;
   return (
-    <Layout className={style.blog}>
-      <h1>
-        Aktuelt
-        {!isFirstPage && <> – side {page}</>}
-      </h1>
-      {posts.map((post) => (
-        <PostPreview
-          className={style.postPrev}
-          key={post.slug}
-          title={post.title}
-          coverImage={post.image}
-          date={post.date}
-          slug={post.slug}
-          excerpt={post.excerpt}
-          imageAlt={post.imageAlt}
-        />
-      ))}
-      {totalPages > 1 && (
-        <nav className={style.pagination} aria-label={'Flere innlegg'}>
-          {page > 1 && (
-            <Link className={style.newer} href={aktueltPagePath(page - 1)} rel="prev">
-              ← Nyere innlegg
-            </Link>
-          )}
-          <span className={style.position}>
-            Side {page} av {totalPages}
-          </span>
-          {page < totalPages && (
-            <Link className={style.older} href={aktueltPagePath(page + 1)} rel="next">
-              Eldre innlegg →
-            </Link>
-          )}
-        </nav>
-      )}
+    <Layout fullWidth>
+      <PageBanner
+        page="aktuelt"
+        title={
+          <>
+            Aktuelt
+            {!isFirstPage && <> – side {page}</>}
+          </>
+        }
+      />
+      <PageContent className={style.blog}>
+        {posts.map((post) => (
+          <PostPreview
+            className={style.postPrev}
+            key={post.slug}
+            title={post.title}
+            coverImage={post.image}
+            date={post.date}
+            slug={post.slug}
+            excerpt={post.excerpt}
+            imageAlt={post.imageAlt}
+          />
+        ))}
+        {totalPages > 1 && (
+          <nav className={style.pagination} aria-label={'Flere innlegg'}>
+            {page > 1 && (
+              <Link className={style.newer} href={aktueltPagePath(page - 1)} rel="prev">
+                ← Nyere innlegg
+              </Link>
+            )}
+            <span className={style.position}>
+              Side {page} av {totalPages}
+            </span>
+            {page < totalPages && (
+              <Link className={style.older} href={aktueltPagePath(page + 1)} rel="next">
+                Eldre innlegg →
+              </Link>
+            )}
+          </nav>
+        )}
+      </PageContent>
     </Layout>
   );
 }

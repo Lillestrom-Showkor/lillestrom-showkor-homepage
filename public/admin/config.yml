@@ -344,19 +344,35 @@ singletons:
       - name: bookingImage
         label: Bilde for booking
         hint: >-
-          Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen, og øverst på
-          kontaktsiden, som en bred stripe der bare midten av bildet synes. Velg et bilde av koret som opptrer. Bruk
-          et bilde som er minst 1400 piksler bredt, ellers blir det uskarpt.
+          Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen. Velg et bilde av
+          koret som opptrer.
         widget: object
         fields: *photo
-      - name: joinImage
-        label: Bilde på opptakssiden
+      - name: pageBanners
+        label: Toppbilder
         hint: >-
-          Vises øverst på opptakssiden, som en bred stripe der bare midten av bildet synes. Velg et bilde som viser
-          hvordan det er å være med i koret, for eksempel fra en øvelse. Bruk et bilde som er minst 1400 piksler bredt,
-          ellers blir det uskarpt.
+          Den brede stripen øverst på Aktuelt, Arrangementer, Kontakt og Opptak. Beskjær bildet til omtrent 4:1
+          (fire ganger så bredt som høyt) rundt ansiktene, og bruk et bilde som er minst 1400 piksler bredt, helst
+          2000–2400, ellers blir det uskarpt. På mobil kuttes litt av sidene, på store skjermer litt over og under, så
+          hold ansiktene i midten.
         widget: object
-        fields: *photo
+        fields:
+          - name: aktuelt
+            label: Aktuelt
+            widget: object
+            fields: *photo
+          - name: arrangementer
+            label: Arrangementer
+            widget: object
+            fields: *photo
+          - name: kontakt
+            label: Kontakt
+            widget: object
+            fields: *photo
+          - name: opptak
+            label: Opptak
+            widget: object
+            fields: *photo
       - name: rehearsals
         label: Øvelser
         hint: >-

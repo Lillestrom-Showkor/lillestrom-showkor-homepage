@@ -2,8 +2,6 @@ import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
 import FormCard from 'src/components/FormCard';
 import PageBanner, { PageContent } from 'src/components/PageBanner';
-import info from 'src/lib/info';
-import { localImageSize } from 'src/lib/markdown';
 import { pageMetadata } from 'src/lib/metadata';
 
 import style from './page.module.scss';
@@ -31,13 +29,11 @@ const TOPICS = [
   },
 ];
 
-export default async function ContactPage() {
-  // The same photo as by «Konserter og Opptredener» on the front page, which links here. Chosen in the CMS.
-  const photo = { ...info.bookingImage, ...(await localImageSize(info.bookingImage.src)) };
+export default function ContactPage() {
   return (
     <Layout fullWidth>
       <article>
-        <PageBanner title="Kontakt Lillestrøm Showkor" image={photo} />
+        <PageBanner title="Kontakt Lillestrøm Showkor" page="kontakt" />
         <PageContent className={style.columns}>
           <div className={style.topics}>
             <p className={style.lead}>Lurer du på noe? Skriv til oss, så svarer vi så fort vi kan.</p>

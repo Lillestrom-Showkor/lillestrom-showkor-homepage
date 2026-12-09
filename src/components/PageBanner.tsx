@@ -2,19 +2,27 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import cn from 'classnames';
 
+import info from 'src/lib/info';
+import { localImageSize } from 'src/lib/markdown';
+
 import style from 'src/styles/components/PageBanner.module.scss';
 
+/** The pages with a banner, each with its photo under «Toppbilder» in the CMS (`pageBanners` in settings). */
+export type BannerPage = keyof typeof info.pageBanners;
+
 type PageBannerProps = {
-  /** The page's heading, shown on the faded bottom of the photo. */
-  title: string;
-  image: { src: string; width: number; height: number; alt: string };
+  /** The page's heading, shown on the faded bottom of the photo, or under it on phones. */
+  title: ReactNode;
+  page: BannerPage;
 };
 
 /**
- * A photo across the whole window at the top of a page, with the page's heading on it. Use it in a `fullWidth`
- * Layout, with the content below in a PageContent.
+ * A wide, low photo at the top of a page, with the page's heading. Use it in a `fullWidth` Layout, with the
+ * content below in a PageContent.
  */
-export default function PageBanner({ title, image }: PageBannerProps) {
+export default async function PageBanner({ title, page }: PageBannerProps) {
+  const photo = info.pageBanners[page];
+  const image = { ...photo, ...(await localImageSize(photo.src)) };
   return (
     <header className={style.banner}>
       <Image

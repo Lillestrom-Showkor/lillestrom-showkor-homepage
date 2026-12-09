@@ -1,8 +1,8 @@
 @use 'src/styles/abstracts/_constants' as constants;
 @use 'src/styles/abstracts/_colors' as colors;
 
-// The widest the photo gets. At 22rem tall it then shows about 40% of a 4:3 photo's height: wider, and a strip
-// so thin that faces fall outside it.
+// The widest the photo gets: wider, and the strip gets so thin that little of the photo is left. At this width
+// and 13rem tall it is a 5.5:1 strip, so photos for it should be cropped about 4:1 around the people.
 $bannerMaxWidth: 72rem;
 
 .banner {
@@ -13,45 +13,59 @@ $bannerMaxWidth: 72rem;
   .image {
     display: block;
     width: 100%;
-    height: 14rem;
+    height: 9rem;
     object-fit: cover;
-    // Faces are usually in the upper part of a photo of people.
-    object-position: center 20%;
+    // Photos are cropped for the banner around the faces (see «Toppbilder» in the CMS), so take the middle.
+    object-position: center;
     opacity: 0.8;
     // It stops growing at $bannerMaxWidth, where a wider strip would crop away the faces. Centred. A photo
     // narrower than this is stretched to fill it, so it needs to be at least about 1400px wide to stay sharp.
     max-width: $bannerMaxWidth;
     margin-inline: auto;
+    // On phones its bottom fades into the page above the heading below it.
+    mask-image: linear-gradient(to bottom, black 50%, transparent);
 
     @media screen and (min-width: constants.$twoColumnBreakpoint) {
-      height: 22rem;
+      height: 13rem;
       // Its sides fade into the white like its bottom, so a photo narrower than the window has no hard edges.
       mask-image: linear-gradient(to right, transparent, black 6rem, black calc(100% - 6rem), transparent);
     }
   }
 
-  // Fades the bottom of the photo into the page. It reaches 1px past the photo, so no edge of it shows below.
-  // Decorative.
+  // Fades the bottom of the photo into the page, under the heading. It reaches 1px past the photo, so no edge of
+  // it shows below. Decorative.
   &::after {
-    content: '';
+    content: none;
     position: absolute;
     left: 0;
     right: 0;
     bottom: -1px;
-    height: 70%;
+    height: 55%;
     background: linear-gradient(to bottom, rgba(colors.$white, 0), colors.$white 85%);
     pointer-events: none;
+
+    // On wider screens, where the heading is on the photo.
+    @media screen and (min-width: constants.$twoColumnBreakpoint) {
+      content: '';
+    }
   }
 
+  // Under the photo on phones, where a heading over two lines would cover most of it. On wider screens it sits
+  // on the photo's faded bottom edge.
   h1 {
-    position: absolute;
+    position: relative;
     z-index: 1;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    margin: 0 auto;
+    margin: -1rem auto 0;
     padding: 0 constants.$pagePadding;
     max-width: constants.$maxWidth;
+
+    @media screen and (min-width: constants.$twoColumnBreakpoint) {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+    }
 
     @media screen and (min-width: constants.$maxWidthBreakpoint) {
       padding: 0;

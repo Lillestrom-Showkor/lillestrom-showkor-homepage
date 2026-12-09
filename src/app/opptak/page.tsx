@@ -2,8 +2,6 @@ import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
 import FormCard from 'src/components/FormCard';
 import PageBanner, { PageContent } from 'src/components/PageBanner';
-import info from 'src/lib/info';
-import { localImageSize } from 'src/lib/markdown';
 import { pageMetadata } from 'src/lib/metadata';
 import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
 
@@ -19,13 +17,11 @@ export const metadata = pageMetadata({
   path: '/opptak',
 });
 
-export default async function JoinPage() {
-  // Chosen in the CMS.
-  const photo = { ...info.joinImage, ...(await localImageSize(info.joinImage.src)) };
+export default function JoinPage() {
   return (
     <Layout fullWidth>
       <article>
-        <PageBanner title="Bli med i Lillestrøm Showkor!" image={photo} />
+        <PageBanner title="Bli med i Lillestrøm Showkor!" page="opptak" />
         <PageContent className={style.join}>
           <p>Så hyggelig at du vurderer å bli en del av Lillestrøm Showkor!</p>
           <p>
