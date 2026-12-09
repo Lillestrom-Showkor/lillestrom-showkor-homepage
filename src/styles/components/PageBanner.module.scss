@@ -18,9 +18,9 @@ $bannerMaxWidth: 72rem;
     // Faces are usually in the upper part of a photo of people.
     object-position: center 20%;
     opacity: 0.8;
-    // It stops growing at $bannerMaxWidth, where a wider strip would crop away the faces, and at the photo's own
-    // width (--photo-width, set by PageBanner), past which it would be stretched blurry. Centred.
-    max-width: min(var(--photo-width), #{$bannerMaxWidth});
+    // It stops growing at $bannerMaxWidth, where a wider strip would crop away the faces. Centred. A photo
+    // narrower than this is stretched to fill it, so it needs to be at least about 1400px wide to stay sharp.
+    max-width: $bannerMaxWidth;
     margin-inline: auto;
 
     @media screen and (min-width: constants.$twoColumnBreakpoint) {

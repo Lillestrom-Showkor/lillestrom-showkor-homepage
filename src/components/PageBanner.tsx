@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import cn from 'classnames';
 
@@ -21,8 +21,6 @@ export default function PageBanner({ title, image }: PageBannerProps) {
         alt={image.alt}
         src={image}
         className={style.image}
-        // Never wider than the photo itself, which would make it blurry (see PageBanner.module.scss).
-        style={{ '--photo-width': `${image.width}px` } as CSSProperties}
         // The first thing on the page, so load it first.
         loading="eager"
         fetchPriority="high"
