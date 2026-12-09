@@ -1,5 +1,13 @@
 {
   "description": "Lillestrøm Showkor er et blandakor i Lillestrøm, med sangere fra hele Nedre Romerike. Hør oss på konsert, book koret, eller bli med på åpen øvelse.",
+  "heroImage": {
+    "src": "/images/cover_julekonsert_2026.jpg",
+    "alt": "Lillestrøm Showkor synger på julekonsert i en kirke"
+  },
+  "aboutImage": {
+    "src": "/images/koret_202611.jpg",
+    "alt": "Korister i Lillestrøm Showkor samlet til gruppebilde foran et stort kunstverk i tre"
+  },
   "rehearsals": {
     "weekday": "tirsdag",
     "start": "18:30",
