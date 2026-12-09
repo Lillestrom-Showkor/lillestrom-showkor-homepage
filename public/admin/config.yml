@@ -31,6 +31,19 @@ media_libraries:
   all:
     # Avoids spaces and æøå in image filenames, which break Markdown image links.
     slugify_filename: true
+  default:
+    config:
+      # Photos straight from a phone are often 4000 px or more and several MB. Uploads are scaled down to fit within
+      # 2560 × 1440, keeping their shape, and saved as WebP, which is all Sveltia converts to. GIF and SVG are left
+      # as they are, so an animated GIF keeps moving.
+      transformations:
+        jpeg: &shrink
+          width: 2560
+          height: 1440
+        png: *shrink
+        webp: *shrink
+        heic: *shrink
+        avif: *shrink
 
 slug:
   encoding: ascii
@@ -64,15 +77,18 @@ collections:
         widget: datetime
         type: date
         format: YYYY-MM-DD
+        default: '{{now}}'
       - name: image
-        label: Forsidebilde
-        hint: Valgfritt. Uten forsidebilde brukes det første bildet i teksten.
+        label: Fremhevet bilde
+        hint: >-
+          Valgfritt. Vises øverst i innlegget, i oversikten på Aktuelt og forsiden, og når innlegget deles. Uten bilde
+          her brukes det første bildet i teksten.
         widget: image
         required: false
       - name: imageAlt
         label: Bildebeskrivelse
         hint: >-
-          Valgfritt. Beskriv forsidebildet kort for de som ikke ser det, for eksempel «Koret synger på scenen i
+          Valgfritt. Beskriv det fremhevede bildet kort for dem som ikke ser det, for eksempel «Koret synger på scenen i
           fargerike jakker». Brukes også av Google. Uten beskrivelse brukes tittelen.
         widget: string
         required: false
@@ -248,7 +264,7 @@ collections:
         required: false
       - name: imageAlt
         label: Bildebeskrivelse
-        hint: Valgfritt. Beskriv bildet kort for de som ikke ser det. Uten beskrivelse brukes navnet.
+        hint: Valgfritt. Beskriv bildet kort for dem som ikke ser det. Uten beskrivelse brukes navnet.
         widget: string
         required: false
       - name: ticketUrl
@@ -345,8 +361,11 @@ singletons:
           oss.
         widget: text
         maxlength: 160
+      # Everything but the short text fields starts folded, so the page fits on a screen and is easy to scan. A
+      # click opens a group.
       - name: heroImage
         label: Forsidebilde
+        collapsed: true
         hint: >-
           Det store bildet øverst på forsiden. Bruk et bredt bilde, helst 2048 piksler bredt. På mobil vises bare
           midten av bildet.
@@ -363,6 +382,7 @@ singletons:
             widget: string
       - name: aboutImage
         label: Bilde ved «Hvem er vi?»
+        collapsed: true
         hint: >-
           Vises ved «Hvem er vi?» på forsiden, klippet til formen av blomsten i logoen, og forteller Google hvordan
           koret ser ut. Bare midten av bildet vises, så sørg for at koret er der.
@@ -370,6 +390,7 @@ singletons:
         fields: *photo
       - name: bookingImage
         label: Bilde for booking
+        collapsed: true
         hint: >-
           Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen. Velg et bilde av
           koret som opptrer.
@@ -377,6 +398,7 @@ singletons:
         fields: *photo
       - name: pageBanners
         label: Toppbilder
+        collapsed: true
         hint: >-
           Den brede stripen øverst på Aktuelt, Arrangementer, Kontakt og Opptak. Beskjær bildet til omtrent 4:1
           (fire ganger så bredt som høyt) rundt ansiktene, og bruk et bilde som er minst 1400 piksler bredt, helst
@@ -402,6 +424,7 @@ singletons:
             fields: *photo
       - name: rehearsals
         label: Øvelser
+        collapsed: true
         hint: >-
           Når og hvor koret øver hver uke. Vises på forsiden og på opptakssiden som «Vi øver tirsdager kl. 18:30–21:00
           på Sagdalen skole i Lillestrøm».
@@ -431,6 +454,7 @@ singletons:
             widget: string
       - name: conductor
         label: Dirigent
+        collapsed: true
         hint: >-
           Hvem som leder koret. Avtal med dirigenten hva som skal stå før du publiserer. Står feltene tomme, vises ingenting
           om dirigenten.
@@ -468,6 +492,8 @@ singletons:
         pattern: ['^\d+$', 'Skriv bare sifrene, uten mellomrom.']
       - name: socialLinks
         label: Sosiale medier
+        minimize_collapsed: true
+        collapsed: true
         label_singular: lenke
         hint: >-
           Vises nederst på alle sider, og forteller Google hvilke kontoer som er korets. Instagram og Facebook vises også
@@ -488,6 +514,8 @@ singletons:
             widget: image
       - name: supportLinks
         label: Støtt oss
+        minimize_collapsed: true
+        collapsed: true
         label_singular: lenke
         hint: Vises nederst på alle sider, for eksempel Grasrotandelen.
         widget: list

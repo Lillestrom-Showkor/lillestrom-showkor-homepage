@@ -14,7 +14,7 @@ I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen d
 title: 'Julekonsert 2026'
 date: '2026-12-01'
 image: 'forside.jpg' # valgfritt
-imageAlt: 'Koret på scenen' # valgfritt, beskriver forsidebildet
+imageAlt: 'Koret på scenen' # valgfritt, beskriver det fremhevede bildet
 ---
 
 Teksten i innlegget ...
@@ -28,9 +28,9 @@ Mer tekst ...
 
 - `title` og `date` må være med, og `date` skrives `ÅÅÅÅ-MM-DD`. Mangler en av dem, eller har datoen feil form, stopper bygget med en feilmelding som sier hvilket innlegg og felt det gjelder.
 - Teksten i det første avsnittet blir utdraget som vises i lister og når innlegget deles. Et avsnitt med bare et bilde hoppes over.
-- `image` i frontmatter er bildet øverst i innlegget, og forsidebildet i lister og når innlegget deles i sosiale medier.
-- `imageAlt` beskriver forsidebildet for de som ikke ser det (skjermlesere og Google). Uten den brukes tittelen.
-- Uten `image` brukes det første bildet i teksten som forsidebilde, og ingen bilde vises øverst i innlegget. Har innlegget ingen bilder i det hele tatt, brukes standardbildet som er satt i `defaultPostImage` i `data/info.json` (nå logoen). Forsidebildet får bildeteksten (`alt`) til bildet det kommer fra: `imageAlt`, teksten til bildet i innlegget, eller `alt` i `defaultPostImage`.
+- `image` i frontmatter (i CMS-et «Fremhevet bilde») er bildet øverst i innlegget, og bildet i lister og når innlegget deles i sosiale medier.
+- `imageAlt` beskriver det fremhevede bildet for dem som ikke ser det (skjermlesere og Google). Uten den brukes tittelen.
+- Uten `image` brukes det første bildet i teksten som fremhevet bilde, og ingen bilde vises øverst i innlegget. Har innlegget ingen bilder i det hele tatt, brukes standardbildet som er satt i `defaultPostImage` i `data/info.json` (nå logoen). Det fremhevede bildet får bildeteksten (`alt`) til bildet det kommer fra: `imageAlt`, teksten til bildet i innlegget, eller `alt` i `defaultPostImage`.
 - Bilder som brukes flere steder (i flere innlegg eller andre steder på siden) legges i `public/images/` og hentes med hele stien, som starter med `/`. Da trenger de bare å lastes opp én gang:
 
   ```md
@@ -131,6 +131,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
   3. Trykk «Generate token», kopier tokenen og lim den inn i CMS-et.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
 - Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
+- Bilder som lastes opp, skaleres ned så de er høyst 2560 piksler brede og 1440 piksler høye, og lagres som WebP. GIF og SVG lastes opp som de er.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
