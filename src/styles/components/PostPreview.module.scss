@@ -44,6 +44,8 @@
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
+    // The same soft corners as the site's other images and cards.
+    border-radius: 1rem;
   }
 
   .meta {
