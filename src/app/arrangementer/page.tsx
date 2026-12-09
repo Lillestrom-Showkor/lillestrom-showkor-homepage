@@ -75,7 +75,7 @@ export default async function EventsPage() {
       {shows.length > 0 && <JsonLd data={eventsPageJsonLd(shows)} />}
       <PageBanner title="Arrangementer" page="arrangementer" />
       <PageContent className={style.events}>
-        <h2>Kommende arrangementer</h2>
+        <h2>Kommende</h2>
         {upcoming.length > 0 ? (
           <ul className={style.upcoming}>
             {upcoming.map(({ index, event, shows }) => (
@@ -107,7 +107,7 @@ export default async function EventsPage() {
 
         {past.length > 0 && (
           <>
-            <h2>Tidligere arrangementer</h2>
+            <h2>Tidligere</h2>
             <ul className={style.past}>
               {past.map((event) => (
                 <li key={event.slug}>
