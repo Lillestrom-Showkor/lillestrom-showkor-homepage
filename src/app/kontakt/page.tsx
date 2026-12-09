@@ -1,10 +1,9 @@
-import Image from 'next/image';
-
 import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
+import FormCard from 'src/components/FormCard';
+import PageBanner, { PageContent } from 'src/components/PageBanner';
 import { pageMetadata } from 'src/lib/metadata';
 
-import oppdragImg from 'public/images/gruppebilde.jpg';
 import style from './page.module.scss';
 
 export const metadata = pageMetadata({
@@ -14,25 +13,41 @@ export const metadata = pageMetadata({
   path: '/kontakt',
 });
 
+/** What people usually write to us about, beside the form. */
+const TOPICS = [
+  {
+    title: 'Booking',
+    text: 'Vi holder konserter og stiller opp på eventer og tilstelninger, med hele koret eller en gruppe fra koret. Fortell oss om anledningen, så finner vi ut hva som passer.',
+  },
+  {
+    title: 'Sponsing og samarbeid',
+    text: 'Vil du eller bedriften din støtte koret, eller lage noe sammen med oss? Vi hører gjerne fra deg.',
+  },
+  {
+    title: 'Presse og medier',
+    text: 'Skriver du om koret eller trenger bilder? Send oss en melding.',
+  },
+];
+
 export default function ContactPage() {
   return (
-    <Layout>
-      <article className={style.contact}>
-        <h1>Kontakt Lillestrøm Showkor</h1>
-        <Image
-          alt={'Gruppebilde av Lillestrøm Showkor i fargerike jakker på en scene'}
-          src={oppdragImg}
-          className={style.image}
-          width={320}
-        />
-        <p>
-          Om du har en forespørsel relatert til booking, sponsing, medier eller noe helt annet kan du kontakte oss her.
-        </p>
-        <p>
-          Vi er åpne for å holde konserter, stille opp på eventer og lignende med enten hele eller en gruppe fra koret.
-          Ta kontakt for mer informasjon og å drøfte mulighetene.
-        </p>
-        <ContactForm subject="Henvendelse Lillestrøm Showkor" className={style.form} id={'form'} />
+    <Layout fullWidth>
+      <article>
+        <PageBanner title="Kontakt Lillestrøm Showkor" page="kontakt" />
+        <PageContent className={style.columns}>
+          <div className={style.topics}>
+            <p className={style.lead}>Lurer du på noe? Skriv til oss, så svarer vi så fort vi kan.</p>
+            {TOPICS.map((topic) => (
+              <section key={topic.title}>
+                <h2>{topic.title}</h2>
+                <p>{topic.text}</p>
+              </section>
+            ))}
+          </div>
+          <FormCard title="Send oss en melding">
+            <ContactForm subject="Henvendelse Lillestrøm Showkor" id={'form'} />
+          </FormCard>
+        </PageContent>
       </article>
     </Layout>
   );

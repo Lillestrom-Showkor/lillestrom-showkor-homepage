@@ -1,14 +1,19 @@
 @use 'src/styles/abstracts/_constants' as constants;
 
+// The text, with the sign-up form after it on phones and beside it on wider screens.
 .join {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.5;
+  display: grid;
+  gap: 2rem;
 
-  .imageKorsang {
-    align-self: center;
-    max-width: 100%;
-    height: auto;
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.text {
+  > p:first-child {
+    margin-top: 0;
   }
 
   h2 {
@@ -16,14 +21,14 @@
   }
 }
 
-@media screen and (min-width: constants.$mobileMaxWidth) {
-  .join {
-    display: initial;
-    flex-direction: column;
+.signup {
+  h2 {
+    margin-top: 0;
+  }
 
-    .imageKorsang {
-      float: right;
-      margin: 1rem 0 1rem 1rem;
-    }
+  // Stays in view while the text beside it scrolls past, as long as the window is tall enough to show all of it.
+  @media screen and (min-width: constants.$twoColumnBreakpoint) and (min-height: 40rem) {
+    position: sticky;
+    top: 1rem;
   }
 }

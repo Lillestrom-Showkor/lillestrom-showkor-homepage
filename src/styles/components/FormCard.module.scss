@@ -1,0 +1,19 @@
+@use 'src/styles/abstracts/_colors' as colors;
+
+.card {
+  background-color: colors.$brandCream;
+  border-radius: 1rem;
+  padding: 1.5rem;
+
+  h2 {
+    font-size: 1.25rem;
+    margin-top: 0;
+  }
+
+  // White fields on the cream card, as wide as the card.
+  input,
+  textarea {
+    background-color: colors.$white;
+    width: 100%;
+  }
+}

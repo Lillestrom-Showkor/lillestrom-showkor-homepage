@@ -318,6 +318,61 @@ singletons:
           oss.
         widget: text
         maxlength: 160
+      - name: heroImage
+        label: Forsidebilde
+        hint: >-
+          Det store bildet øverst på forsiden. Bruk et bredt bilde, helst 2048 piksler bredt. På mobil vises bare
+          midten av bildet.
+        widget: object
+        fields: &photo
+          - name: src
+            label: Bilde
+            widget: image
+          - name: alt
+            label: Beskrivelse av bildet
+            hint: >-
+              Hva bildet viser, for dem som ikke ser det, for eksempel «Lillestrøm Showkor synger på julekonsert i en
+              kirke».
+            widget: string
+      - name: aboutImage
+        label: Bilde ved «Hvem er vi?»
+        hint: >-
+          Vises ved «Hvem er vi?» på forsiden, klippet til formen av blomsten i logoen, og forteller Google hvordan
+          koret ser ut. Bare midten av bildet vises, så sørg for at koret er der.
+        widget: object
+        fields: *photo
+      - name: bookingImage
+        label: Bilde for booking
+        hint: >-
+          Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen. Velg et bilde av
+          koret som opptrer.
+        widget: object
+        fields: *photo
+      - name: pageBanners
+        label: Toppbilder
+        hint: >-
+          Den brede stripen øverst på Aktuelt, Arrangementer, Kontakt og Opptak. Beskjær bildet til omtrent 4:1
+          (fire ganger så bredt som høyt) rundt ansiktene, og bruk et bilde som er minst 1400 piksler bredt, helst
+          2000–2400, ellers blir det uskarpt. På mobil kuttes litt av sidene, på store skjermer litt over og under, så
+          hold ansiktene i midten.
+        widget: object
+        fields:
+          - name: aktuelt
+            label: Aktuelt
+            widget: object
+            fields: *photo
+          - name: arrangementer
+            label: Arrangementer
+            widget: object
+            fields: *photo
+          - name: kontakt
+            label: Kontakt
+            widget: object
+            fields: *photo
+          - name: opptak
+            label: Opptak
+            widget: object
+            fields: *photo
       - name: rehearsals
         label: Øvelser
         hint: >-
