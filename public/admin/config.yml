@@ -429,6 +429,38 @@ singletons:
             label: By
             hint: For eksempel Lillestrøm.
             widget: string
+      - name: conductor
+        label: Dirigent
+        hint: >-
+          Hvem som leder koret. Avtal med dirigenten hva som skal stå før du publiserer. Står feltene tomme, vises ingenting
+          om dirigenten.
+        widget: object
+        fields:
+          - name: name
+            label: Navn
+            hint: >-
+              For eksempel «Julie Vestrheim». Vises på opptakssiden, der det står at du synger for «dirigenten vår».
+            widget: string
+            required: false
+          - name: bio
+            label: Om dirigenten
+            hint: >-
+              Et kort avsnitt nederst i «Hvem er vi?» på forsiden: to–tre setninger om hvem dirigenten er og hva hen har
+              gjort. Skriv navnet i teksten, for eksempel «Koret ledes av Julie Vestrheim, som …».
+            widget: text
+            required: false
+          - name: post
+            label: Les mer-innlegg
+            hint: >-
+              Valgfritt. Et innlegg som presenterer dirigenten, gjerne med bilde. Avsnittet på forsiden lenker dit. Skriv
+              innlegget så det ikke blir utdatert, for det kan lenkes til i flere år.
+            widget: relation
+            collection: posts
+            required: false
+            value_field: '{{slug}}'
+            # The file name starts with the post's date.
+            display_fields: ['{{title}} – {{slug}}']
+            search_fields: [title]
       - name: vippsNumber
         label: Vipps-nummer
         hint: Vises nederst på alle sider.

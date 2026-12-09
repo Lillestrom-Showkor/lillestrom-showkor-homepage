@@ -19,6 +19,7 @@ import { localImageSize } from 'src/lib/markdown';
 import info from 'src/lib/info';
 import { pageMetadata } from 'src/lib/metadata';
 import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
+import { getConductor } from 'src/lib/conductor';
 import { sharedTicketLink, showsTicketSummary } from 'src/lib/tickets';
 import type { EventShow, Show } from 'src/types/event';
 import PostType from 'src/types/post';
@@ -128,6 +129,7 @@ export default async function Index() {
   const hero = { ...info.heroImage, ...(await localImageSize(info.heroImage.src)) };
   const about = { ...info.aboutImage, ...(await localImageSize(info.aboutImage.src)) };
   const booking = { ...info.bookingImage, ...(await localImageSize(info.bookingImage.src)) };
+  const conductor = getConductor();
   // An event coming up goes first, as that's what most visitors look for then. In the week after it, the
   // introduction comes first again.
   const eventFirst = featuredEvent !== null && !featuredEvent.over;
@@ -182,6 +184,17 @@ export default async function Index() {
           det alltid svinger. Ser du etter et kor i Lillestrøm eller ellers på Romerike, er vi et kor som garanterer
           musikkglede!
         </p>
+        {conductor.bio !== null && (
+          <p>
+            {conductor.bio}
+            {conductor.postPath !== null && (
+              <>
+                {' '}
+                <Link href={conductor.postPath}>{'Les mer om dirigenten'}</Link>
+              </>
+            )}
+          </p>
+        )}
       </IndexSection>
       {featuredEvent && !eventFirst && (
         <FeaturedEventSection
