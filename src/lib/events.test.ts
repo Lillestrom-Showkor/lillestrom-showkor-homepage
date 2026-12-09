@@ -1,5 +1,7 @@
 import fs from 'fs';
+import path from 'path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parse } from 'yaml';
 
 import { getPostSlugs, getPostBySlug } from './api';
 import {
@@ -361,6 +363,15 @@ describe('the events and posts in data/', () => {
   it('load, and every link from a post points to an event', async () => {
     const events = getAllEvents();
     for (const slug of getPostSlugs()) await getPostBySlug(slug, events);
+  });
+
+  // The CMS sorts, groups and filters events by `shows.0.start`, the first show as it is in the file. The site sorts
+  // the shows itself, so only the CMS list would be wrong.
+  const eventFolder = path.join(process.cwd(), 'data', 'events');
+  it.each(fs.readdirSync(eventFolder))('%s lists its shows in order', (name) => {
+    const { shows } = parse(fs.readFileSync(path.join(eventFolder, name), 'utf8')) as { shows: { start: string }[] };
+    const starts = shows.map((show) => show.start);
+    expect(starts).toEqual([...starts].sort());
   });
 });
 
