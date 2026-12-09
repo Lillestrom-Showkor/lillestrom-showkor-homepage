@@ -1,14 +1,9 @@
 @use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/_mixins' as mixins;
 
 // The text, with the sign-up form after it on phones and beside it on wider screens.
 .join {
-  display: grid;
-  gap: 2rem;
-
-  @media screen and (min-width: constants.$twoColumnBreakpoint) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-  }
+  @include mixins.text-beside-form;
 }
 
 .text {
