@@ -10,8 +10,8 @@ export type ShowLine = {
   /** The show is over. */
   over: boolean;
   /**
-   * The show is marked as over, set apart from the event's other shows: only when it has others. A single show isn't,
-   * as «Arrangementet er over» says it for the whole event.
+   * The show is marked as over, set apart from the event's other shows: only while some of them are still to come.
+   * Once every show is over, as with a single show, none is: «Arrangementet er over» says it for the whole event.
    */
   markedOver: boolean;
   /** Only the date is worth giving: the show is over, while others are still to come. */
@@ -81,7 +81,7 @@ export function eventPageShows(event: EventType, now: Date): EventPageShows {
     return {
       show,
       over: showIsOver,
-      markedOver: showIsOver && shows.length > 1,
+      markedOver: brief,
       brief,
       place: ownPlace ? formatPlace(show) : null,
       ticketInfo: ownTickets && show.ticketSale !== common.ticketSale ? ticketInfo(show) : null,

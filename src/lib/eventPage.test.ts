@@ -84,8 +84,9 @@ describe('eventPageShows', () => {
     expect(page.lines[0]).toMatchObject({ brief: false, place: null, ticketInfo: null, ticketUrl: null });
   });
 
-  // A single show that is over isn't a block of its own, so marking it drew a dashed border round its date.
-  it('marks a show as over only when the event has others, not a single show', () => {
+  // A single show that is over isn't a block of its own, so marking it drew a dashed border round its date. Once
+  // every show is over there is nothing to set them apart from.
+  it('marks a show as over only while others are still to come', () => {
     const one = testEvent('one', { ...church, start: '2026-12-04T19:00' });
     const onePage = eventPageShows(one, at('2026-12-09T12:00:00+01:00'));
     expect(onePage.over).toBe(true);
@@ -94,7 +95,7 @@ describe('eventPageShows', () => {
     const page = eventPageShows(run, at('2026-12-06T12:00:00+01:00'));
     expect(page.lines.map((line) => line.markedOver)).toEqual([true, false, false, false]);
     const overPage = eventPageShows(run, at('2027-02-01T12:00:00+01:00'));
-    expect(overPage.lines.every((line) => line.markedOver)).toBe(true);
+    expect(overPage.lines.every((line) => line.over && !line.markedOver)).toBe(true);
   });
 
   it('gives one button when every show still for sale has the same link, though one is sold out elsewhere', () => {
