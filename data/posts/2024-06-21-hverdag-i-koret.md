@@ -15,7 +15,7 @@ Når vi skal velge tema og sanger til nye sesonger, sørger vi for å gi alle mu
 
 ## Øvinger
 
-Korøvingen er pulsen i Lillestrøm Showkor. Vi har øving en gang i uken, hvor vi treffes for å øve på nye og gamle sanger, trene på og tilpasse koreografi, samt selvsagt være litt sosiale. Dirigenten har planlagt et opplegg til oss som kan inkludere både oppvarming, sang- og vokaløvelser, trening i samspill, mm. De vanlige øvingene varer i to og en halv time inkludert en pause. I skrivende stund er dette på Sagdalen Skole tirsdager fra 18:30 til 21:00. I tillegg til disse settes det av og til opp frivillige ekstra øvinger hvor de som har tid og lyst kan stille.
+Korøvingen er pulsen i Lillestrøm Showkor. Vi har øving en gang i uken, hvor vi treffes for å øve på nye og gamle sanger, trene på og tilpasse koreografi, samt selvsagt være litt sosiale. Dirigenten har planlagt et opplegg til oss som kan inkludere både oppvarming, sang- og vokaløvelser, trening i samspill, mm. De vanlige øvingene varer i to og en halv time inkludert en pause. I skrivende stund er dette på Sagdalen skole tirsdager fra 18:30 til 21:00. I tillegg til disse settes det av og til opp frivillige ekstra øvinger hvor de som har tid og lyst kan stille.
 
 I tillegg har vi seminar kanskje et par ganger i året. Dette er lengre sesjoner hvor vi over en eller to dager (ofte helg) går litt mer i dybden og utvikler oss som kor og sangere/artister.
 

@@ -1,9 +1,9 @@
-name: 'Lillestrøm Showkors Julekonsert'
+name: 'Lillestrøm Showkors julekonsert'
 shows:
   - start: '2026-12-04T19:00'
     timeUnknown: false
     end: ''
-location: 'Skårer Kirke'
+location: 'Skårer kirke'
 address: 'Løkenåsveien 35'
 postalCode: '1473'
 city: 'Lørenskog'
