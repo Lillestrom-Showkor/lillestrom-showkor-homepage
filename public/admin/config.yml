@@ -361,8 +361,11 @@ singletons:
           oss.
         widget: text
         maxlength: 160
+      # Everything but the short text fields starts folded, so the page fits on a screen and is easy to scan. A
+      # click opens a group.
       - name: heroImage
         label: Forsidebilde
+        collapsed: true
         hint: >-
           Det store bildet øverst på forsiden. Bruk et bredt bilde, helst 2048 piksler bredt. På mobil vises bare
           midten av bildet.
@@ -379,6 +382,7 @@ singletons:
             widget: string
       - name: aboutImage
         label: Bilde ved «Hvem er vi?»
+        collapsed: true
         hint: >-
           Vises ved «Hvem er vi?» på forsiden, klippet til formen av blomsten i logoen, og forteller Google hvordan
           koret ser ut. Bare midten av bildet vises, så sørg for at koret er der.
@@ -386,12 +390,12 @@ singletons:
         fields: *photo
       - name: bookingImage
         label: Bilde for booking
+        collapsed: true
         hint: >-
           Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen. Velg et bilde av
           koret som opptrer.
         widget: object
         fields: *photo
-      # The groups that rarely change start folded, so the page is short enough to scan. A click opens them.
       - name: pageBanners
         label: Toppbilder
         collapsed: true
@@ -420,6 +424,7 @@ singletons:
             fields: *photo
       - name: rehearsals
         label: Øvelser
+        collapsed: true
         hint: >-
           Når og hvor koret øver hver uke. Vises på forsiden og på opptakssiden som «Vi øver tirsdager kl. 18:30–21:00
           på Sagdalen skole i Lillestrøm».
