@@ -1,29 +1,35 @@
 @use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/_colors' as colors;
 
-.contact {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.5;
+// What to write about beside the form, or above it on phones.
+.columns {
+  display: grid;
+  gap: 2rem;
 
-  .image {
-    align-self: center;
-    max-width: 100%;
-    height: auto;
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
   }
 }
 
-@media screen and (min-width: constants.$mobileMaxWidth) {
-  .contact {
-    display: initial;
-    flex-direction: column;
+.lead {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
 
-    .image {
-      float: right;
-      margin: 0 0 1rem 1rem;
-    }
+.topics {
+  section {
+    border-left: 4px solid colors.$accent;
+    padding-left: 1rem;
+    margin-top: 1.5rem;
+  }
 
-    .form {
-      clear: both;
-    }
+  h2 {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
   }
 }
