@@ -43,3 +43,15 @@
   margin: 0 auto;
   max-width: constants.$maxWidth;
 }
+
+/// Text with a form card (FormCard) after it on phones and beside it on wider screens. Every page with a form uses
+/// this, so the form is the same width everywhere: 40% of the content, with the text getting the larger share.
+@mixin text-beside-form {
+  display: grid;
+  gap: 2rem;
+
+  @media screen and (min-width: constants.$twoColumnBreakpoint) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
