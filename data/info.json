@@ -5,7 +5,6 @@
   "locale": "nb_NO",
   "timeZone": "Europe/Oslo",
   "logo": "/images/logo/logo.png",
-  "image": "/images/cover.jpg",
   "shareImage": {
     "src": "/images/logo/share.png",
     "width": 1200,

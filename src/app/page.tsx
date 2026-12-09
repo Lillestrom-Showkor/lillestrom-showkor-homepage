@@ -4,8 +4,6 @@ import cn from 'classnames';
 import Layout from 'src/components/Layout';
 import IndexSection from 'src/components/IndexSection';
 
-import coverImg from 'public/images/cover.jpg';
-import heroImg from 'public/images/cover_julekonsert_2026.jpg';
 import bookingImg from 'public/images/connect-white-winter-hymnal.jpg';
 import joinImg from 'public/images/korsang-farger.jpg';
 
@@ -19,6 +17,7 @@ import { eventIndex, eventShows, getAllEvents, upcomingShows } from 'src/lib/eve
 import { selectFeaturedPost } from 'src/lib/featured';
 import { selectFeaturedEvent } from 'src/lib/featuredEvent';
 import { localImageSize } from 'src/lib/markdown';
+import info from 'src/lib/info';
 import { pageMetadata } from 'src/lib/metadata';
 import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
 import { sharedTicketLink, showsTicketSummary } from 'src/lib/tickets';
@@ -126,6 +125,9 @@ function FeaturedEventSection({
 
 export default async function Index() {
   const { featuredEvent, featuredPost } = await getFeatured(new Date());
+  // The cover photo and the photo by «Hvem er vi?» are chosen in the CMS under «Innstillinger».
+  const hero = { ...info.heroImage, ...(await localImageSize(info.heroImage.src)) };
+  const about = { ...info.aboutImage, ...(await localImageSize(info.aboutImage.src)) };
   // An event coming up goes first, as that's what most visitors look for then. In the week after it, the
   // introduction comes first again.
   const eventFirst = featuredEvent !== null && !featuredEvent.over;
@@ -144,8 +146,8 @@ export default async function Index() {
         {/* The logo in the header already shows the name, so the heading is only for screen readers. */}
         <h1 className="visually-hidden">Lillestrøm Showkor – blandakor i Lillestrøm på Romerike</h1>
         <Image
-          alt="Lillestrøm Showkor synger på julekonsert i en kirke"
-          src={heroImg}
+          alt={hero.alt}
+          src={hero}
           className={style.coverImg}
           loading="eager"
           fetchPriority="high"
@@ -164,8 +166,8 @@ export default async function Index() {
       <IndexSection
         id={ABOUT_ID}
         className={sections.about.tint}
-        imageSrc={coverImg}
-        imageAlt={'Korister i Lillestrøm Showkor som smiler og vinker til kameraet'}
+        imageSrc={about}
+        imageAlt={about.alt}
         imageLeft={sections.about.imageLeft}
         title={'Hvem er vi?'}
       >

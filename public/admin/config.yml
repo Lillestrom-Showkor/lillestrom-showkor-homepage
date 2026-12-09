@@ -318,6 +318,29 @@ singletons:
           oss.
         widget: text
         maxlength: 160
+      - name: heroImage
+        label: Forsidebilde
+        hint: >-
+          Det store bildet øverst på forsiden. Bruk et bredt bilde, helst 2048 piksler bredt. På mobil vises bare
+          midten av bildet.
+        widget: object
+        fields: &photo
+          - name: src
+            label: Bilde
+            widget: image
+          - name: alt
+            label: Beskrivelse av bildet
+            hint: >-
+              Hva bildet viser, for dem som ikke ser det, for eksempel «Lillestrøm Showkor synger på julekonsert i en
+              kirke».
+            widget: string
+      - name: aboutImage
+        label: Bilde ved «Hvem er vi?»
+        hint: >-
+          Vises ved «Hvem er vi?» på forsiden, klippet til formen av blomsten i logoen, og forteller Google hvordan
+          koret ser ut. Bare midten av bildet vises, så sørg for at koret er der.
+        widget: object
+        fields: *photo
       - name: rehearsals
         label: Øvelser
         hint: >-

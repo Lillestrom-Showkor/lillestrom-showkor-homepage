@@ -20,7 +20,7 @@ function organization() {
     name: info.name,
     url: info.url,
     logo: absoluteUrl(info.logo),
-    image: absoluteUrl(info.image),
+    image: absoluteUrl(info.aboutImage.src),
     description: info.description,
     foundingDate: info.foundingDate,
     foundingLocation: { '@type': 'Place', name: info.address.locality },
