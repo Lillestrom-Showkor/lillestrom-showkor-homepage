@@ -8,6 +8,28 @@
     "src": "/images/koret_202611_utsnitt.jpg",
     "alt": "Korister i Lillestrøm Showkor samlet til gruppebilde foran et stort kunstverk i tre"
   },
+  "bookingImage": {
+    "src": "/images/connect-white-winter-hymnal.jpg",
+    "alt": "Lillestrøm Showkor synger på scenen i fargerike jakker"
+  },
+  "pageBanners": {
+    "aktuelt": {
+      "src": "/images/toppbilder/aktuelt.jpg",
+      "alt": "Korister i svart og rødt, noen med nisselue, synger i blått lys"
+    },
+    "arrangementer": {
+      "src": "/images/toppbilder/arrangementer.jpg",
+      "alt": "Hele koret på podiet med dirigenten foran og flygelet til venstre"
+    },
+    "kontakt": {
+      "src": "/images/toppbilder/kontakt.jpg",
+      "alt": "Lillestrøm Showkor synger på scenen i fargerike jakker"
+    },
+    "opptak": {
+      "src": "/images/toppbilder/opptak.jpg",
+      "alt": "Korister i Lillestrøm Showkor som tuller og poserer på en scene i øvingslokalet"
+    }
+  },
   "rehearsals": {
     "weekday": "tirsdag",
     "start": "18:30",

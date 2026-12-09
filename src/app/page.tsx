@@ -4,7 +4,6 @@ import cn from 'classnames';
 import Layout from 'src/components/Layout';
 import IndexSection from 'src/components/IndexSection';
 
-import bookingImg from 'public/images/connect-white-winter-hymnal.jpg';
 import joinImg from 'public/images/korsang-farger.jpg';
 
 import style from './page.module.scss';
@@ -125,9 +124,10 @@ function FeaturedEventSection({
 
 export default async function Index() {
   const { featuredEvent, featuredPost } = await getFeatured(new Date());
-  // The cover photo and the photo by «Hvem er vi?» are chosen in the CMS under «Innstillinger».
+  // The photos are chosen in the CMS under «Innstillinger».
   const hero = { ...info.heroImage, ...(await localImageSize(info.heroImage.src)) };
   const about = { ...info.aboutImage, ...(await localImageSize(info.aboutImage.src)) };
+  const booking = { ...info.bookingImage, ...(await localImageSize(info.bookingImage.src)) };
   // An event coming up goes first, as that's what most visitors look for then. In the week after it, the
   // introduction comes first again.
   const eventFirst = featuredEvent !== null && !featuredEvent.over;
@@ -208,8 +208,8 @@ export default async function Index() {
       )}
       <IndexSection
         className={cn(style.booking, sections.booking.tint)}
-        imageSrc={bookingImg}
-        imageAlt={'Lillestrøm Showkor synger på scenen i fargerike jakker'}
+        imageSrc={booking}
+        imageAlt={booking.alt}
         imageLeft={sections.booking.imageLeft}
         title={'Konserter og Opptredener'}
       >

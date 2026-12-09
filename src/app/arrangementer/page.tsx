@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import info from 'src/lib/info';
 import Layout from 'src/components/Layout';
+import PageBanner, { PageContent } from 'src/components/PageBanner';
 import JsonLd from 'src/components/JsonLd';
 import EventCard from 'src/components/EventCard';
 import NewTabLink from 'src/components/NewTabLink';
@@ -70,57 +71,58 @@ export default async function EventsPage() {
     eventShows({ ...event, shows }).map((show) => ({ ...show, newestPost: event.newestPost })),
   );
   return (
-    <Layout className={style.events}>
+    <Layout fullWidth>
       {shows.length > 0 && <JsonLd data={eventsPageJsonLd(shows)} />}
-      <h1>Arrangementer</h1>
-
-      <h2>Kommende arrangementer</h2>
-      {upcoming.length > 0 ? (
-        <ul className={style.upcoming}>
-          {upcoming.map(({ index, event, shows }) => (
-            <li key={event.slug}>
-              <EventCard
-                index={index}
-                event={event}
-                shows={shows}
-                size="large"
-                nameAs="h3"
-                // «Utsolgt» only when every upcoming show is.
-                tickets={showsTicketSummary(eventShows({ ...event, shows }))}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={style.empty}>
-          Ingen planlagte arrangementer akkurat nå. Følg oss på{' '}
-          {socialLinks.map((link, i) => (
-            <Fragment key={link.url}>
-              {i > 0 && ' eller '}
-              <NewTabLink href={link.url}>{link.label}</NewTabLink>
-            </Fragment>
-          ))}
-          , eller <Link href="/kontakt">kontakt oss</Link> for spørsmål om Booking eller Opptak.
-        </p>
-      )}
-
-      {past.length > 0 && (
-        <>
-          <h2>Tidligere arrangementer</h2>
-          <ul className={style.past}>
-            {past.map((event) => (
+      <PageBanner title="Arrangementer" page="arrangementer" />
+      <PageContent className={style.events}>
+        <h2>Kommende arrangementer</h2>
+        {upcoming.length > 0 ? (
+          <ul className={style.upcoming}>
+            {upcoming.map(({ index, event, shows }) => (
               <li key={event.slug}>
-                <time dateTime={event.start.slice(0, 10)} className={style.date}>
-                  {formatDate(event.start)}
-                </time>
-                <span>
-                  <Link href={eventPath(event)}>{event.name}</Link>
-                </span>
+                <EventCard
+                  index={index}
+                  event={event}
+                  shows={shows}
+                  size="large"
+                  nameAs="h3"
+                  // «Utsolgt» only when every upcoming show is.
+                  tickets={showsTicketSummary(eventShows({ ...event, shows }))}
+                />
               </li>
             ))}
           </ul>
-        </>
-      )}
+        ) : (
+          <p className={style.empty}>
+            Ingen planlagte arrangementer akkurat nå. Følg oss på{' '}
+            {socialLinks.map((link, i) => (
+              <Fragment key={link.url}>
+                {i > 0 && ' eller '}
+                <NewTabLink href={link.url}>{link.label}</NewTabLink>
+              </Fragment>
+            ))}
+            , eller <Link href="/kontakt">kontakt oss</Link> for spørsmål om Booking eller Opptak.
+          </p>
+        )}
+
+        {past.length > 0 && (
+          <>
+            <h2>Tidligere arrangementer</h2>
+            <ul className={style.past}>
+              {past.map((event) => (
+                <li key={event.slug}>
+                  <time dateTime={event.start.slice(0, 10)} className={style.date}>
+                    {formatDate(event.start)}
+                  </time>
+                  <span>
+                    <Link href={eventPath(event)}>{event.name}</Link>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </PageContent>
     </Layout>
   );
 }
