@@ -1,0 +1,53 @@
+@use 'src/styles/abstracts/colors' as colors;
+
+// «Med støtte fra» at the bottom of an event's facts card (see Supporters.tsx), set off by a line. The label is like
+// the facts' own (Når, Hvor), the logos a row at the same height, so none looks more important, wrapping on
+// phones. A supporter without a logo is its name, in bold.
+.supporters {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(colors.$text, 0.25);
+
+  ul {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+}
+
+.label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.link {
+  display: inline-block;
+  color: colors.$text;
+}
+
+// White, as the card is orange, pink, blue or yellow, which a logo's own colours may clash with or not show on.
+.tile {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background-color: colors.$white;
+}
+
+.logo {
+  display: block;
+  height: 4.5rem;
+  width: auto;
+  max-width: 16rem;
+  object-fit: contain;
+}
+
+.name {
+  font-weight: 600;
+}

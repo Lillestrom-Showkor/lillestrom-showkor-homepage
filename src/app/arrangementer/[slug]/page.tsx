@@ -9,6 +9,7 @@ import { eventColor } from 'src/components/EventArt';
 import NewTabLink from 'src/components/NewTabLink';
 import PostContent from 'src/components/PostContent';
 import PostPreview from 'src/components/PostPreview';
+import Supporters from 'src/components/Supporters';
 import WinkingFlower from 'src/components/WinkingFlower';
 import type { Show } from 'src/types/event';
 import { getEventPage as loadEventPage } from 'src/lib/api';
@@ -101,12 +102,12 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
                     <li
                       key={`${line.show.start}|${line.show.location}`}
                       // A block for each show when there are several, so they're easy to count.
-                      className={cn(style.show, lines.length > 1 && style.showBlock, line.over && style.showPast)}
+                      className={cn(style.show, lines.length > 1 && style.showBlock, line.markedOver && style.showPast)}
                     >
                       <span className={style.when}>
                         <EventTime show={line.show} />
                       </span>
-                      {line.over && lines.length > 1 && <span className={style.pastLabel}>Er over</span>}
+                      {line.markedOver && <span className={style.pastLabel}>Er over</span>}
                       {line.place !== null && <span className={style.showDetail}>{line.place}</span>}
                       {(line.ticketInfo !== null || line.ticketUrl !== null) && (
                         <span className={cn(style.showDetail, style.showTickets)}>
@@ -158,6 +159,7 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
             </p>
           )}
           {isOver && <p className={style.over}>Arrangementet er over.</p>}
+          <Supporters supporters={event.supporters} />
         </div>
         {event.image !== null && imageSize !== null ? (
           <Image

@@ -1,6 +1,6 @@
 import info from 'src/lib/info';
 import type EventType from 'src/types/event';
-import type { EventShow } from 'src/types/event';
+import type { EventShow, Supporter } from 'src/types/event';
 import { eventShows } from './events';
 import type PostType from 'src/types/post';
 
@@ -96,6 +96,17 @@ function eventJsonLd(event: Omit<EventShow, 'description'>, post: EventPost | nu
     ...(event.ticketSale === 'free' ? { isAccessibleForFree: true } : {}),
     organizer: { '@id': organizationId },
     performer: { '@id': organizationId },
+    ...(event.supporters.length > 0 ? { funder: event.supporters.map(supporterJsonLd) } : {}),
+  };
+}
+
+/** A supporter of an event, as the schema.org organization that funds it. */
+function supporterJsonLd({ name, logo, url }: Supporter) {
+  return {
+    '@type': 'Organization',
+    name,
+    ...(url !== null ? { url } : {}),
+    ...(logo !== null ? { logo: absoluteUrl(logo) } : {}),
   };
 }
 

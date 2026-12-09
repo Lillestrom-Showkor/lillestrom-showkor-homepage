@@ -80,6 +80,11 @@ export async function getEventPage(slug: string) {
   if (event.image !== null && !fs.existsSync(join(process.cwd(), 'public', event.image))) {
     throw new Error(`\`image\` \`${event.image}\` in event \`${slug}\` not found in public/`);
   }
+  for (const { logo } of event.supporters) {
+    if (logo !== null && !fs.existsSync(join(process.cwd(), 'public', logo))) {
+      throw new Error(`\`logo\` \`${logo}\` of a supporter in event \`${slug}\` not found in public/`);
+    }
+  }
   const imageSize = event.image !== null ? await localImageSize(event.image) : null;
   const description = event.description !== null ? parseEventDescription(event.description) : null;
   return { event, index, imageSize, description, posts };

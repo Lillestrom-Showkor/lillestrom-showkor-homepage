@@ -7,3 +7,7 @@ location: 'Skårer kirke'
 address: 'Løkenåsveien 35'
 postalCode: '1473'
 city: 'Lørenskog'
+supporters:
+  - name: 'Norges Korforbund Oslo-Akershus'
+    logo: '/images/events/2026-12-04-1900-lillestroem-showkors-julekonsert/nkoa-liggende-logo.jpg'
+    url: 'https://www.kor.no/'

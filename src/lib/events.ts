@@ -8,6 +8,7 @@ import {
   type default as EventType,
   type Place,
   type Show,
+  type Supporter,
   type TicketPrice,
   type TicketSale,
   type Tickets,
@@ -66,6 +67,23 @@ function ticketPrices(value: unknown, where: string): TicketPrice[] {
       throw new Error(`Each price in \`prices\` ${where} needs an \`amount\` in whole kroner, like 250`);
     }
     return { group: text(fields.group)?.trim() ?? null, amount };
+  });
+}
+
+/** The supporters of an event, from a list of `{ name, logo, url }`. */
+function parseSupporters(value: unknown, slug: string, where: string): Supporter[] {
+  if (value == null || value === '') return [];
+  if (!Array.isArray(value)) throw new Error(`\`supporters\` ${where} must be a list of supporters`);
+  return value.map((item, i) => {
+    const fields = (item ?? {}) as Record<string, unknown>;
+    const at = `in supporter ${i + 1} ${where}`;
+    const name = text(fields.name)?.trim() ?? null;
+    if (name === null) throw new Error(`\`name\` ${at} is missing`);
+    const logo = text(fields.logo)?.trim() ?? null;
+    if (logo !== null && !logo.startsWith('/')) {
+      throw new Error(`\`logo\` ${at} must be a path in public/, like /images/events/${slug}/logo.svg`);
+    }
+    return { name, logo, url: webAddress(fields.url, 'url', at) };
   });
 }
 
@@ -186,6 +204,7 @@ export function parseEvent(slug: string, data: unknown): EventType {
     ...tickets,
     prices,
     facebookUrl: webAddress(fields.facebookUrl, 'facebookUrl', where),
+    supporters: parseSupporters(fields.supporters, slug, where),
   };
 }
 
