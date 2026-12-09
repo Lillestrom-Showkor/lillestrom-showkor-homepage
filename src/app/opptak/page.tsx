@@ -4,6 +4,7 @@ import FormCard from 'src/components/FormCard';
 import PageBanner, { PageContent } from 'src/components/PageBanner';
 import { pageMetadata } from 'src/lib/metadata';
 import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
+import { getConductor } from 'src/lib/conductor';
 
 import style from './page.module.scss';
 
@@ -18,6 +19,7 @@ export const metadata = pageMetadata({
 });
 
 export default function JoinPage() {
+  const { name: conductor } = getConductor();
   return (
     <Layout fullWidth>
       <article>
@@ -50,9 +52,10 @@ export default function JoinPage() {
               &mdash; helt uforpliktende.
             </p>
             <p>
-              Dersom du ønsker å gå videre etter den åpne øvelsen, inviterer vi deg til en prøvesang med dirigenten vår.
-              I tillegg blir du invitert til en uformell samtale med to representanter fra styret. Samtalen handler om å
-              bli bedre kjent med hverandre, svare på spørsmål og finne ut om koret passer for deg.
+              Dersom du ønsker å gå videre etter den åpne øvelsen, inviterer vi deg til en prøvesang med dirigenten vår
+              {conductor !== null && `, ${conductor}`}. I tillegg blir du invitert til en uformell samtale med to
+              representanter fra styret. Samtalen handler om å bli bedre kjent med hverandre, svare på spørsmål og finne
+              ut om koret passer for deg.
             </p>
             <p>
               Etter prøvesangen vil du få en tilbakemelding på om vi har mulighet til å tilby deg plass i koret. Da
