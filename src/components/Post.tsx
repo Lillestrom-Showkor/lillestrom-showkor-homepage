@@ -6,7 +6,7 @@ import type { Root } from 'hast';
 
 import PostContent from 'src/components/PostContent';
 import PostEvents, { type PostEventCard } from 'src/components/PostEvents';
-import { formatDate } from 'src/lib/date';
+import { formatPostDate } from 'src/lib/date';
 
 import style from 'src/styles/components/Post.module.scss';
 import markdownStyles from 'src/styles/components/markdown-styles.module.scss';
@@ -27,7 +27,9 @@ const Post = ({ title, image, imageAlt, imageSize, date, content, events }: Post
   return (
     <article className={style.post}>
       <h1>{title}</h1>
-      <div className={style.meta}>{formatDate(date)}</div>
+      <time className={style.meta} dateTime={date.slice(0, 10)}>
+        {formatPostDate(date)}
+      </time>
       {image && (
         <Image
           // Keeps its own shape, so posters aren't cropped. An image from elsewhere, without a known size, is

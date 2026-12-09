@@ -7,6 +7,11 @@ export function formatDate(dateString: string): string {
   return format(date, 'dd.MM.yyyy');
 }
 
+/** A post's date, written out in Norwegian like the events' dates: «6. desember 2026». */
+export function formatPostDate(dateString: string): string {
+  return format(parseISO(dateString), 'd. MMMM yyyy', { locale: nb });
+}
+
 /**
  * When an event happens, in Norwegian, from local `YYYY-MM-DDTHH:mm` times: «tirsdag 18. august 2026 kl. 18:30»,
  * with «–20:00» added for an end the same day, or the whole end date for an end on a later day. Without a time

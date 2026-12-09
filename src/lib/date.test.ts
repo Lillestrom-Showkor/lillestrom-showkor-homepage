@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { eventDateTime, formatEventTime, formatShowsSummary } from './date';
+import { eventDateTime, formatEventTime, formatPostDate, formatShowsSummary } from './date';
+
+describe('formatPostDate', () => {
+  it('writes the date out in Norwegian, without a leading zero', () => {
+    expect(formatPostDate('2026-12-06')).toBe('6. desember 2026');
+    expect(formatPostDate('2024-05-30')).toBe('30. mai 2024');
+  });
+
+  it('gives the day of a date with a time, whatever the time', () => {
+    expect(formatPostDate('2026-07-24T23:30')).toBe('24. juli 2026');
+  });
+});
 
 describe('formatEventTime', () => {
   it('gives the weekday, date and time in Norwegian', () => {

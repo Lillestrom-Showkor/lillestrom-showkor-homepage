@@ -1,6 +1,17 @@
-// The links back to /aktuelt, spaced as on the event pages (see src/app/arrangementer/[slug]/page.module.scss).
+@use 'src/styles/abstracts/_constants' as constants;
+
+// The links back to /aktuelt, spaced as on the event pages (see src/app/arrangementer/[slug]/page.module.scss),
+// and lined up with the post's text column (see Post.module.scss).
+.backTop,
+.back {
+  max-width: constants.$readingWidth;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .backTop {
-  margin: 0 0 1rem;
+  margin-top: 0;
+  margin-bottom: 1rem;
 }
 
 .back {

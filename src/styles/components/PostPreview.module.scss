@@ -2,6 +2,8 @@
 @use 'src/styles/abstracts/colors' as colors;
 
 .postPreview {
+  // For the title's link, which covers the whole preview.
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -20,10 +22,6 @@
   }
 
   .title {
-    a {
-      text-decoration-line: none;
-      color: colors.$text;
-    }
     @media screen and (min-width: constants.$mobileMaxWidth) {
       grid-area: title;
       margin-top: 0;
@@ -31,8 +29,29 @@
     }
   }
 
-  .imageLink {
+  // Underlined only while the preview is pointed at or focused, as a sign it leads to the post.
+  .titleLink {
+    text-decoration-line: none;
+    color: colors.$text;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+    }
+  }
+
+  &:hover .titleLink,
+  .titleLink:focus-visible {
+    text-decoration-line: underline;
+  }
+
+  // Clips the image as it grows on hover, with the same soft corners as the site's other images.
+  .imageFrame {
     width: 100%;
+    overflow: hidden;
+    border-radius: 1rem;
 
     @media screen and (min-width: constants.$mobileMaxWidth) {
       grid-area: image;
@@ -40,12 +59,16 @@
   }
 
   .image {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    // The same soft corners as the site's other images and cards.
-    border-radius: 1rem;
+    transition: transform 0.3s ease-out;
+  }
+
+  &:hover .image {
+    transform: scale(1.04);
   }
 
   .meta {
@@ -55,7 +78,14 @@
     }
   }
 
+  // Long excerpts stop after a few lines, so one post doesn't push the next far down. The whole text is in the
+  // post.
   .excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
     line-height: 1.25;
     @media screen and (min-width: constants.$mobileMaxWidth) {
       grid-area: excerpt;

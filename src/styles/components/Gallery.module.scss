@@ -11,6 +11,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
+  // As wide as the page, also in a post, whose text is in a narrower column (see Post.module.scss).
+  max-width: none;
   margin: 1.5rem 0;
   padding: 0;
   list-style: none;
