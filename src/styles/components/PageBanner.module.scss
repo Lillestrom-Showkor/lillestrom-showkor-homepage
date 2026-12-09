@@ -1,6 +1,10 @@
 @use 'src/styles/abstracts/_constants' as constants;
 @use 'src/styles/abstracts/_colors' as colors;
 
+// The widest the photo gets. At 22rem tall it then shows about 40% of a 4:3 photo's height: wider, and a strip
+// so thin that faces fall outside it.
+$bannerMaxWidth: 72rem;
+
 .banner {
   position: relative;
   // The photo fades into this, so the heading reads on any photo.
@@ -14,9 +18,15 @@
     // Faces are usually in the upper part of a photo of people.
     object-position: center 20%;
     opacity: 0.8;
+    // It stops growing at $bannerMaxWidth, where a wider strip would crop away the faces, and at the photo's own
+    // width (--photo-width, set by PageBanner), past which it would be stretched blurry. Centred.
+    max-width: min(var(--photo-width), #{$bannerMaxWidth});
+    margin-inline: auto;
 
     @media screen and (min-width: constants.$twoColumnBreakpoint) {
       height: 22rem;
+      // Its sides fade into the white like its bottom, so a photo narrower than the window has no hard edges.
+      mask-image: linear-gradient(to right, transparent, black 6rem, black calc(100% - 6rem), transparent);
     }
   }
 
