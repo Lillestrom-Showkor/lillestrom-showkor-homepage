@@ -102,12 +102,12 @@ export default async function EventPage({ params }: PageProps<'/arrangementer/[s
                     <li
                       key={`${line.show.start}|${line.show.location}`}
                       // A block for each show when there are several, so they're easy to count.
-                      className={cn(style.show, lines.length > 1 && style.showBlock, line.over && style.showPast)}
+                      className={cn(style.show, lines.length > 1 && style.showBlock, line.markedOver && style.showPast)}
                     >
                       <span className={style.when}>
                         <EventTime show={line.show} />
                       </span>
-                      {line.over && lines.length > 1 && <span className={style.pastLabel}>Er over</span>}
+                      {line.markedOver && <span className={style.pastLabel}>Er over</span>}
                       {line.place !== null && <span className={style.showDetail}>{line.place}</span>}
                       {(line.ticketInfo !== null || line.ticketUrl !== null) && (
                         <span className={cn(style.showDetail, style.showTickets)}>
