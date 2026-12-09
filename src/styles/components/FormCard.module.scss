@@ -16,4 +16,9 @@
     background-color: colors.$white;
     width: 100%;
   }
+
+  // Taller only: dragging the corner sideways would push the field out of the card.
+  textarea {
+    resize: vertical;
+  }
 }

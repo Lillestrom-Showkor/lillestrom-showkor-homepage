@@ -1,14 +1,8 @@
-@use 'src/styles/abstracts/_constants' as constants;
+@use 'src/styles/abstracts/_mixins' as mixins;
 
 // What to write about beside the form, or above it on phones.
 .columns {
-  display: grid;
-  gap: 2rem;
-
-  @media screen and (min-width: constants.$twoColumnBreakpoint) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
+  @include mixins.text-beside-form;
 }
 
 .lead {
