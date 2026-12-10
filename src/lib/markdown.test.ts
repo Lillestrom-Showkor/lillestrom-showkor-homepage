@@ -87,11 +87,11 @@ describe('excerpt', () => {
 
   // A post starting with a picture failed to build: the excerpt looked for text in the picture's paragraph only.
   it('skips a first paragraph with only a picture', async () => {
-    expect((await post('![Koret](https://example.com/koret.jpg)\n\nFørste avsnitt.')).excerpt).toBe('Første avsnitt.');
+    expect((await post('![Koret](/images/koret.jpg)\n\nFørste avsnitt.')).excerpt).toBe('Første avsnitt.');
   });
 
   it('is empty when the post has no text', async () => {
-    expect((await post('![Koret](https://example.com/koret.jpg)')).excerpt).toBe('');
+    expect((await post('![Koret](/images/koret.jpg)')).excerpt).toBe('');
   });
 
   // The excerpt stopped at the first bold word or link: «Vi inviterer til **julekonsert**» gave «Vi inviterer til ».
@@ -118,6 +118,36 @@ function html(node: { type: string; tagName?: string; value?: string; children?:
   const inner = ((node.children ?? []) as (typeof node)[]).map(html).join('');
   return node.type === 'element' ? `<${node.tagName}>${inner}</${node.tagName}>` : inner;
 }
+
+// Pictures from another website can disappear or change without anyone here noticing.
+describe('pictures from another website', () => {
+  it('stop the build as the picture at the top', async () => {
+    await expect(parseMarkdown('test', postWith("image: 'https://example.com/a.jpg'"))).rejects.toThrow(
+      '`image` `https://example.com/a.jpg` in post `test` is on another website',
+    );
+  });
+
+  it('stop the build in the text and in galleries', async () => {
+    await expect(parseMarkdown('test', postWith('') + '\n![Koret](https://example.com/a.jpg)\n')).rejects.toThrow(
+      'Image `https://example.com/a.jpg` in post `test` is on another website',
+    );
+    await expect(
+      parseMarkdown('test', postWith('') + '\n:::galleri\n![Koret](//example.com/a.jpg)\n:::\n'),
+    ).rejects.toThrow('is on another website');
+  });
+});
+
+// «Overskrift 1» in a text gave the page a second main heading next to its title.
+describe('headings', () => {
+  const content = async (body: string) =>
+    html((await parseMarkdown('test', `---\ntitle: 'Test'\ndate: '2026-12-01'\n---\n\n${body}\n`)).content);
+
+  it('shows a main heading as a second-level heading in posts and texts', async () => {
+    expect(await content('# Program\n\n## Første del')).toBe('<h2>Program</h2><h2>Første del</h2>');
+    expect(html(parsePageText('# Hvem kan bli med?'))).toBe('<h2>Hvem kan bli med?</h2>');
+    expect(html(parseEventDescription('# Program'))).toBe('<h2>Program</h2>');
+  });
+});
 
 // A line starting with a date, like «16. desember er det klart …», was shown as a numbered list starting at 16.
 describe('a date at the start of a line', () => {
@@ -180,7 +210,7 @@ describe('galleries', () => {
   it('keeps the gallery marker through sanitizing, with the images in it', async () => {
     const post = await parseMarkdown(
       'test',
-      postWith('') + '\n:::galleri\n![Koret](https://example.com/a.jpg)\n![Publikum](https://example.com/b.jpg)\n:::\n',
+      postWith('') + '\n:::galleri\n![Koret](/images/koret.jpg)\n![Publikum](/images/gruppebilde.jpg)\n:::\n',
     );
     const gallery = post.content.children.find((node) => node.type === 'element' && node.tagName === 'div') as Element;
     expect(gallery.properties).toEqual({ dataGallery: true });

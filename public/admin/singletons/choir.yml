@@ -19,6 +19,8 @@ singletons:
           Logoen Google viser sammen med koret. Bruk et kvadratisk bilde, minst 112 × 112 piksler. Logoen øverst på
           siden er en del av koden og endres ikke her.
         widget: image
+        # Only pictures uploaded here: one on another website can disappear or change.
+        choose_url: false
       - name: description
         label: Beskrivelse av koret
         hint: >-
@@ -33,6 +35,8 @@ singletons:
           Teksten under «Hvem er vi?» på forsiden. Avsnittet om dirigenten fra «Dirigent» kommer etter den, og bildet
           velges under «Forside». Lenker til andre nettsider åpnes i en ny fane.
         widget: markdown
+        # Without «Overskrift 1»: the page's title is its only main heading. A `#` is shown as «Overskrift 2».
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, heading-five, heading-six, quote, bulleted-list, numbered-list]
         # Text and links only: the section has its own photo and heading, and images in the text are left out.
         editor_components: []
       - name: foundingDate
@@ -133,6 +137,8 @@ singletons:
             label: Ikon
             hint: Et lite, kvadratisk bilde, minst 32 × 32 piksler.
             widget: image
+            # Only pictures uploaded here: one on another website can disappear or change.
+            choose_url: false
       - name: supportLinks
         label: Støtt oss
         minimize_collapsed: true

@@ -19,6 +19,8 @@ singletons:
           - name: src
             label: Bilde
             widget: image
+            # Only pictures uploaded here: one on another website can disappear or change.
+            choose_url: false
           - name: alt
             label: Beskrivelse av bildet
             hint: >-
@@ -30,6 +32,7 @@ singletons:
         hint: >-
           Vises i Google under navnet på siden og når siden deles. Hold den under 160 tegn, ellers kutter Google den.
         widget: text
+        maxlength: 160
       - name: defaultPostImage
         label: Bilde for innlegg uten bilder
         collapsed: true

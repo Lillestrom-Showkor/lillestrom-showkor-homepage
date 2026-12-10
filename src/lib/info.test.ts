@@ -40,3 +40,15 @@ it('the logo under «Om koret» is in public/', () => {
 it.each([...info.socialLinks, ...info.supportLinks])('the icon of the link $label is in public/', ({ icon }) => {
   expect(existsSync(path.join(process.cwd(), 'public', icon))).toBe(true);
 });
+
+// Google cuts a description after about 160 characters. The CMS stops a longer one, but not one written by hand.
+it.each([
+  { name: 'choir.description', description: info.description },
+  { name: 'forside.description', description: info.forside.description },
+  { name: 'aktuelt.description', description: info.aktuelt.description },
+  { name: 'arrangementer.description', description: info.arrangementer.description },
+  { name: 'kontakt.description', description: info.kontakt.description },
+  { name: 'opptak.description', description: info.opptak.description },
+])('$name is at most 160 characters', ({ description }) => {
+  expect(description.length).toBeLessThanOrEqual(160);
+});

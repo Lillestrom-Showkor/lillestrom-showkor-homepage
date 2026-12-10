@@ -66,12 +66,16 @@ export default async function parseMarkdown(
     })
     .use(rehypeRemoveComments)
     .use(rehypeMinifyWhitespace)
+    .use(rehypeNoMainHeading)
     .use(rehypePostImages, { slug });
   const file = new VFile(markdown);
   const content = withoutPositions(await processor.run(processor.parse(file), file));
 
   const meta = parseFrontmatter(slug, file.data.matter);
   const headerImage = meta.image !== null ? resolveImageSrc(slug, meta.image) : null;
+  if (headerImage !== null && !isLocalImage(headerImage)) {
+    throw new Error(`\`image\` \`${headerImage}\` in post \`${slug}\` ${ON_ANOTHER_WEBSITE}`);
+  }
   const bodyImages = file.data.images ?? [];
   if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE.src))) {
     throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE.src}\` in data/aktuelt.json not found in public/`);
@@ -86,7 +90,7 @@ export default async function parseMarkdown(
     date: meta.date,
     title: meta.title,
     image,
-    imageSize: isLocalImage(image) ? await localImageSize(image) : null,
+    imageSize: await localImageSize(image),
     headerImage,
     imageAlt: cover.alt,
     excerpt: file.data.excerpt ?? '',
@@ -148,6 +152,25 @@ function isLocalImage(src: string) {
 }
 
 /**
+ * Why a post can't show a picture from another website: it can disappear or change without anyone here noticing,
+ * and the site can't read its size. The CMS hides the field for a web address, but it can still be written by hand.
+ */
+const ON_ANOTHER_WEBSITE = 'is on another website. Upload the picture in the CMS instead.';
+
+/**
+ * Shows each `#` heading in a text as a second-level heading. The page's own title is its only main heading, which
+ * screen readers and search engines use to tell what the page is about. The CMS hides «Overskrift 1», but a `#` can
+ * still be typed.
+ */
+function rehypeNoMainHeading() {
+  return (tree: Root) => {
+    visit(tree, 'element', (node: Element) => {
+      if (node.tagName === 'h1') node.tagName = 'h2';
+    });
+  };
+}
+
+/**
  * An event's description (src/types/event.ts), as a tree for src/components/PostContent.tsx. Text and links
  * only: the event has its own picture field, so images are left out.
  */
@@ -177,7 +200,8 @@ function parseTextOnly(markdown: string, placeholders?: Record<string, string>):
     .use(remarkRehype)
     .use(rehypeSanitize, { ...defaultSchema, tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== 'img') })
     .use(rehypeRemoveComments)
-    .use(rehypeMinifyWhitespace);
+    .use(rehypeMinifyWhitespace)
+    .use(rehypeNoMainHeading);
   const file = new VFile(markdown);
   return withoutPositions(processor.runSync(processor.parse(file), file));
 }
@@ -219,7 +243,7 @@ function rehypePostImages({ slug }: { slug: string }) {
     for (const node of nodes) {
       const src = resolveImageSrc(slug, decodeURI(node.properties.src as string));
       node.properties.src = src;
-      if (!isLocalImage(src)) continue;
+      if (!isLocalImage(src)) file.fail(`Image \`${src}\` in post \`${slug}\` ${ON_ANOTHER_WEBSITE}`, node);
 
       const path = join(process.cwd(), 'public', src);
       if (!existsSync(path)) {

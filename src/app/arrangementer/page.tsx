@@ -14,6 +14,7 @@ import { formatDate } from 'src/lib/date';
 import { eventIndex, eventShows, lastShow, splitEvents, upcomingShows } from 'src/lib/events';
 import { pageMetadata } from 'src/lib/metadata';
 import { showsTicketSummary } from 'src/lib/tickets';
+import { eventSocialLinks } from 'src/lib/socialLinks';
 import { type EventPost, eventPath, eventsPageJsonLd } from 'src/lib/structuredData';
 
 import style from './page.module.scss';
@@ -42,7 +43,7 @@ export const metadata = pageMetadata({
 /** How many past events the page lists. */
 const PAST_EVENTS_SHOWN = 10;
 
-const socialLinks = info.socialLinks.filter((link) => link.label === 'Instagram' || link.label === 'Facebook');
+const socialLinks = eventSocialLinks(info.socialLinks);
 
 /**
  * The upcoming events at `now`, by their next show, with the shows that aren't over, and the newest past events,
@@ -94,14 +95,21 @@ export default async function EventsPage() {
           </ul>
         ) : (
           <p className={style.empty}>
-            Ingen planlagte arrangementer akkurat nå. Følg oss på{' '}
-            {socialLinks.map((link, i) => (
-              <Fragment key={link.url}>
-                {i > 0 && ' eller '}
-                <NewTabLink href={link.url}>{link.label}</NewTabLink>
-              </Fragment>
-            ))}
-            , eller <Link href="/kontakt">kontakt oss</Link> for spørsmål om Booking eller Opptak.
+            Ingen planlagte arrangementer akkurat nå.{' '}
+            {socialLinks.length > 0 && (
+              <>
+                Følg oss på{' '}
+                {socialLinks.map((link, i) => (
+                  <Fragment key={link.url}>
+                    {i > 0 && ' eller '}
+                    <NewTabLink href={link.url}>{link.label}</NewTabLink>
+                  </Fragment>
+                ))}
+                , eller{' '}
+              </>
+            )}
+            <Link href="/kontakt">{socialLinks.length > 0 ? 'kontakt oss' : 'Kontakt oss'}</Link> for spørsmål om
+            Booking eller Opptak.
           </p>
         )}
 
