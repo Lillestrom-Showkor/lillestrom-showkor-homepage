@@ -98,8 +98,8 @@ describe('CMS configuration', () => {
     },
   );
 
-  // The texts of the pages (under «Om koret», «Forside», «Kontakt» and «Opptak») only use paragraphs, «Overskrift 2»,
-  // bold, italic and links, so the editor offers nothing else. Posts and events keep the full toolbar.
+  // The texts of the pages (under «Om koret», «Forside», «Kontakt» and «Opptak») need paragraphs, «Overskrift 2»,
+  // bold, italic, links, lists and quotes, so the editor offers nothing else. Posts and events keep the full toolbar.
   it.each(
     config.singletons.flatMap((singleton) =>
       allFields(singleton.fields)
@@ -107,7 +107,7 @@ describe('CMS configuration', () => {
         .map((field) => ({ name: `${singleton.name}.${field.name}`, field })),
     ),
   )('page text $name offers only what the pages use', ({ field }) => {
-    expect(field.buttons).toEqual(['bold', 'italic', 'link', 'heading-two']);
+    expect(field.buttons).toEqual(['bold', 'italic', 'link', 'heading-two', 'bulleted-list', 'numbered-list', 'quote']);
   });
 
   // A picture on another website can disappear or change without anyone here noticing.

@@ -35,8 +35,8 @@ singletons:
           Teksten under «Hvem er vi?» på forsiden. Avsnittet om dirigenten fra «Dirigent» kommer etter den, og bildet
           velges under «Forside». Lenker til andre nettsider åpnes i en ny fane.
         widget: markdown
-        # Only what the pages' texts use. A `#` is shown as «Overskrift 2»: the page's title is its only main heading.
-        buttons: [bold, italic, link, heading-two]
+        # Only what suits the pages' texts. A `#` is shown as «Overskrift 2»: the page's title is its only main heading.
+        buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list, quote]
         # Text and links only: the section has its own photo and heading, and images in the text are left out.
         editor_components: []
       - name: foundingDate
