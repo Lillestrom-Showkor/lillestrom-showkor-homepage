@@ -1,0 +1,244 @@
+# Sveltia CMS collection, merged into config.yml. See the cms-config-url links in index.html.
+
+collections:
+  - name: events
+    label: Arrangementer
+    label_singular: Arrangement
+    folder: data/events
+    extension: yml
+    format: yaml
+    create: true
+    # The file name is the date the event was first saved and its name, like `2027-01-20-varkonsert.yml`. Posts
+    # link to events by it. The start of each show is in a list, which a file name can't be made from. Events from
+    # before 2027 are named by their start, like `2026-12-04-1900-julekonsert.yml` or `2026-12-01-julekonsert.yml`.
+    # So the list is sorted, grouped and filtered by the first show's start instead, which Sveltia reads as
+    # `shows.0.start`. The shows must then be in order, which src/lib/events.test.ts checks.
+    identifier_field: name
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    # Each event's pictures go in their own folder, like posts' do.
+    media_folder: /public/images/events/{{filename}}
+    public_folder: /images/events/{{filename}}
+    preview_path: arrangementer/{{filename}}
+    summary: "{{shows.0.start | date('DD.MM.YYYY')}} – {{name}} ({{location}})"
+    sortable_fields:
+      fields: [shows.0.start, name]
+      default:
+        field: shows.0.start
+        direction: descending
+    view_groups:
+      - label: År
+        field: shows.0.start
+        pattern: '\d{4}'
+    # Compares the first show's start with today, so an event is «Kommende» all of the day it starts.
+    view_filters:
+      - label: Kommende
+        field: shows.0.start
+        gte: '{{today}}'
+      - label: Tidligere
+        field: shows.0.start
+        lt: '{{today}}'
+    fields:
+      - name: name
+        label: Navn
+        hint: For eksempel «Julekonsert på Lillestrøm Torv».
+        widget: string
+      - name: shows
+        label: Forestillinger
+        label_singular: Forestilling
+        hint: >-
+          Én rad for hver forestilling, i tidsrekkefølge, for eksempel kl. 15 og kl. 19 samme dag. Stedet, billettene
+          og prisene under gjelder alle forestillingene, med mindre en forestilling har sitt eget sted eller egne
+          billetter. Er det et annet program, andre priser eller en annen plakat, lag heller et nytt arrangement.
+        widget: list
+        min: 1
+        default:
+          - timeUnknown: false
+        summary: "{{start | date('DD.MM.YYYY HH:mm')}}{{timeUnknown | ternary(' – klokkeslett kommer', '')}}"
+        fields:
+          - name: start
+            label: Starter
+            widget: datetime
+            format: YYYY-MM-DDTHH:mm
+          - name: timeUnknown
+            label: Klokkeslett ikke bestemt ennå
+            hint: >-
+              Kryss av hvis datoen er klar, men ikke klokkeslettet. Velg datoen over med et hvilket som helst
+              klokkeslett: siden viser «klokkeslett kommer», og Google får bare datoen. Er «Slutter» fylt ut, teller
+              bare datoen der også. Fjern krysset når klokkeslettet er klart.
+            widget: boolean
+            default: false
+            required: false
+          - name: end
+            label: Slutter
+            hint: Valgfritt. Uten klokkeslett (krysset over) teller bare datoen.
+            widget: datetime
+            format: YYYY-MM-DDTHH:mm
+            required: false
+          - name: place
+            label: Annet sted
+            hint: >-
+              Valgfritt. Bare hvis denne forestillingen er et annet sted enn arrangementet. Fyll ut hele stedet: ingen
+              av feltene hentes fra arrangementet.
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - name: location
+                label: Sted
+                widget: string
+                required: false
+              - name: address
+                label: Gateadresse
+                hint: Valgfritt. Bare gate og nummer.
+                widget: string
+                required: false
+                pattern: ['^(?!.*\d{4}\s+\D+$)[^,]*$', 'Skriv bare gate og nummer. Postnummer og by har egne felt.']
+              - name: postalCode
+                label: Postnummer
+                widget: string
+                required: false
+                pattern: ['^(\d{4})?$', 'Postnummeret skal være fire siffer.']
+              - name: city
+                label: By
+                hint: Valgfritt. Lillestrøm hvis tomt.
+                widget: string
+                required: false
+          - name: ticketUrl
+            label: Egen billettlenke
+            hint: Valgfritt. Bare hvis billettene til denne forestillingen selges et annet sted enn arrangementets.
+            widget: string
+            required: false
+            pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+          - name: ticketSale
+            label: Eget billettsalg
+            hint: >-
+              Valgfritt. For eksempel «Utsolgt» når bare denne forestillingen er utsolgt. Tomt betyr det samme som
+              arrangementet.
+            widget: select
+            required: false
+            options:
+              - label: Kjøpes på stedet
+                value: venue
+              - label: Ingen billett nødvendig
+                value: free
+              - label: Utsolgt
+                value: soldOut
+              - label: Ingen billettsalg
+                value: notSold
+      - name: location
+        label: Sted
+        hint: For eksempel Lillestrøm kultursenter.
+        widget: string
+      - name: address
+        label: Gateadresse
+        hint: Valgfritt. Bare gate og nummer, for eksempel «Løkenåsveien 35». Postnummer og by har egne felt.
+        widget: string
+        required: false
+        # No comma and no postal code with a place after it, which belong in the fields below.
+        pattern: ['^(?!.*\d{4}\s+\D+$)[^,]*$', 'Skriv bare gate og nummer. Postnummer og by har egne felt.']
+      - name: postalCode
+        label: Postnummer
+        hint: Valgfritt. Fire siffer, for eksempel 1473.
+        widget: string
+        required: false
+        pattern: ['^(\d{4})?$', 'Postnummeret skal være fire siffer.']
+      - name: city
+        label: By
+        hint: Valgfritt. Lillestrøm hvis tomt.
+        widget: string
+        required: false
+      - name: description
+        label: Beskrivelse
+        hint: >-
+          Valgfritt. Hva arrangementet handler om, vist på arrangementets egen side. Første avsnitt brukes også når
+          siden deles og i Google. Innlegg som lenker til arrangementet vises under beskrivelsen.
+        widget: markdown
+        required: false
+        editor_components: []
+      - name: image
+        label: Bilde
+        hint: Valgfritt. For eksempel en plakat, vist øverst på arrangementets side og når siden deles.
+        widget: image
+        required: false
+      - name: imageAlt
+        label: Bildebeskrivelse
+        hint: Valgfritt. Beskriv bildet kort for dem som ikke ser det. Uten beskrivelse brukes navnet.
+        widget: string
+        required: false
+      - name: ticketUrl
+        label: Billettlenke
+        hint: Valgfritt. Adressen der man kjøper billetter, for eksempel hos Ticketmaster eller Hoopla.
+        widget: string
+        required: false
+        pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+      - name: ticketSale
+        label: Billettsalg
+        hint: >-
+          Valgfritt. «Kjøpes på stedet» kan brukes sammen med billettlenken over. «Utsolgt» skjuler knappen til
+          billettlenken. Velg «Ingen billettsalg» for arrangementer det ikke selges billetter til, for eksempel lukkede
+          arrangementer. Med «Ingen billett nødvendig» eller «Ingen billettsalg» må billettlenken være tom. Når
+          arrangementet er over, vises ikke noe om billetter.
+        widget: select
+        required: false
+        options:
+          - label: Kjøpes på stedet
+            value: venue
+          - label: Ingen billett nødvendig
+            value: free
+          - label: Utsolgt
+            value: soldOut
+          - label: Ingen billettsalg
+            value: notSold
+      - name: prices
+        label: Priser
+        label_singular: Pris
+        hint: >-
+          Valgfritt. Én rad for hver pris, for eksempel «Voksne» 250 og «Barn under 16» 100. Uten gruppe gjelder prisen
+          alle. 0 vises som gratis. Vises ikke når arrangementet er utsolgt eller over.
+        widget: list
+        required: false
+        summary: '{{group}} {{amount}} kr'
+        fields:
+          - name: group
+            label: Gruppe
+            hint: Valgfritt. For eksempel «Voksne», «Barn under 16» eller «Medlemmer i NFU».
+            widget: string
+            required: false
+          - name: amount
+            label: Pris i kroner
+            widget: number
+            value_type: int
+            min: 0
+      - name: facebookUrl
+        label: Facebook-arrangement
+        hint: Valgfritt. Adressen til arrangementet på Facebook.
+        widget: string
+        required: false
+        pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']
+      - name: supporters
+        label: Støttet av
+        label_singular: Støttespiller
+        hint: >-
+          Valgfritt. Den som har gitt tilskudd eller sponset arrangementet, for eksempel Norges Korforbund. Vises under
+          «Med støtte fra» på arrangementets side, også etter at det er over.
+        widget: list
+        required: false
+        summary: '{{name}}'
+        fields:
+          - name: name
+            label: Navn
+            hint: For eksempel «Norges Korforbund Oslo-Akershus». Brukes som bildebeskrivelse for logoen.
+            widget: string
+          - name: logo
+            label: Logo
+            hint: >-
+              Valgfritt. Helst SVG eller PNG med gjennomsiktig bakgrunn, slik den lastes ned fra støttespilleren. Uten
+              logo vises navnet som tekst.
+            widget: image
+            required: false
+          - name: url
+            label: Nettside
+            hint: Valgfritt. Logoen eller navnet lenker hit.
+            widget: string
+            required: false
+            pattern: ['^(https?://\S+)?$', 'Skriv hele adressen, som starter med https://']

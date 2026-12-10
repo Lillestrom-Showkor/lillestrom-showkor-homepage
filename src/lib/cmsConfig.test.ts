@@ -7,8 +7,8 @@ import { parse } from 'yaml';
 import settings from 'data/settings.json';
 
 /**
- * Checks of the CMS configuration in public/admin/config.yml that only show up when the CMS is opened: Sveltia stops
- * with an error and no one can sign in.
+ * Checks of the CMS configuration that only show up when the CMS is opened: Sveltia stops with an error and no one can
+ * sign in. The configuration is split over the files public/admin/index.html links to, merged here as Sveltia does.
  */
 
 type Field = { name: string; widget?: string; collection?: string; search_fields?: string[]; fields?: Field[] };
@@ -17,7 +17,25 @@ type Config = {
   singletons: { name: string; file: string; fields: Field[] }[];
 };
 
-const config = parse(readFileSync(path.join(process.cwd(), 'public/admin/config.yml'), 'utf8')) as Config;
+const adminPage = readFileSync(path.join(process.cwd(), 'public/admin/index.html'), 'utf8');
+const configUrls = [
+  ...adminPage.matchAll(/<link href="([^"]+)" type="application\/yaml" rel="cms-config-url" \/>/g),
+].map(([, href]) => href);
+
+/** Deep merge as Sveltia does it: lists are appended, objects merged key by key, anything else replaced. */
+function merge(target: unknown, source: unknown): unknown {
+  if (Array.isArray(target) && Array.isArray(source)) return [...target, ...source];
+  const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (!isObject(target) || !isObject(source)) return source;
+  const merged = { ...target };
+  for (const [key, value] of Object.entries(source)) merged[key] = key in merged ? merge(merged[key], value) : value;
+  return merged;
+}
+
+const config = configUrls
+  .map((href) => parse(readFileSync(path.join(process.cwd(), 'public', href), 'utf8'), { merge: true }) as unknown)
+  .reduce(merge, {}) as Config;
 
 /** Every field in `fields`, with those in objects and lists. */
 function allFields(fields: Field[]): Field[] {
@@ -30,7 +48,12 @@ const relations = config.collections.flatMap((collection) =>
     .map((field) => ({ name: `${collection.name}.${field.name}`, field })),
 );
 
-describe('public/admin/config.yml', () => {
+describe('CMS configuration', () => {
+  it('loads config.yml and a file for each collection', () => {
+    expect(configUrls[0]).toBe('/admin/config.yml');
+    expect(config.collections.map((collection) => collection.name)).toEqual(['posts', 'events']);
+  });
+
   it.each(relations)('relation $name searches only fields of the collection it points to', ({ field }) => {
     const target = config.collections.find((collection) => collection.name === field.collection);
     expect(target).toBeDefined();
