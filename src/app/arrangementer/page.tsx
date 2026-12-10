@@ -35,7 +35,7 @@ export const revalidate = 86400;
 
 export const metadata = pageMetadata({
   title: 'Konserter og arrangementer',
-  description: 'Konserter, åpne øvelser og andre arrangementer med Lillestrøm Showkor.',
+  description: info.arrangementer.description,
   path: '/arrangementer',
 });
 

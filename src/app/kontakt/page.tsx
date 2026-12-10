@@ -3,32 +3,17 @@ import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
 import FormCard from 'src/components/FormCard';
 import PageBanner, { PageContent } from 'src/components/PageBanner';
+import PostContent from 'src/components/PostContent';
+import { parsePageText } from 'src/lib/markdown';
 import { pageMetadata } from 'src/lib/metadata';
 
 import style from './page.module.scss';
 
 export const metadata = pageMetadata({
   title: 'Kontakt oss',
-  description:
-    'Kontakt Lillestrøm Showkor om booking av koret til konserter og arrangementer, sponsing, medier eller andre henvendelser.',
+  description: info.kontakt.description,
   path: '/kontakt',
 });
-
-/** What people usually write to us about, beside the form. */
-const TOPICS = [
-  {
-    title: 'Booking',
-    text: 'Vi holder konserter og stiller opp på eventer og tilstelninger, med hele koret eller en gruppe fra koret. Fortell oss om anledningen, så finner vi ut hva som passer.',
-  },
-  {
-    title: 'Sponsing og samarbeid',
-    text: 'Vil du eller bedriften din støtte koret, eller lage noe sammen med oss? Vi hører gjerne fra deg.',
-  },
-  {
-    title: 'Presse og medier',
-    text: 'Skriver du om koret eller trenger bilder? Send oss en melding.',
-  },
-];
 
 export default function ContactPage() {
   return (
@@ -36,15 +21,8 @@ export default function ContactPage() {
       <article>
         <PageBanner title="Kontakt Lillestrøm Showkor" photo={info.kontakt.banner} />
         <PageContent className={style.columns}>
-          <div className={style.topics}>
-            <p className={style.lead}>Lurer du på noe? Skriv til oss, så svarer vi så fort vi kan.</p>
-            {TOPICS.map((topic) => (
-              <section key={topic.title}>
-                <h2>{topic.title}</h2>
-                <p>{topic.text}</p>
-              </section>
-            ))}
-          </div>
+          {/* Edited in the CMS under «Kontakt-siden»: a first paragraph, then a heading and text for each topic. */}
+          <PostContent className={style.topics} content={parsePageText(info.kontakt.text)} />
           <FormCard title="Send oss en melding">
             <ContactForm subject="Henvendelse Lillestrøm Showkor" id={'form'} />
           </FormCard>
