@@ -50,7 +50,15 @@ describe('CMS configuration', () => {
   it('loads config.yml and a file for each collection', () => {
     expect(configUrls[0]).toBe('/admin/config.yml');
     expect(config.collections.map((collection) => collection.name)).toEqual(['posts', 'events']);
-    expect(config.singletons.map((singleton) => singleton.name)).toEqual(['choir', 'conductor', 'settings']);
+    expect(config.singletons.map((singleton) => singleton.name)).toEqual([
+      'choir',
+      'conductor',
+      'aktuelt',
+      'arrangementer',
+      'kontakt',
+      'opptak',
+      'settings',
+    ]);
   });
 
   it.each(relations)('relation $name searches only fields of the collection it points to', ({ field }) => {

@@ -1,3 +1,4 @@
+import info from 'src/lib/info';
 import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
 import FormCard from 'src/components/FormCard';
@@ -33,7 +34,7 @@ export default function ContactPage() {
   return (
     <Layout fullWidth>
       <article>
-        <PageBanner title="Kontakt Lillestrøm Showkor" page="kontakt" />
+        <PageBanner title="Kontakt Lillestrøm Showkor" photo={info.kontakt.banner} />
         <PageContent className={style.columns}>
           <div className={style.topics}>
             <p className={style.lead}>Lurer du på noe? Skriv til oss, så svarer vi så fort vi kan.</p>

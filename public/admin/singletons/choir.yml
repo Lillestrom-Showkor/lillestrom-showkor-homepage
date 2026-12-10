@@ -13,6 +13,12 @@ singletons:
           Vises i fanen i nettleseren, i Google, når siden deles og nederst på alle sider. Endre det bare hvis koret
           bytter navn.
         widget: string
+      - name: logo
+        label: Logo
+        hint: >-
+          Logoen Google viser sammen med koret. Bruk et kvadratisk bilde, minst 112 × 112 piksler. Logoen øverst på
+          siden er en del av koden og endres ikke her.
+        widget: image
       - name: description
         label: Beskrivelse av koret
         hint: >-

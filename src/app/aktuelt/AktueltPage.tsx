@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import info from 'src/lib/info';
 import Layout from 'src/components/Layout';
 import PostPreview from 'src/components/PostPreview';
 import PageBanner, { PageContent } from 'src/components/PageBanner';
@@ -27,7 +28,7 @@ export default async function AktueltPage({ page }: { page: number }) {
   return (
     <Layout fullWidth>
       <PageBanner
-        page="aktuelt"
+        photo={info.aktuelt.banner}
         title={
           <>
             Aktuelt

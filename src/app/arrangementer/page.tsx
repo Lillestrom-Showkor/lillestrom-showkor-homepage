@@ -73,7 +73,7 @@ export default async function EventsPage() {
   return (
     <Layout fullWidth>
       {shows.length > 0 && <JsonLd data={eventsPageJsonLd(shows)} />}
-      <PageBanner title="Arrangementer" page="arrangementer" />
+      <PageBanner title="Arrangementer" photo={info.arrangementer.banner} />
       <PageContent className={style.events}>
         <h2>Kommende</h2>
         {upcoming.length > 0 ? (

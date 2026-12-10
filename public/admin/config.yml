@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.5.0/schema/sveltia-cms.json
 # Sveltia CMS configuration. Docs: https://sveltiacms.app/docs
 # Collections and singletons are in their own files; see the cms-config-url links in index.html. What only changes
-# with the code (the site's address, language, time zone, logos, share images) is in data/info.json, not in the CMS.
+# with the code (the site's address, language, time zone, share image) is in data/info.json, not in the CMS.
 
 backend:
   name: github

@@ -35,7 +35,7 @@ declare module 'vfile' {
 export const POST_IMAGES_PATH = '/images/posts';
 
 /** The cover image of a post without pictures. */
-export const DEFAULT_POST_IMAGE: { src: string; alt: string } = info.defaultPostImage;
+export const DEFAULT_POST_IMAGE: { src: string; alt: string } = info.aktuelt.defaultPostImage;
 
 /** Parses a post. `events` are the events in data/events/ that the post can link to. */
 export default async function parseMarkdown(
@@ -72,7 +72,7 @@ export default async function parseMarkdown(
   const headerImage = meta.image !== null ? resolveImageSrc(slug, meta.image) : null;
   const bodyImages = file.data.images ?? [];
   if (!headerImage && bodyImages.length === 0 && !existsSync(join(process.cwd(), 'public', DEFAULT_POST_IMAGE.src))) {
-    throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE.src}\` in data/info.json not found in public/`);
+    throw new Error(`defaultPostImage \`${DEFAULT_POST_IMAGE.src}\` in data/aktuelt.json not found in public/`);
   }
 
   // The cover is the picture at the top, else the first picture in the text, else the default, each with its own

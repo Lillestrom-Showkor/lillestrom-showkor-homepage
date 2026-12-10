@@ -7,4 +7,8 @@ data/posts
 data/events
 data/choir.json
 data/conductor.json
+data/aktuelt.json
+data/arrangementer.json
+data/kontakt.json
+data/opptak.json
 data/settings.json
