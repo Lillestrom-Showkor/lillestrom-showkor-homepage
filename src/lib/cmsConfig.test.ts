@@ -57,7 +57,7 @@ describe('CMS configuration', () => {
       'arrangementer',
       'kontakt',
       'opptak',
-      'settings',
+      'forside',
     ]);
   });
 

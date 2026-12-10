@@ -10,5 +10,9 @@
   "bookingImage": {
     "src": "/images/connect-white-winter-hymnal.jpg",
     "alt": "Lillestrøm Showkor synger på scenen i fargerike jakker"
+  },
+  "joinImage": {
+    "src": "/images/korsang-farger.jpg",
+    "alt": "Illustrasjon av fargerike, dansende silhuetter under svevende noter"
   }
 }

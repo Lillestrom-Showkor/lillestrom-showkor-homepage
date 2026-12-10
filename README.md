@@ -122,7 +122,7 @@ Fakta om koret ligger i flere filer, som koden leser sammen i `src/lib/info.ts`:
 - `data/conductor.json` endres i CMS-et under «Dirigent»: navnet, et kort avsnitt om dirigenten og et innlegg som presenterer hen.
 - `data/aktuelt.json` endres i CMS-et under «Aktuelt-siden»: toppbildet på Aktuelt og bildet som brukes for innlegg uten bilder.
 - `data/arrangementer.json`, `data/kontakt.json` og `data/opptak.json` endres i CMS-et under «Arrangementer-siden», «Kontakt-siden» og «Opptak-siden»: toppbildet på hver side.
-- `data/settings.json` endres i CMS-et under «Innstillinger»: bildene på forsiden.
+- `data/forside.json` endres i CMS-et under «Forside»: bildene på forsiden.
 - `data/info.json` endres bare sammen med koden: adressen til siden, språk, tidssone og bildet som deles. CMS-et skriver bare feltene det kjenner, så disse holdes utenfor.
 
 ## Publiseringsverktøy (CMS)
@@ -139,7 +139,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
-- Innlegg i `data/posts/`, arrangementer i `data/events/` og `data/choir.json`, `data/conductor.json`, `data/aktuelt.json`, `data/arrangementer.json`, `data/kontakt.json`, `data/opptak.json` og `data/settings.json` sjekkes ikke av Prettier, fordi CMS-et formaterer filene på sin egen måte.
+- Innlegg i `data/posts/`, arrangementer i `data/events/` og `data/choir.json`, `data/conductor.json`, `data/aktuelt.json`, `data/arrangementer.json`, `data/kontakt.json`, `data/opptak.json` og `data/forside.json` sjekkes ikke av Prettier, fordi CMS-et formaterer filene på sin egen måte.
 
 ## Formatering og linting
 
