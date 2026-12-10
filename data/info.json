@@ -1,5 +1,4 @@
 {
-  "name": "Lillestrøm Showkor",
   "url": "https://lillestromshowkor.no",
   "language": "nb",
   "locale": "nb_NO",
@@ -14,13 +13,5 @@
   "defaultPostImage": {
     "src": "/images/logo/share.png",
     "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
-  },
-  "foundingDate": "2019-01",
-  "orgNumber": "922985022",
-  "address": {
-    "locality": "Lillestrøm",
-    "region": "Akershus",
-    "country": "NO"
-  },
-  "areaServed": ["Lillestrøm", "Romerike", "Oslo", "Akershus"]
+  }
 }
