@@ -9,7 +9,7 @@ import style from 'src/styles/components/PageBanner.module.scss';
 type PageBannerProps = {
   /** The page's heading, shown on the faded bottom of the photo, or under it on phones. */
   title: ReactNode;
-  /** The photo, chosen in the CMS under the page's singleton, like «Kontakt-siden». */
+  /** The photo, chosen in the CMS under the page's singleton, like «Kontakt». */
   photo: { src: string; alt: string };
 };
 

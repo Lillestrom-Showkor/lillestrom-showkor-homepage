@@ -128,9 +128,9 @@ function FeaturedEventSection({
 
 export default async function Index() {
   const { featuredEvent, featuredPost } = await getFeatured(new Date());
-  // The «Hvem er vi?» photo and text are under «Om koret», the rest under «Forside».
-  const { aboutImage, aboutText } = info;
-  const { heroImage, bookingImage, bookingText, joinImage, joinText } = info.forside;
+  // The «Hvem er vi?» text is under «Om koret», the photos and other texts under «Forside».
+  const { aboutText } = info;
+  const { heroImage, aboutImage, bookingImage, bookingText, joinImage, joinText } = info.forside;
   const hero = { ...heroImage, ...(await localImageSize(heroImage.src)) };
   const about = { ...aboutImage, ...(await localImageSize(aboutImage.src)) };
   const booking = { ...bookingImage, ...(await localImageSize(bookingImage.src)) };

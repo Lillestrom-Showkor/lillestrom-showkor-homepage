@@ -7,11 +7,11 @@ import info from 'src/lib/info';
 
 /**
  * The photos on the front page and at the top of other pages are chosen in the CMS under «Forside» and
- * «<page>-siden». A photo that isn't in public/ would only show up as a broken page, so stop the build here instead.
+ * the page's own singleton. A photo that isn't in public/ would only show up as a broken page, so stop the build here instead.
  */
 const photos = [
   { name: 'forside.heroImage', photo: info.forside.heroImage },
-  { name: 'aboutImage', photo: info.aboutImage },
+  { name: 'forside.aboutImage', photo: info.forside.aboutImage },
   { name: 'forside.bookingImage', photo: info.forside.bookingImage },
   { name: 'forside.joinImage', photo: info.forside.joinImage },
   { name: 'aktuelt.banner', photo: info.aktuelt.banner },
