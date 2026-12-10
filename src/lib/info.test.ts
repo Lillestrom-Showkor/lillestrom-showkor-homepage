@@ -52,3 +52,15 @@ it.each([
 ])('$name is at most 160 characters', ({ description }) => {
   expect(description.length).toBeLessThanOrEqual(160);
 });
+
+// The texts of the pages are edited in the CMS, which requires them, but an empty one written by hand would leave a
+// heading with nothing under it.
+it.each([
+  { name: 'choir.aboutText («Hvem er vi?» on the front page)', text: info.aboutText },
+  { name: 'forside.bookingText («Konserter og opptredener»)', text: info.forside.bookingText },
+  { name: 'forside.joinText («Bli med i koret?»)', text: info.forside.joinText },
+  { name: 'kontakt.text', text: info.kontakt.text },
+  { name: 'opptak.text', text: info.opptak.text },
+])('$name is not empty', ({ text }) => {
+  expect(text.trim()).not.toBe('');
+});
