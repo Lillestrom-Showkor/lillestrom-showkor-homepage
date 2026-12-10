@@ -3,6 +3,7 @@ import cn from 'classnames';
 
 import Layout from 'src/components/Layout';
 import IndexSection from 'src/components/IndexSection';
+import PostContent from 'src/components/PostContent';
 
 import style from './page.module.scss';
 import JsonLd from 'src/components/JsonLd';
@@ -13,7 +14,7 @@ import { formatPlaces } from 'src/lib/eventPlace';
 import { eventIndex, eventShows, getAllEvents, upcomingShows } from 'src/lib/events';
 import { selectFeaturedPost } from 'src/lib/featured';
 import { selectFeaturedEvent } from 'src/lib/featuredEvent';
-import { localImageSize } from 'src/lib/markdown';
+import { localImageSize, parsePageText } from 'src/lib/markdown';
 import info from 'src/lib/info';
 import { pageMetadata } from 'src/lib/metadata';
 import { rehearsalTimeAndPlace } from 'src/lib/rehearsals';
@@ -127,8 +128,9 @@ function FeaturedEventSection({
 
 export default async function Index() {
   const { featuredEvent, featuredPost } = await getFeatured(new Date());
-  // The photos are chosen in the CMS under «Forside».
-  const { heroImage, aboutImage, bookingImage, joinImage } = info.forside;
+  // The «Hvem er vi?» photo and text are under «Om koret», the rest under «Forside».
+  const { aboutImage, aboutText } = info;
+  const { heroImage, bookingImage, bookingText, joinImage, joinText } = info.forside;
   const hero = { ...heroImage, ...(await localImageSize(heroImage.src)) };
   const about = { ...aboutImage, ...(await localImageSize(aboutImage.src)) };
   const booking = { ...bookingImage, ...(await localImageSize(bookingImage.src)) };
@@ -177,17 +179,7 @@ export default async function Index() {
         imageLeft={sections.about.imageLeft}
         title={'Hvem er vi?'}
       >
-        <p>
-          Lillestrøm Showkor er et dynamisk blandakor i Lillestrøm i Akershus, etablert i januar 2019. Vi er sopraner,
-          alter, tenorer og basser fra store deler av Nedre Romerike, og elsker å utforske rytmisk musikk innen et bredt
-          spekter av sjangre.
-        </p>
-        <p>
-          Vårt mål er å underholde på ulike eventer og konserter, og med vår musikalske lekenhet og lidenskap blir hver
-          fremføring en minneverdig opplevelse. Fra klassiske slagere til moderne hits, sørger Lillestrøm Showkor for at
-          det alltid svinger. Ser du etter et kor i Lillestrøm eller ellers på Romerike, er vi et kor som garanterer
-          musikkglede!
-        </p>
+        <PostContent content={parsePageText(aboutText)} newTabLinks />
         {conductor.bio !== null && (
           <p>
             {conductor.bio}
@@ -230,16 +222,7 @@ export default async function Index() {
         imageLeft={sections.booking.imageLeft}
         title={'Konserter og opptredener'}
       >
-        <p>
-          Vi opptrer på både små og store arenaer. Vi har årlig vært på sykehjem og på Lysvandring langs Sagelva med
-          rolige fremføringer for å glede unge og gamle. I tillegg har vi regelmessig større konserter. Blant annet har
-          vi hatt flere konserter på Lillestrøm Kultursenter, samt på{' '}
-          <NewTabLink href={'https://www.byfesten.no/'}>Byfesten i Lillestrøm</NewTabLink>.
-        </p>
-        <p>
-          Er du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler
-          av koret, gitt at repertoaret vårt passer. Ta kontakt, så forsøker vi å finne noe som passer!
-        </p>
+        <PostContent content={parsePageText(bookingText)} newTabLinks />
         <Link href="/kontakt" className={style.bookLink}>
           {'Booking'}
         </Link>
@@ -252,11 +235,7 @@ export default async function Index() {
         imageLeft={sections.join.imageLeft}
         title={'Bli med i koret?'}
       >
-        <p>
-          Bor du i Lillestrøm eller et annet sted på Nedre Romerike og lurer på å bli med i et kor? Vi er et energisk og
-          talentfullt kor som holder til i Lillestrøm. Hos oss kombineres sangglede med show og underholdning, og passer
-          for alle som ønsker å synge i et sosialt og kreativt miljø.
-        </p>
+        <PostContent content={parsePageText(joinText)} newTabLinks />
         <p>Vi øver {rehearsalTimeAndPlace()}, som er kort vei med tog fra Oslo og store deler av Akershus.</p>
         <p>Gå til opptakssiden vår og registrer deg, så kontakter vi deg for mulig prøvesang eller åpen øvelse!</p>
         <Link href="/opptak" className={style.joinLink}>

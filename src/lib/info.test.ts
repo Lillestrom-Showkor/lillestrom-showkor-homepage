@@ -11,7 +11,7 @@ import info from 'src/lib/info';
  */
 const photos = [
   { name: 'forside.heroImage', photo: info.forside.heroImage },
-  { name: 'forside.aboutImage', photo: info.forside.aboutImage },
+  { name: 'aboutImage', photo: info.aboutImage },
   { name: 'forside.bookingImage', photo: info.forside.bookingImage },
   { name: 'forside.joinImage', photo: info.forside.joinImage },
   { name: 'aktuelt.banner', photo: info.aktuelt.banner },

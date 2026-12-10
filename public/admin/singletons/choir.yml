@@ -27,6 +27,31 @@ singletons:
           «Lillestrøm» og «Romerike» hjelper folk å finne oss.
         widget: text
         maxlength: 160
+      - name: aboutImage
+        label: Bilde ved «Hvem er vi?»
+        collapsed: true
+        hint: >-
+          Vises ved «Hvem er vi?» på forsiden, klippet til formen av blomsten i logoen, og forteller Google hvordan
+          koret ser ut. Bare midten av bildet vises, så sørg for at koret er der.
+        widget: object
+        fields:
+          - name: src
+            label: Bilde
+            widget: image
+          - name: alt
+            label: Beskrivelse av bildet
+            hint: >-
+              Hva bildet viser, for dem som ikke ser det, for eksempel «Lillestrøm Showkor synger på julekonsert i en
+              kirke».
+            widget: string
+      - name: aboutText
+        label: Tekst ved «Hvem er vi?»
+        hint: >-
+          Teksten under «Hvem er vi?» på forsiden. Avsnittet om dirigenten fra «Dirigent» kommer etter den. Lenker til
+          andre nettsider åpnes i en ny fane.
+        widget: markdown
+        # Text and links only: the section has its own photo and heading, and images in the text are left out.
+        editor_components: []
       - name: foundingDate
         label: Stiftet
         hint: Året og måneden koret ble stiftet, som ÅÅÅÅ-MM, for eksempel 2019-01. Google viser det sammen med koret.
