@@ -18,6 +18,7 @@ type Field = {
   buttons?: string[];
   choose_url?: boolean;
   maxlength?: number;
+  hint?: string;
 };
 type Config = {
   collections: { name: string; fields: Field[] }[];
@@ -58,6 +59,23 @@ const everyField = [...config.collections, ...config.singletons].flatMap((entry)
     ]);
   return named(entry.fields, entry.name);
 });
+
+const guide = readFileSync(path.join(process.cwd(), 'docs/redaktorer.md'), 'utf8');
+
+/** The anchors GitHub gives the guide's headings: lower case, without punctuation, spaces as hyphens. */
+const guideAnchors = [...guide.matchAll(/^#{1,6} (.+)$/gm)].map(([, heading]) =>
+  heading
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} -]/gu, '')
+    .replace(/ /g, '-'),
+);
+
+/** A hint as the CMS shows it: a Markdown link is only its text. */
+const shownHint = (hint: string) => hint.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+
+const hints = everyField
+  .filter(({ field }) => field.hint !== undefined)
+  .map(({ name, field }) => ({ name, hint: field.hint! }));
 
 const relations = config.collections.flatMap((collection) =>
   allFields(collection.fields)
@@ -118,4 +136,23 @@ describe('CMS configuration', () => {
     const data = JSON.parse(readFileSync(path.join(process.cwd(), file), 'utf8')) as Record<string, unknown>;
     expect(fields.map((field) => field.name).sort()).toEqual(Object.keys(data).sort());
   });
+
+  // Few editors read more than a sentence or two in a form. Rules and edge cases go in docs/redaktorer.md, which a
+  // hint can link to.
+  it.each(hints)('hint $name is short', ({ hint }) => {
+    expect(shownHint(hint).length).toBeLessThanOrEqual(120);
+  });
+
+  it.each(hints.filter(({ hint }) => hint.includes('redaktorer.md')))(
+    'hint $name links to a heading in the editor guide',
+    ({ hint }) => {
+      const links = [...hint.matchAll(/\]\(([^)]*)\)/g)].map(([, url]) => url);
+      for (const url of links.filter((link) => link.includes('redaktorer.md'))) {
+        expect(url).toMatch(
+          /^https:\/\/github\.com\/Lillestrom-Showkor\/lillestrom-showkor-homepage\/blob\/main\/docs\/redaktorer\.md#/,
+        );
+        expect(guideAnchors).toContain(decodeURIComponent(url.split('#')[1]));
+      }
+    },
+  );
 });

@@ -10,23 +10,18 @@ singletons:
     fields:
       - name: name
         label: Navn
-        hint: >-
-          For eksempel «Julie Vestrheim». Vises på opptakssiden, der det står at du synger for «dirigenten vår». Avtal
-          med dirigenten hva som skal stå før du publiserer. Står feltene tomme, vises ingenting om dirigenten.
+        hint: For eksempel «Julie Vestrheim». Avtal med dirigenten hva som skal stå før du publiserer.
         widget: string
         required: false
       - name: bio
         label: Om dirigenten
         hint: >-
-          Et kort avsnitt nederst i «Hvem er vi?» på forsiden: to–tre setninger om hvem dirigenten er og hva hen har
-          gjort. Skriv navnet i teksten, for eksempel «Koret ledes av Julie Vestrheim, som …».
+          To–tre setninger nederst i «Hvem er vi?» på forsiden, for eksempel «Koret ledes av Julie Vestrheim, som …».
         widget: text
         required: false
       - name: post
         label: Les mer-innlegg
-        hint: >-
-          Valgfritt. Et innlegg som presenterer dirigenten, gjerne med bilde. Avsnittet på forsiden lenker dit. Skriv
-          innlegget så det ikke blir utdatert, for det kan lenkes til i flere år.
+        hint: Valgfritt. Et innlegg som presenterer dirigenten. Avsnittet på forsiden lenker dit.
         widget: relation
         collection: posts
         required: false

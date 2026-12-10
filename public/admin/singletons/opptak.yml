@@ -11,9 +11,8 @@ singletons:
         label: Toppbilde
         collapsed: true
         hint: >-
-          Den brede stripen øverst på Opptak. Beskjær bildet til omtrent 4:1 (fire ganger så bredt som høyt) rundt
-          ansiktene, og bruk et bilde som er minst 1400 piksler bredt, helst 2000–2400, ellers blir det uskarpt. På
-          mobil kuttes litt av sidene, på store skjermer litt over og under, så hold ansiktene i midten.
+          Et bredt bilde, minst 1400 piksler bredt, beskåret til omtrent 4:1 med ansiktene i midten.
+          [Les mer](https://github.com/Lillestrom-Showkor/lillestrom-showkor-homepage/blob/main/docs/redaktorer.md#toppbilder)
         widget: object
         fields:
           - name: src
@@ -36,9 +35,8 @@ singletons:
       - name: text
         label: Tekst
         hint: >-
-          Teksten etter «Når og hvor øver vi?», ved siden av skjemaet. Introduksjonen og øvingstiden over den
-          endres i koden. Bruk «Overskrift 2» for overskriftene. Skriv {dirigent} for «dirigenten vår» med navnet fra
-          «Dirigent». Andre ord i krøllparenteser stopper publiseringen.
+          Teksten etter «Når og hvor øver vi?». Skriv {dirigent} for «dirigenten vår» og navnet.
+          [Les mer](https://github.com/Lillestrom-Showkor/lillestrom-showkor-homepage/blob/main/docs/redaktorer.md#opptak)
         widget: markdown
         # Without «Overskrift 1»: the page's title is its only main heading. A `#` is shown as «Overskrift 2».
         buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, heading-five, heading-six, quote, bulleted-list, numbered-list]
