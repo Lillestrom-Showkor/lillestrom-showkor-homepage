@@ -5,19 +5,15 @@
   @include mixins.text-beside-form;
 }
 
-.lead {
-  margin-top: 0;
-  font-size: 1.15rem;
-}
-
+// The text from the CMS: a first paragraph, then a heading and text for each topic.
 .topics {
-  section {
-    margin-top: 1.5rem;
+  > p:first-child {
+    font-size: 1.15rem;
   }
 
   h2 {
     font-size: 1.25rem;
-    margin: 0;
+    margin: 1.5rem 0 0;
   }
 
   p {

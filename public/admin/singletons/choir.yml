@@ -22,9 +22,9 @@ singletons:
       - name: description
         label: Beskrivelse av koret
         hint: >-
-          Vises i Google under navnet på siden, når siden deles, og på sider som ikke har sin egen beskrivelse. Hold den
-          under 160 tegn, ellers kutter Google den. Ord som «blandakor», «Lillestrøm» og «Romerike» hjelper folk å finne
-          oss.
+          Forteller Google hva koret er, og vises på sider som ikke har sin egen beskrivelse. Hver side har sin egen
+          under «Forside» og «…-siden». Hold den under 160 tegn, ellers kutter Google den. Ord som «blandakor»,
+          «Lillestrøm» og «Romerike» hjelper folk å finne oss.
         widget: text
         maxlength: 160
       - name: foundingDate

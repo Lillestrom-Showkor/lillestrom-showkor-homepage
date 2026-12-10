@@ -48,7 +48,11 @@ type FeaturedEventProps = {
 // Generated again once a day, so the featured post and event follow the calendar without a new deploy.
 export const revalidate = 86400;
 
-export const metadata = pageMetadata({ title: 'Blandakor i Lillestrøm på Romerike', path: '/' });
+export const metadata = pageMetadata({
+  title: 'Blandakor i Lillestrøm på Romerike',
+  description: info.forside.description,
+  path: '/',
+});
 
 // The skip link jumps past the cover photo, which fills most of the first screen, to the first section.
 const ABOUT_ID = 'hvem-er-vi';

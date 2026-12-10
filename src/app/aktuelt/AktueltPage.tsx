@@ -14,7 +14,7 @@ import style from './AktueltPage.module.scss';
 export function aktueltMetadata(page: number) {
   return pageMetadata({
     title: page === 1 ? 'Aktuelt' : `Aktuelt – side ${page}`,
-    description: 'Nytt fra Lillestrøm Showkor: konserter, åpne øvelser og opptak av nye sangere.',
+    description: info.aktuelt.description,
     path: aktueltPagePath(page),
   });
 }

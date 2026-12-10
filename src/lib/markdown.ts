@@ -155,11 +155,11 @@ export function parseEventDescription(markdown: string): Root {
 
 /**
  * A page's text from the CMS, as a tree for src/components/PostContent.tsx. Text, headings and links only, like an
- * event's description. Each `{name}` in the text becomes `placeholders[name]`, so facts edited elsewhere in the CMS,
- * like when we rehearse, are only written once. Any other `{name}` stops the build, so a misspelt one never reaches
- * the site.
+ * event's description. With `placeholders`, each `{name}` in the text becomes `placeholders[name]`, so facts edited
+ * elsewhere in the CMS, like the conductor's name, are only written once, and any other `{name}` stops the build, so a
+ * misspelt one never reaches the site. Without them, braces are left as written.
  */
-export function parsePageText(markdown: string, placeholders: Record<string, string>): Root {
+export function parsePageText(markdown: string, placeholders?: Record<string, string>): Root {
   return parseTextOnly(markdown, placeholders);
 }
 
