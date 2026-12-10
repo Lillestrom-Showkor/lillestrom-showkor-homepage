@@ -4,16 +4,14 @@
     "alt": "Lillestrøm Showkor synger på julekonsert i en kirke"
   },
   "description": "Lillestrøm Showkor er et blandakor i Lillestrøm, med sangere fra hele Nedre Romerike. Hør oss på konsert, book koret, eller bli med på åpen øvelse.",
-  "aboutImage": {
-    "src": "/images/koret_202611_utsnitt.jpg",
-    "alt": "Korister i Lillestrøm Showkor samlet til gruppebilde foran et stort kunstverk i tre"
-  },
   "bookingImage": {
     "src": "/images/connect-white-winter-hymnal.jpg",
     "alt": "Lillestrøm Showkor synger på scenen i fargerike jakker"
   },
+  "bookingText": "Vi opptrer på både små og store arenaer. Vi har årlig vært på sykehjem og på Lysvandring langs Sagelva med rolige fremføringer for å glede unge og gamle. I tillegg har vi regelmessig større konserter. Blant annet har vi hatt flere konserter på Lillestrøm Kultursenter, samt på [Byfesten i Lillestrøm](https://www.byfesten.no/).\n\nEr du interessert i å leie oss inn til en tilstelning eller konsert? Vi kan stille enten som hele eller deler av koret, gitt at repertoaret vårt passer. Ta kontakt, så forsøker vi å finne noe som passer!",
   "joinImage": {
     "src": "/images/korsang-farger.jpg",
     "alt": "Illustrasjon av fargerike, dansende silhuetter under svevende noter"
-  }
+  },
+  "joinText": "Bor du i Lillestrøm eller et annet sted på Nedre Romerike og lurer på å bli med i et kor? Vi er et energisk og talentfullt kor som holder til i Lillestrøm. Hos oss kombineres sangglede med show og underholdning, og passer for alle som ønsker å synge i et sosialt og kreativt miljø."
 }
