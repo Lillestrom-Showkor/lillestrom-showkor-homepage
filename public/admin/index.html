@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
     <title>Lillestrøm Showkor Admin</title>
+    <!-- Sveltia reads every file listed here and merges them in order; each `collections:` list is appended, so
+         the order of the links is the order of the collections and singletons in the CMS. YAML anchors only work within one file. -->
+    <link href="/admin/config.yml" type="application/yaml" rel="cms-config-url" />
+    <link href="/admin/collections/posts.yml" type="application/yaml" rel="cms-config-url" />
+    <link href="/admin/collections/events.yml" type="application/yaml" rel="cms-config-url" />
+    <link href="/admin/singletons/choir.yml" type="application/yaml" rel="cms-config-url" />
+    <link href="/admin/singletons/conductor.yml" type="application/yaml" rel="cms-config-url" />
+    <link href="/admin/singletons/settings.yml" type="application/yaml" rel="cms-config-url" />
   </head>
   <body>
     <!-- Pinned so a new Sveltia release can't change the CMS under us. Bump deliberately. -->

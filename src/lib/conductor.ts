@@ -3,10 +3,7 @@ import path from 'node:path';
 
 import info from 'src/lib/info';
 
-/**
- * `conductor` in data/settings.json, as the CMS writes it under «Innstillinger»: empty strings for what isn't filled
- * in.
- */
+/** data/conductor.json, as the CMS writes it under «Dirigent»: empty strings for what isn't filled in. */
 export type ConductorSettings = {
   name?: string | null;
   bio?: string | null;
@@ -36,7 +33,7 @@ export function getConductor(
 ): Conductor {
   const post = filled(settings.post);
   if (post !== null && !existsSync(path.join(postsDirectory, `${post}.md`))) {
-    throw new Error(`The conductor's post \`${post}\`, chosen under «Innstillinger», is not in data/posts/`);
+    throw new Error(`The conductor's post \`${post}\`, chosen under «Dirigent», is not in data/posts/`);
   }
   return { name: filled(settings.name), bio: filled(settings.bio), postPath: post && `/posts/${post}` };
 }

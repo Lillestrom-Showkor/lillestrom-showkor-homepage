@@ -1,0 +1,85 @@
+# Sveltia CMS singleton, merged into config.yml. See the cms-config-url links in index.html.
+
+# The CMS writes only the fields listed here, so data/choir.json holds nothing else.
+singletons:
+  - name: choir
+    label: Om koret
+    file: data/choir.json
+    format: json
+    fields:
+      - name: description
+        label: Beskrivelse av koret
+        hint: >-
+          Vises i Google under navnet på siden, når siden deles, og på sider som ikke har sin egen beskrivelse. Hold den
+          under 160 tegn, ellers kutter Google den. Ord som «blandakor», «Lillestrøm» og «Romerike» hjelper folk å finne
+          oss.
+        widget: text
+        maxlength: 160
+      # Everything but the short text fields starts folded, so the page fits on a screen and is easy to scan. A
+      # click opens a group.
+      - name: rehearsals
+        label: Øvelser
+        collapsed: true
+        hint: >-
+          Når og hvor koret øver hver uke. Vises på forsiden og på opptakssiden som «Vi øver tirsdager kl. 18:30–21:00
+          på Sagdalen skole i Lillestrøm».
+        widget: object
+        fields:
+          - name: weekday
+            label: Ukedag
+            widget: select
+            options: [mandag, tirsdag, onsdag, torsdag, fredag, lørdag, søndag]
+          - name: start
+            label: Starter
+            hint: For eksempel 18:30.
+            widget: string
+            pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Skriv klokkeslettet som TT:MM, for eksempel 18:30.']
+          - name: end
+            label: Slutter
+            hint: For eksempel 21:00.
+            widget: string
+            pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Skriv klokkeslettet som TT:MM, for eksempel 21:00.']
+          - name: location
+            label: Sted
+            hint: For eksempel Sagdalen skole.
+            widget: string
+          - name: city
+            label: By
+            hint: For eksempel Lillestrøm.
+            widget: string
+      - name: vippsNumber
+        label: Vipps-nummer
+        hint: Vises nederst på alle sider.
+        widget: string
+        pattern: ['^\d+$', 'Skriv bare sifrene, uten mellomrom.']
+      - name: socialLinks
+        label: Sosiale medier
+        minimize_collapsed: true
+        collapsed: true
+        label_singular: lenke
+        hint: >-
+          Vises nederst på alle sider, og forteller Google hvilke kontoer som er korets. Instagram og Facebook vises også
+          på Arrangementer, så behold de navnene.
+        widget: list
+        summary: '{{label}}'
+        fields: &links
+          - name: label
+            label: Navn
+            widget: string
+          - name: url
+            label: Adresse
+            widget: string
+            pattern: ['^https?://\S+$', 'Skriv hele adressen, som starter med https://']
+          - name: icon
+            label: Ikon
+            hint: Et lite, kvadratisk bilde, minst 32 × 32 piksler.
+            widget: image
+      - name: supportLinks
+        label: Støtt oss
+        minimize_collapsed: true
+        collapsed: true
+        label_singular: lenke
+        hint: Vises nederst på alle sider, for eksempel Grasrotandelen.
+        widget: list
+        summary: '{{label}}'
+        fields: *links

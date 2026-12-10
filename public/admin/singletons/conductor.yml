@@ -1,0 +1,36 @@
+# Sveltia CMS singleton, merged into config.yml. See the cms-config-url links in index.html.
+
+# The CMS writes only the fields listed here, so data/conductor.json holds nothing else. Nothing is shown about the
+# conductor until the fields are filled in.
+singletons:
+  - name: conductor
+    label: Dirigent
+    file: data/conductor.json
+    format: json
+    fields:
+      - name: name
+        label: Navn
+        hint: >-
+          For eksempel «Julie Vestrheim». Vises på opptakssiden, der det står at du synger for «dirigenten vår». Avtal
+          med dirigenten hva som skal stå før du publiserer. Står feltene tomme, vises ingenting om dirigenten.
+        widget: string
+        required: false
+      - name: bio
+        label: Om dirigenten
+        hint: >-
+          Et kort avsnitt nederst i «Hvem er vi?» på forsiden: to–tre setninger om hvem dirigenten er og hva hen har
+          gjort. Skriv navnet i teksten, for eksempel «Koret ledes av Julie Vestrheim, som …».
+        widget: text
+        required: false
+      - name: post
+        label: Les mer-innlegg
+        hint: >-
+          Valgfritt. Et innlegg som presenterer dirigenten, gjerne med bilde. Avsnittet på forsiden lenker dit. Skriv
+          innlegget så det ikke blir utdatert, for det kan lenkes til i flere år.
+        widget: relation
+        collection: posts
+        required: false
+        value_field: '{{slug}}'
+        # The file name starts with the post's date.
+        display_fields: ['{{title}} – {{slug}}']
+        search_fields: [title]

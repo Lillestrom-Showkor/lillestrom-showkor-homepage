@@ -1,0 +1,79 @@
+# Sveltia CMS collection, merged into config.yml. See the cms-config-url links in index.html.
+
+collections:
+  - name: posts
+    label: Innlegg
+    label_singular: Innlegg
+    folder: data/posts
+    extension: md
+    format: frontmatter
+    create: true
+    # Matches the existing `YYYY-MM-DD-slug.md` filenames. The date comes from the `date` field.
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    # Dates as people write them in Norway. The stored value stays `YYYY-MM-DD`.
+    summary: "{{date | date('DD.MM.YYYY')}} – {{title}}"
+    # Each post's images go in their own folder, as described in the README. Paths are written as
+    # absolute `/images/posts/<slug>/file.jpg`, which src/lib/markdown.ts accepts as is.
+    media_folder: /public/images/posts/{{filename}}
+    public_folder: /images/posts/{{filename}}
+    preview_path: posts/{{filename}}
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    view_groups:
+      - label: År
+        field: date
+        pattern: '\d{4}'
+    fields:
+      - name: title
+        label: Tittel
+        widget: string
+      - name: date
+        label: Dato
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        default: '{{now}}'
+      - name: image
+        label: Fremhevet bilde
+        hint: >-
+          Valgfritt. Vises øverst i innlegget, i oversikten på Aktuelt og forsiden, og når innlegget deles. Uten bilde
+          her brukes det første bildet i teksten.
+        widget: image
+        required: false
+      - name: imageAlt
+        label: Bildebeskrivelse
+        hint: >-
+          Valgfritt. Beskriv det fremhevede bildet kort for dem som ikke ser det, for eksempel «Koret synger på scenen i
+          fargerike jakker». Brukes også av Google. Uten beskrivelse brukes tittelen.
+        widget: string
+        required: false
+      - name: events
+        label: Arrangementer
+        hint: >-
+          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Velg et arrangement som finnes, eller lag et nytt
+          herfra. Google kan vise dem med dato og sted i søkeresultatene.
+        widget: relation
+        collection: events
+        multiple: true
+        required: false
+        value_field: '{{slug}}'
+        # The times are in each event's list of shows. The file name starts with a date.
+        display_fields: ['{{name}} ({{location}}) – {{slug}}']
+        search_fields: [name, location]
+      - name: expires
+        label: Vises på forsiden til og med
+        hint: >-
+          Valgfritt. Forsiden viser det nyeste innlegget som ikke har gått ut. Uten dato vises innlegget til og med
+          dagen for det siste arrangementet etter innleggets dato, eller i 90 dager hvis det ikke har noen senere
+          arrangementer (for eksempel et innlegg skrevet etter konserten).
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+      - name: body
+        label: Tekst
+        widget: markdown
+        editor_components: [image, gallery, youtube]
