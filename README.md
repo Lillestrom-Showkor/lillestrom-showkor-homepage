@@ -122,7 +122,7 @@ Fakta om koret ligger i flere filer, som koden leser sammen i `src/lib/info.ts`:
 - `data/conductor.json` endres i CMS-et under «Dirigent»: navnet, et kort avsnitt om dirigenten og et innlegg som presenterer hen.
 - `data/aktuelt.json` endres i CMS-et under «Aktuelt-siden»: toppbildet på Aktuelt og bildet som brukes for innlegg uten bilder.
 - `data/arrangementer.json` og `data/kontakt.json` endres i CMS-et under «Arrangementer-siden» og «Kontakt-siden»: toppbildet på hver side.
-- `data/opptak.json` endres i CMS-et under «Opptak-siden»: teksten på siden (i Markdown), beskrivelsen i Google og toppbildet. I teksten blir `{øvelser}` til når og hvor vi øver (fra «Om koret») og `{dirigent}` til «dirigenten vår» med navnet fra «Dirigent», så de faktaene bare står ett sted. Andre ord i krøllparenteser stopper bygget, så en skrivefeil aldri når siden.
+- `data/opptak.json` endres i CMS-et under «Opptak-siden»: toppbildet, beskrivelsen i Google og teksten fra «Opptak» og ned (i Markdown). Introduksjonen og «Når og hvor øver vi?» står i koden, så øvingstiden fra «Om koret» bare står ett sted. I teksten blir `{dirigent}` til «dirigenten vår» med navnet fra «Dirigent». Andre ord i krøllparenteser stopper bygget, så en skrivefeil aldri når siden.
 - `data/forside.json` endres i CMS-et under «Forside»: bildene på forsiden.
 - `data/info.json` endres bare sammen med koden: adressen til siden, språk, tidssone og bildet som deles. CMS-et skriver bare feltene det kjenner, så disse holdes utenfor.
 

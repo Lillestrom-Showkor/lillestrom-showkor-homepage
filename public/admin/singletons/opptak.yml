@@ -7,20 +7,6 @@ singletons:
     file: data/opptak.json
     format: json
     fields:
-      - name: text
-        label: Tekst
-        hint: >-
-          Teksten ved siden av skjemaet. Bruk «Overskrift 2» for overskriftene. Skriv {øvelser} der øvingstiden og
-          -stedet fra «Om koret» skal stå, og {dirigent} for «dirigenten vår» med navnet fra «Dirigent». Lenk til
-          skjemaet med en lenke til #meld-interesse. Andre ord i krøllparenteser stopper publiseringen.
-        widget: markdown
-        # Text, headings and links only: the page has its own banner, and images in the text are left out.
-        editor_components: []
-      - name: description
-        label: Beskrivelse i Google
-        hint: >-
-          Vises i Google under navnet på siden og når siden deles. Hold den under 160 tegn, ellers kutter Google den.
-        widget: text
       - name: banner
         label: Toppbilde
         collapsed: true
@@ -39,3 +25,17 @@ singletons:
               Hva bildet viser, for dem som ikke ser det, for eksempel «Lillestrøm Showkor synger på julekonsert i en
               kirke».
             widget: string
+      - name: description
+        label: Beskrivelse i Google
+        hint: >-
+          Vises i Google under navnet på siden og når siden deles. Hold den under 160 tegn, ellers kutter Google den.
+        widget: text
+      - name: text
+        label: Tekst
+        hint: >-
+          Teksten etter «Når og hvor øver vi?», ved siden av skjemaet. Introduksjonen og øvingstiden over den
+          endres i koden. Bruk «Overskrift 2» for overskriftene. Skriv {dirigent} for «dirigenten vår» med navnet fra
+          «Dirigent». Andre ord i krøllparenteser stopper publiseringen.
+        widget: markdown
+        # Text, headings and links only: the page has its own banner, and images in the text are left out.
+        editor_components: []
