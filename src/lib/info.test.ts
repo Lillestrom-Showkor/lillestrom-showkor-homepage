@@ -35,3 +35,8 @@ describe('photos chosen in the CMS', () => {
 it('the logo under «Om koret» is in public/', () => {
   expect(existsSync(path.join(process.cwd(), 'public', info.logo))).toBe(true);
 });
+
+// The icons of the links in the footer are chosen under «Om koret». A missing file is only a broken picture there.
+it.each([...info.socialLinks, ...info.supportLinks])('the icon of the link $label is in public/', ({ icon }) => {
+  expect(existsSync(path.join(process.cwd(), 'public', icon))).toBe(true);
+});
