@@ -22,6 +22,7 @@ import remarkLiteralTextDirectives from './directives/literalText';
 import directiveYoutube from './directives/youtube';
 import directiveGallery from './directives/gallery';
 import { resolvePostEvents } from './events';
+import { firstParagraphText, remarkDateLines } from './markdownText';
 
 declare module 'vfile' {
   interface DataMap {
@@ -48,6 +49,7 @@ export default async function parseMarkdown(
     .use(remarkFrontmatter)
     .use(remarkDirective)
     .use(remarkLiteralTextDirectives)
+    .use(remarkDateLines)
     .use(remarkExcerpt)
     .use(remarkMatter)
     .use(directiveYoutube)
@@ -170,12 +172,14 @@ const PLACEHOLDER = /\{(\p{L}+)\}/gu;
 function parseTextOnly(markdown: string, placeholders?: Record<string, string>): Root {
   const processor = unified()
     .use(remarkParse)
+    .use(remarkDateLines)
     .use(placeholders !== undefined ? [[remarkPlaceholders, placeholders]] : [])
     .use(remarkRehype)
     .use(rehypeSanitize, { ...defaultSchema, tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== 'img') })
     .use(rehypeRemoveComments)
     .use(rehypeMinifyWhitespace);
-  return withoutPositions(processor.runSync(processor.parse(markdown)));
+  const file = new VFile(markdown);
+  return withoutPositions(processor.runSync(processor.parse(file), file));
 }
 
 /** Fills in each `{name}` in the text, and throws on one that isn't in `placeholders`. */
@@ -238,15 +242,7 @@ function rehypePostImages({ slug }: { slug: string }) {
  */
 function remarkExcerpt() {
   return (tree: MdastRoot, file: VFile) => {
-    for (const node of tree.children) {
-      if (node.type !== 'paragraph') continue;
-      const text = node.children.find((child) => child.type === 'text');
-      if (text !== undefined) {
-        file.data.excerpt = text.value;
-        return;
-      }
-    }
-    file.data.excerpt = '';
+    file.data.excerpt = firstParagraphText(tree);
   };
 }
 

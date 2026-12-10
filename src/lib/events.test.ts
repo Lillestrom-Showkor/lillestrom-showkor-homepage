@@ -250,6 +250,10 @@ describe('firstParagraph', () => {
     expect(firstParagraph('# Bare en overskrift')).toBeNull();
     expect(firstParagraph(null)).toBeNull();
   });
+
+  it('keeps a date at the start of the paragraph, which Markdown reads as a numbered list', () => {
+    expect(firstParagraph('4. desember synger vi julen inn.')).toBe('4. desember synger vi julen inn.');
+  });
 });
 
 describe('assertNoDuplicateEvents', () => {

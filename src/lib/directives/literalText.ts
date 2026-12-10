@@ -22,7 +22,7 @@ export default function remarkLiteralTextDirectives() {
       const text = source.slice(position.start.offset, position.end.offset);
       parent.children[index] = { type: 'text', value: text, position };
     });
-    // Join neighbouring text nodes, so "kl. 18" + ":00" + " på ..." is one text again (the excerpt reads one text node).
+    // Join neighbouring text nodes, so "kl. 18" + ":00" + " på ..." is one text again, as if it had never been split.
     visit(tree, (node) => {
       if (!('children' in node)) return;
       const parent = node as Parent;
