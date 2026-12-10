@@ -116,9 +116,11 @@ Forsiden lages på nytt på serveren én gang i døgnet, så innlegget forsvinne
 
 ## Fakta om koret
 
-Fakta om koret ligger i to filer, som koden leser sammen i `src/lib/info.ts`:
+Fakta om koret ligger i fire filer, som koden leser sammen i `src/lib/info.ts`:
 
-- `data/settings.json` endres i CMS-et under «Innstillinger»: beskrivelsen av koret (i Google og når siden deles), når og hvor vi øver, Vipps-nummeret og lenkene nederst på siden. Øvelsestiden vises på forsiden og på opptakssiden, så den trenger bare å endres her.
+- `data/choir.json` endres i CMS-et under «Om koret»: beskrivelsen av koret (i Google og når siden deles), når og hvor vi øver, Vipps-nummeret og lenkene nederst på siden. Øvelsestiden vises på forsiden og på opptakssiden, så den trenger bare å endres her.
+- `data/conductor.json` endres i CMS-et under «Dirigent»: navnet, et kort avsnitt om dirigenten og et innlegg som presenterer hen.
+- `data/settings.json` endres i CMS-et under «Innstillinger»: bildene på forsiden og toppbildene på de andre sidene.
 - `data/info.json` endres bare sammen med koden: adressen til siden, språk, tidssone, logoer, bilder som deles, org.nr. og adresse. CMS-et skriver bare feltene det kjenner, så disse holdes utenfor.
 
 ## Publiseringsverktøy (CMS)
@@ -135,7 +137,7 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
-- Innlegg i `data/posts/`, arrangementer i `data/events/` og `data/settings.json` sjekkes ikke av Prettier, fordi CMS-et formaterer filene på sin egen måte.
+- Innlegg i `data/posts/`, arrangementer i `data/events/` og `data/choir.json`, `data/conductor.json` og `data/settings.json` sjekkes ikke av Prettier, fordi CMS-et formaterer filene på sin egen måte.
 
 ## Formatering og linting
 

@@ -5,4 +5,6 @@ next-env.d.ts
 # Written by the CMS (public/admin), whose Markdown and YAML style differs from Prettier
 data/posts
 data/events
+data/choir.json
+data/conductor.json
 data/settings.json

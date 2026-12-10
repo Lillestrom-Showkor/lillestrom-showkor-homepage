@@ -4,8 +4,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-import settings from 'data/settings.json';
-
 /**
  * Checks of the CMS configuration that only show up when the CMS is opened: Sveltia stops with an error and no one can
  * sign in. The configuration is split over the files public/admin/index.html links to, merged here as Sveltia does.
@@ -52,6 +50,7 @@ describe('CMS configuration', () => {
   it('loads config.yml and a file for each collection', () => {
     expect(configUrls[0]).toBe('/admin/config.yml');
     expect(config.collections.map((collection) => collection.name)).toEqual(['posts', 'events']);
+    expect(config.singletons.map((singleton) => singleton.name)).toEqual(['choir', 'conductor', 'settings']);
   });
 
   it.each(relations)('relation $name searches only fields of the collection it points to', ({ field }) => {
@@ -62,9 +61,8 @@ describe('CMS configuration', () => {
   });
 
   // The CMS writes only the fields it knows, so a key in the file that it doesn't know is lost on the next save.
-  it('«Innstillinger» has a field for each key in data/settings.json', () => {
-    const singleton = config.singletons.find((file) => file.file === 'data/settings.json');
-    expect(singleton).toBeDefined();
-    expect(singleton!.fields.map((field) => field.name).sort()).toEqual(Object.keys(settings).sort());
+  it.each(config.singletons)('singleton $name has a field for each key in $file', ({ file, fields }) => {
+    const data = JSON.parse(readFileSync(path.join(process.cwd(), file), 'utf8')) as Record<string, unknown>;
+    expect(fields.map((field) => field.name).sort()).toEqual(Object.keys(data).sort());
   });
 });

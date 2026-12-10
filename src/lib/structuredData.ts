@@ -5,7 +5,7 @@ import { eventShows } from './events';
 import type PostType from 'src/types/post';
 
 // schema.org data for search engines. Test changes with https://search.google.com/test/rich-results.
-// The facts about the choir come from data/info.json and data/settings.json (see src/lib/info.ts).
+// The facts about the choir come from data/info.json and the files the CMS writes (see src/lib/info.ts).
 
 export function absoluteUrl(path: string): string {
   return new URL(path, info.url).href;
