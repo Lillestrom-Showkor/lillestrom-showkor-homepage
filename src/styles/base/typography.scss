@@ -1,3 +1,4 @@
+@use 'src/styles/abstracts/_colors' as colors;
 @use 'src/styles/abstracts/_constants' as constants;
 
 // Dela Gothic One has a single, heavy weight. Asking for bold would make browsers fake an even heavier one.
@@ -34,4 +35,14 @@ h3 {
 p,
 ol {
   font-weight: 400;
+}
+
+// A quote in a post or a page's text. Without this it was only indented, like a stray paragraph. The orange line
+// is the site's accent, as under links.
+blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 1rem;
+  border-left: 0.25rem solid colors.$accent;
+  font-style: italic;
 }
