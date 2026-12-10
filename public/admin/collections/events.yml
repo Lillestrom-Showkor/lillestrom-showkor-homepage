@@ -20,15 +20,19 @@ collections:
     public_folder: /images/events/{{filename}}
     preview_path: arrangementer/{{filename}}
     summary: "{{shows.0.start | date('DD.MM.YYYY')}} – {{name}} ({{location}})"
+    # Newest first, grouped by year, until the editor picks another order or grouping.
     sortable_fields:
       fields: [shows.0.start, name]
       default:
         field: shows.0.start
         direction: descending
     view_groups:
-      - label: År
-        field: shows.0.start
-        pattern: '\d{4}'
+      default: year
+      groups:
+        - name: year
+          label: År
+          field: shows.0.start
+          pattern: '\d{4}'
     # Compares the first show's start with today, so an event is «Kommende» all of the day it starts.
     view_filters:
       - label: Kommende

@@ -7,6 +7,12 @@ singletons:
     file: data/choir.json
     format: json
     fields:
+      - name: name
+        label: Navnet på koret
+        hint: >-
+          Vises i fanen i nettleseren, i Google, når siden deles og nederst på alle sider. Endre det bare hvis koret
+          bytter navn.
+        widget: string
       - name: description
         label: Beskrivelse av koret
         hint: >-
@@ -15,6 +21,45 @@ singletons:
           oss.
         widget: text
         maxlength: 160
+      - name: foundingDate
+        label: Stiftet
+        hint: Året og måneden koret ble stiftet, som ÅÅÅÅ-MM, for eksempel 2019-01. Google viser det sammen med koret.
+        widget: string
+        pattern: ['^\d{4}-(0[1-9]|1[0-2])$', 'Skriv året og måneden som ÅÅÅÅ-MM, for eksempel 2019-01.']
+      - name: orgNumber
+        label: Organisasjonsnummer
+        hint: Vises nederst på alle sider og forteller Google hvilken forening koret er.
+        widget: string
+        pattern: ['^\d{9}$', 'Skriv de ni sifrene, uten mellomrom.']
+      - name: address
+        label: Hjemsted
+        collapsed: true
+        hint: >-
+          Hvor koret holder til. Forteller Google hvor koret er, og byen brukes for arrangementer som har postnummer,
+          men ingen by.
+        widget: object
+        fields:
+          - name: locality
+            label: By
+            hint: For eksempel Lillestrøm.
+            widget: string
+          - name: region
+            label: Fylke
+            hint: For eksempel Akershus.
+            widget: string
+          - name: country
+            label: Land
+            hint: Landkoden med to store bokstaver, NO for Norge.
+            widget: string
+            pattern: ['^[A-Z]{2}$', 'Skriv landkoden med to store bokstaver, for eksempel NO.']
+      - name: areaServed
+        label: Områder vi synger i
+        collapsed: true
+        label_singular: område
+        hint: >-
+          Steder koret opptrer, for eksempel Lillestrøm, Romerike og Oslo. Vises ikke på siden, men hjelper Google å
+          vise koret til folk som søker i disse områdene.
+        widget: list
       # Everything but the short text fields starts folded, so the page fits on a screen and is easy to scan. A
       # click opens a group.
       - name: rehearsals

@@ -118,10 +118,10 @@ Forsiden lages på nytt på serveren én gang i døgnet, så innlegget forsvinne
 
 Fakta om koret ligger i fire filer, som koden leser sammen i `src/lib/info.ts`:
 
-- `data/choir.json` endres i CMS-et under «Om koret»: beskrivelsen av koret (i Google og når siden deles), når og hvor vi øver, Vipps-nummeret og lenkene nederst på siden. Øvelsestiden vises på forsiden og på opptakssiden, så den trenger bare å endres her.
+- `data/choir.json` endres i CMS-et under «Om koret»: navnet og beskrivelsen av koret (i Google og når siden deles), når koret ble stiftet, org.nr., hjemstedet og områdene vi synger i, når og hvor vi øver, Vipps-nummeret og lenkene nederst på siden. Øvelsestiden vises på forsiden og på opptakssiden, så den trenger bare å endres her.
 - `data/conductor.json` endres i CMS-et under «Dirigent»: navnet, et kort avsnitt om dirigenten og et innlegg som presenterer hen.
 - `data/settings.json` endres i CMS-et under «Innstillinger»: bildene på forsiden og toppbildene på de andre sidene.
-- `data/info.json` endres bare sammen med koden: adressen til siden, språk, tidssone, logoer, bilder som deles, org.nr. og adresse. CMS-et skriver bare feltene det kjenner, så disse holdes utenfor.
+- `data/info.json` endres bare sammen med koden: adressen til siden, språk, tidssone, logoer og bilder som deles. CMS-et skriver bare feltene det kjenner, så disse holdes utenfor.
 
 ## Publiseringsverktøy (CMS)
 
