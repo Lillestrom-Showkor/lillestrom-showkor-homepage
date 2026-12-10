@@ -4,7 +4,7 @@ Her er koden til hjemmesiden til Lillestrøm Showkor. Siden er laget i Next.js, 
 
 ## Innlegg og bilder
 
-Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`. Filnavnet blir adressen til innlegget (`/posts/<filnavn>`), så bruk bare små bokstaver a–z, tall og bindestrek: `lillestrom`, ikke `lillestrøm`. CMS-et lager slike navn av seg selv, og en test stopper et filnavn med andre tegn.
+Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`. Filnavnet blir adressen til innlegget (`/aktuelt/<filnavn>`), så bruk bare små bokstaver a–z, tall og bindestrek: `lillestrom`, ikke `lillestrøm`. CMS-et lager slike navn av seg selv, og en test stopper et filnavn med andre tegn.
 
 Bilder til et innlegg legges i en egen mappe med samme navn som innlegget: `public/images/posts/<slug>/`.
 I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen de står i teksten:

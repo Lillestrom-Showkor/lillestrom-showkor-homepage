@@ -38,7 +38,7 @@ const PostPreview = ({ className, title, coverImage, date, excerpt, slug, imageA
       <Heading className={style.title}>
         {/* Covers the whole preview, so the image and the text can be clicked too, while keyboard and screen
             reader users meet one link, the title. */}
-        <Link className={style.titleLink} as={`/posts/${slug}`} href="/posts/[slug]">
+        <Link className={style.titleLink} as={`/aktuelt/${slug}`} href="/aktuelt/[slug]">
           {title}
         </Link>
       </Heading>

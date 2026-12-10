@@ -16,7 +16,7 @@ collections:
     # absolute `/images/posts/<slug>/file.jpg`, which src/lib/markdown.ts accepts as is.
     media_folder: /public/images/posts/{{filename}}
     public_folder: /images/posts/{{filename}}
-    preview_path: posts/{{filename}}
+    preview_path: aktuelt/{{filename}}
     # Newest first, grouped by year, until the editor picks another order or grouping.
     sortable_fields:
       fields: [date, title]

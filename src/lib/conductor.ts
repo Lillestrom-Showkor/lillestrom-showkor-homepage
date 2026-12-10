@@ -35,5 +35,5 @@ export function getConductor(
   if (post !== null && !existsSync(path.join(postsDirectory, `${post}.md`))) {
     throw new Error(`The conductor's post \`${post}\`, chosen under «Dirigent», is not in data/posts/`);
   }
-  return { name: filled(settings.name), bio: filled(settings.bio), postPath: post && `/posts/${post}` };
+  return { name: filled(settings.name), bio: filled(settings.bio), postPath: post && `/aktuelt/${post}` };
 }
