@@ -1,11 +1,10 @@
 # Sveltia CMS singleton, merged into config.yml. See the cms-config-url links in index.html.
 
-# The CMS writes only the fields listed here, so data/settings.json holds nothing else. The banners at the top of
-# Aktuelt, Arrangementer, Kontakt and Opptak are in those pages' own singletons.
+# The CMS writes only the fields listed here, so data/forside.json holds nothing else.
 singletons:
-  - name: settings
-    label: Innstillinger
-    file: data/settings.json
+  - name: forside
+    label: Forside
+    file: data/forside.json
     format: json
     fields:
       # Everything but the short text fields starts folded, so the page fits on a screen and is easy to scan. A
@@ -41,5 +40,13 @@ singletons:
         hint: >-
           Vises ved «Konserter og Opptredener» på forsiden, klippet til formen av blomsten i logoen. Velg et bilde av
           koret som opptrer.
+        widget: object
+        fields: *photo
+      - name: joinImage
+        label: Bilde ved «Bli med i koret?»
+        collapsed: true
+        hint: >-
+          Vises ved «Bli med i koret?» på forsiden, klippet til formen av blomsten i logoen. Bare midten av bildet
+          vises.
         widget: object
         fields: *photo

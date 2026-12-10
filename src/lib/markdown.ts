@@ -150,13 +150,45 @@ function isLocalImage(src: string) {
  * only: the event has its own picture field, so images are left out.
  */
 export function parseEventDescription(markdown: string): Root {
+  return parseTextOnly(markdown);
+}
+
+/**
+ * A page's text from the CMS, as a tree for src/components/PostContent.tsx. Text, headings and links only, like an
+ * event's description. Each `{name}` in the text becomes `placeholders[name]`, so facts edited elsewhere in the CMS,
+ * like when we rehearse, are only written once. Any other `{name}` stops the build, so a misspelt one never reaches
+ * the site.
+ */
+export function parsePageText(markdown: string, placeholders: Record<string, string>): Root {
+  return parseTextOnly(markdown, placeholders);
+}
+
+/** A `{name}` in a page's text: letters only, so other braces in the text are left alone. */
+const PLACEHOLDER = /\{(\p{L}+)\}/gu;
+
+/** Text, headings and links, with the `{name}`s filled in when `placeholders` are given. */
+function parseTextOnly(markdown: string, placeholders?: Record<string, string>): Root {
   const processor = unified()
     .use(remarkParse)
+    .use(placeholders !== undefined ? [[remarkPlaceholders, placeholders]] : [])
     .use(remarkRehype)
     .use(rehypeSanitize, { ...defaultSchema, tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== 'img') })
     .use(rehypeRemoveComments)
     .use(rehypeMinifyWhitespace);
   return withoutPositions(processor.runSync(processor.parse(markdown)));
+}
+
+/** Fills in each `{name}` in the text, and throws on one that isn't in `placeholders`. */
+function remarkPlaceholders(placeholders: Record<string, string>) {
+  return (tree: MdastRoot) => {
+    visit(tree, 'text', (node) => {
+      node.value = node.value.replace(PLACEHOLDER, (written, name: string) => {
+        if (Object.hasOwn(placeholders, name)) return placeholders[name];
+        const known = Object.keys(placeholders).map((key) => `{${key}}`);
+        throw new Error(`Unknown placeholder ${written} in the text. Use ${known.join(' or ') || 'none'}.`);
+      });
+    });
+  };
 }
 
 /** The tree without where each node was in the Markdown, which a page doesn't need (see PostContent). */

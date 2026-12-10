@@ -4,8 +4,6 @@ import cn from 'classnames';
 import Layout from 'src/components/Layout';
 import IndexSection from 'src/components/IndexSection';
 
-import joinImg from 'public/images/korsang-farger.jpg';
-
 import style from './page.module.scss';
 import JsonLd from 'src/components/JsonLd';
 import { eventFlower } from 'src/components/EventArt';
@@ -125,10 +123,12 @@ function FeaturedEventSection({
 
 export default async function Index() {
   const { featuredEvent, featuredPost } = await getFeatured(new Date());
-  // The photos are chosen in the CMS under «Innstillinger».
-  const hero = { ...info.heroImage, ...(await localImageSize(info.heroImage.src)) };
-  const about = { ...info.aboutImage, ...(await localImageSize(info.aboutImage.src)) };
-  const booking = { ...info.bookingImage, ...(await localImageSize(info.bookingImage.src)) };
+  // The photos are chosen in the CMS under «Forside».
+  const { heroImage, aboutImage, bookingImage, joinImage } = info.forside;
+  const hero = { ...heroImage, ...(await localImageSize(heroImage.src)) };
+  const about = { ...aboutImage, ...(await localImageSize(aboutImage.src)) };
+  const booking = { ...bookingImage, ...(await localImageSize(bookingImage.src)) };
+  const join = { ...joinImage, ...(await localImageSize(joinImage.src)) };
   const conductor = getConductor();
   // An event coming up goes first, as that's what most visitors look for then. In the week after it, the
   // introduction comes first again.
@@ -243,8 +243,8 @@ export default async function Index() {
       {/* Always blue, whatever its place: only its image side alternates. */}
       <IndexSection
         className={style.join}
-        imageSrc={joinImg}
-        imageAlt={'Illustrasjon av fargerike, dansende silhuetter under svevende noter'}
+        imageSrc={join}
+        imageAlt={join.alt}
         imageLeft={sections.join.imageLeft}
         title={'Bli med i koret?'}
       >
