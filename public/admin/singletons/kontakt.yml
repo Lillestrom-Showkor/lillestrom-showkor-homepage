@@ -11,9 +11,8 @@ singletons:
         label: Toppbilde
         collapsed: true
         hint: >-
-          Den brede stripen øverst på Kontakt. Beskjær bildet til omtrent 4:1 (fire ganger så bredt som høyt) rundt
-          ansiktene, og bruk et bilde som er minst 1400 piksler bredt, helst 2000–2400, ellers blir det uskarpt. På
-          mobil kuttes litt av sidene, på store skjermer litt over og under, så hold ansiktene i midten.
+          Et bredt bilde, minst 1400 piksler bredt, beskåret til omtrent 4:1 med ansiktene i midten.
+          [Les mer](https://github.com/Lillestrom-Showkor/lillestrom-showkor-homepage/blob/main/docs/redaktorer.md#toppbilder)
         widget: object
         fields:
           - name: src
@@ -35,9 +34,7 @@ singletons:
         maxlength: 160
       - name: text
         label: Tekst
-        hint: >-
-          Teksten ved siden av skjemaet. Det første avsnittet vises litt større. Bruk «Overskrift 2» for hvert emne folk
-          kan skrive om, med en kort tekst under.
+        hint: Teksten ved siden av skjemaet. Bruk «Overskrift 2» for hvert emne folk kan skrive om.
         widget: markdown
         # Only what suits the pages' texts. A `#` is shown as «Overskrift 2»: the page's title is its only main heading.
         buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list, quote]

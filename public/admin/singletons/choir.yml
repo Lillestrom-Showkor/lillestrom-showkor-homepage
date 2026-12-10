@@ -9,31 +9,22 @@ singletons:
     fields:
       - name: name
         label: Navnet på koret
-        hint: >-
-          Vises i fanen i nettleseren, i Google, når siden deles og nederst på alle sider. Endre det bare hvis koret
-          bytter navn.
+        hint: Vises i nettleserfanen, i Google og nederst på alle sider. Endre det bare hvis koret bytter navn.
         widget: string
       - name: logo
         label: Logo
-        hint: >-
-          Logoen Google viser sammen med koret. Bruk et kvadratisk bilde, minst 112 × 112 piksler. Logoen øverst på
-          siden er en del av koden og endres ikke her.
+        hint: Logoen Google viser sammen med koret. Et kvadratisk bilde, minst 112 × 112 piksler.
         widget: image
         # Only pictures uploaded here: one on another website can disappear or change.
         choose_url: false
       - name: description
         label: Beskrivelse av koret
-        hint: >-
-          Forteller Google hva koret er, og vises på sider som ikke har sin egen beskrivelse. Hver side har sin egen
-          under sidens navn, som «Forside» og «Kontakt». Hold den under 160 tegn, ellers kutter Google den. Ord som «blandakor»,
-          «Lillestrøm» og «Romerike» hjelper folk å finne oss.
+        hint: Forteller Google hva koret er, med ord som «blandakor», «Lillestrøm» og «Romerike». Under 160 tegn.
         widget: text
         maxlength: 160
       - name: aboutText
         label: Tekst ved «Hvem er vi?»
-        hint: >-
-          Teksten under «Hvem er vi?» på forsiden. Avsnittet om dirigenten fra «Dirigent» kommer etter den, og bildet
-          velges under «Forside». Lenker til andre nettsider åpnes i en ny fane.
+        hint: Teksten under «Hvem er vi?» på forsiden. Bildet endres under «Forside», og dirigenten under «Dirigent».
         widget: markdown
         # Only what suits the pages' texts. A `#` is shown as «Overskrift 2»: the page's title is its only main heading.
         buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list, quote]
@@ -52,9 +43,7 @@ singletons:
       - name: address
         label: Hjemsted
         collapsed: true
-        hint: >-
-          Hvor koret holder til. Forteller Google hvor koret er, og byen brukes for arrangementer som har postnummer,
-          men ingen by.
+        hint: Hvor koret holder til. Byen brukes også for arrangementer med postnummer, men uten by.
         widget: object
         fields:
           - name: locality
@@ -74,18 +63,14 @@ singletons:
         label: Områder vi synger i
         collapsed: true
         label_singular: område
-        hint: >-
-          Steder koret opptrer, for eksempel Lillestrøm, Romerike og Oslo. Vises ikke på siden, men hjelper Google å
-          vise koret til folk som søker i disse områdene.
+        hint: Steder koret opptrer, for eksempel Lillestrøm, Romerike og Oslo. Vises ikke, men hjelper Google.
         widget: list
       # Everything but the short text fields starts folded, so the page fits on a screen and is easy to scan. A
       # click opens a group.
       - name: rehearsals
         label: Øvelser
         collapsed: true
-        hint: >-
-          Når og hvor koret øver hver uke. Vises på forsiden og på opptakssiden som «Vi øver tirsdager kl. 18:30–21:00
-          på Sagdalen skole i Lillestrøm».
+        hint: Når og hvor koret øver hver uke. Vises på forsiden og på opptakssiden.
         widget: object
         fields:
           - name: weekday
@@ -120,9 +105,7 @@ singletons:
         minimize_collapsed: true
         collapsed: true
         label_singular: lenke
-        hint: >-
-          Vises nederst på alle sider, og forteller Google hvilke kontoer som er korets. Instagram og Facebook vises også
-          på Arrangementer, så behold de navnene.
+        hint: Vises nederst på alle sider. Instagram og Facebook vises også på Arrangementer, så behold de navnene.
         widget: list
         summary: '{{label}}'
         fields: &links

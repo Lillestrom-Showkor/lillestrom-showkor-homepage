@@ -130,19 +130,14 @@ Fakta om koret ligger i flere filer, som koden leser sammen i `src/lib/info.ts`:
 
 ## Publiseringsverktøy (CMS)
 
-Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Oppsettet ligger i `public/admin/`.
+Innhold kan også endres i [Sveltia CMS](https://sveltiacms.app/) på `/admin`. Hvordan redaktørene logger inn, hva feltene brukes til og hva som stopper en publisering, står i [veiledningen for redaktører](docs/redaktorer.md). Her står det som angår koden.
 
-- Du logger inn med «Sign In Using Access Token» og en egen GitHub-token. Du må ha skrivetilgang til repoet. Slik lager du tokenen:
-  1. Åpne [denne lenken](https://github.com/settings/personal-access-tokens/new?name=Lillestr%C3%B8m%20Showkor%20CMS&description=Innlogging%20i%20CMS-et%20p%C3%A5%20%2Fadmin&target_name=Lillestrom-Showkor&expires_in=366&contents=write&pull_requests=write). Den fyller ut navn, organisasjonen `Lillestrom-Showkor`, ett års varighet og tilgangene CMS-et trenger. Ikke bruk lenken i CMS-et: den velger din egen konto, og tilgangene forsvinner hvis du bytter.
-  2. Under «Repository access», velg «Only select repositories» og dette repoet (Lillestrom-Showkor/lillestrom-showkor-homepage).
-  3. Trykk «Generate token», kopier tokenen og lim den inn i CMS-et.
-- Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
-- Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien. Bilder fra andre nettsider kan ikke brukes: de kan forsvinne eller endres uten at noen her merker det, så testene stopper dem.
-- Et innlegg vises med en gang det er publisert, så det kan ikke ha en dato frem i tid: testene stopper det.
-- `#` i en tekst vises som «Overskrift 2», fordi sidens tittel er den eneste hovedoverskriften. CMS-et viser derfor ikke «Overskrift 1».
+- Oppsettet ligger i `public/admin/`: `config.yml`, og én fil for hver samling i `collections/` og hver enkeltside i `singletons/`, i den rekkefølgen `index.html` lenker til dem.
+- Hjelpetekstene (`hint`) skal være korte: hva som skal stå i feltet, gjerne med et eksempel. Regler og unntak hører hjemme i veiledningen, som hjelpeteksten kan lenke til med `[Les mer](…/docs/redaktorer.md#overskrift)`. `src/lib/cmsConfig.test.ts` stopper for lange hjelpetekster og lenker til overskrifter som ikke finnes.
+- Hver ny eller endret fil blir en egen `cms/…`-gren og pull request, som må godkjennes og flettes inn før det publiseres.
+- Bilder lastes opp til `public/images/posts/<slug>/` (og `public/images/events/<slug>/`) og lenkes med hele stien. Bilder fra andre nettsider stoppes av testene, og CMS-et lar ikke bildefeltene ta en adresse.
 - Bilder som lastes opp, skaleres ned så de er høyst 2560 piksler brede og 1440 piksler høye, og lagres som WebP. GIF og SVG lastes opp som de er.
-- YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
-- CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).
+- Tekstfeltene viser ikke «Overskrift 1», fordi sidens tittel er den eneste hovedoverskriften. `#` vises som «Overskrift 2» (`src/lib/markdown.ts`).
 - Lokalt: kjør siden, åpne `http://localhost:3000/admin` i Chrome eller Edge og velg «Work with Local Repository».
 - Innlegg i `data/posts/`, arrangementer i `data/events/` og `data/choir.json`, `data/conductor.json`, `data/aktuelt.json`, `data/arrangementer.json`, `data/kontakt.json`, `data/opptak.json` og `data/forside.json` sjekkes ikke av Prettier, fordi CMS-et formaterer filene på sin egen måte.
 

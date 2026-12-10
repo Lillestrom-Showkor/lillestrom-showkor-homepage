@@ -36,33 +36,26 @@ collections:
         widget: string
       - name: date
         label: Dato
-        hint: >-
-          Innlegget vises med en gang det er publisert, så bruk dagens dato. En senere dato stopper publiseringen.
+        hint: Bruk dagens dato. En dato frem i tid stopper publiseringen.
         widget: datetime
         type: date
         format: YYYY-MM-DD
         default: '{{now}}'
       - name: image
         label: Fremhevet bilde
-        hint: >-
-          Valgfritt. Vises øverst i innlegget, i oversikten på Aktuelt og forsiden, og når innlegget deles. Uten bilde
-          her brukes det første bildet i teksten.
+        hint: Valgfritt. Vises øverst i innlegget og når det deles. Uten bilde her brukes det første bildet i teksten.
         widget: image
         # Only pictures uploaded here: one on another website can disappear or change.
         choose_url: false
         required: false
       - name: imageAlt
         label: Bildebeskrivelse
-        hint: >-
-          Valgfritt. Beskriv det fremhevede bildet kort for dem som ikke ser det, for eksempel «Koret synger på scenen i
-          fargerike jakker». Brukes også av Google. Uten beskrivelse brukes tittelen.
+        hint: Valgfritt. Hva bildet viser, for eksempel «Koret synger på scenen i fargerike jakker».
         widget: string
         required: false
       - name: events
         label: Arrangementer
-        hint: >-
-          Valgfritt. Konserter eller åpne øvelser innlegget forteller om. Velg et arrangement som finnes, eller lag et nytt
-          herfra. Google kan vise dem med dato og sted i søkeresultatene.
+        hint: Valgfritt. Konsertene eller de åpne øvelsene innlegget forteller om. Du kan også lage et nytt herfra.
         widget: relation
         collection: events
         multiple: true
@@ -74,9 +67,8 @@ collections:
       - name: expires
         label: Vises på forsiden til og med
         hint: >-
-          Valgfritt. Forsiden viser det nyeste innlegget som ikke har gått ut. Uten dato vises innlegget til og med
-          dagen for det siste arrangementet etter innleggets dato, eller i 90 dager hvis det ikke har noen senere
-          arrangementer (for eksempel et innlegg skrevet etter konserten).
+          Valgfritt. Som regel kan det stå tomt, så går innlegget ut etter arrangementet.
+          [Les mer](https://github.com/Lillestrom-Showkor/lillestrom-showkor-homepage/blob/main/docs/redaktorer.md#innlegget-p%C3%A5-forsiden)
         widget: datetime
         type: date
         format: YYYY-MM-DD
