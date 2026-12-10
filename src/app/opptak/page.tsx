@@ -1,3 +1,4 @@
+import info from 'src/lib/info';
 import Layout from 'src/components/Layout';
 import ContactForm from 'src/components/ContactForm';
 import FormCard from 'src/components/FormCard';
@@ -23,7 +24,7 @@ export default function JoinPage() {
   return (
     <Layout fullWidth>
       <article>
-        <PageBanner title="Bli med i Lillestrøm Showkor!" page="opptak" />
+        <PageBanner title="Bli med i Lillestrøm Showkor!" photo={info.opptak.banner} />
         <PageContent className={style.join}>
           <div className={style.text}>
             <p>Så hyggelig at du vurderer å bli en del av Lillestrøm Showkor!</p>

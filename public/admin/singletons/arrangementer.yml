@@ -1,0 +1,27 @@
+# Sveltia CMS singleton, merged into config.yml. See the cms-config-url links in index.html.
+
+# The CMS writes only the fields listed here, so data/arrangementer.json holds nothing else.
+singletons:
+  - name: arrangementer
+    label: Arrangementer-siden
+    file: data/arrangementer.json
+    format: json
+    fields:
+      - name: banner
+        label: Toppbilde
+        collapsed: true
+        hint: >-
+          Den brede stripen øverst på Arrangementer. Beskjær bildet til omtrent 4:1 (fire ganger så bredt som høyt) rundt
+          ansiktene, og bruk et bilde som er minst 1400 piksler bredt, helst 2000–2400, ellers blir det uskarpt. På
+          mobil kuttes litt av sidene, på store skjermer litt over og under, så hold ansiktene i midten.
+        widget: object
+        fields:
+          - name: src
+            label: Bilde
+            widget: image
+          - name: alt
+            label: Beskrivelse av bildet
+            hint: >-
+              Hva bildet viser, for dem som ikke ser det, for eksempel «Lillestrøm Showkor synger på julekonsert i en
+              kirke».
+            widget: string

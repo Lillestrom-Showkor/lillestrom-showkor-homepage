@@ -7,14 +7,16 @@ import info from 'src/lib/info';
 
 /**
  * The photos on the front page and at the top of other pages are chosen in the CMS under «Innstillinger» and
- * «Aktuelt». A photo that isn't in public/ would only show up as a broken page, so stop the build here instead.
+ * «<page>-siden». A photo that isn't in public/ would only show up as a broken page, so stop the build here instead.
  */
 const photos = [
   { name: 'heroImage', photo: info.heroImage },
   { name: 'aboutImage', photo: info.aboutImage },
   { name: 'bookingImage', photo: info.bookingImage },
-  ...Object.entries(info.pageBanners).map(([page, photo]) => ({ name: `pageBanners.${page}`, photo })),
   { name: 'aktuelt.banner', photo: info.aktuelt.banner },
+  { name: 'arrangementer.banner', photo: info.arrangementer.banner },
+  { name: 'kontakt.banner', photo: info.kontakt.banner },
+  { name: 'opptak.banner', photo: info.opptak.banner },
   { name: 'aktuelt.defaultPostImage', photo: info.aktuelt.defaultPostImage },
 ];
 
