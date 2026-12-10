@@ -17,15 +17,19 @@ collections:
     media_folder: /public/images/posts/{{filename}}
     public_folder: /images/posts/{{filename}}
     preview_path: posts/{{filename}}
+    # Newest first, grouped by year, until the editor picks another order or grouping.
     sortable_fields:
       fields: [date, title]
       default:
         field: date
         direction: descending
     view_groups:
-      - label: År
-        field: date
-        pattern: '\d{4}'
+      default: year
+      groups:
+        - name: year
+          label: År
+          field: date
+          pattern: '\d{4}'
     fields:
       - name: title
         label: Tittel
