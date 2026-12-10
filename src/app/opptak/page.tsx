@@ -22,7 +22,7 @@ export const metadata = pageMetadata({
 
 export default function JoinPage() {
   const { name: conductor } = getConductor();
-  // The rest of the text is edited in the CMS under «Opptak-siden».
+  // The rest of the text is edited in the CMS under «Opptak».
   const text = parsePageText(info.opptak.text, {
     dirigent: conductor !== null ? `dirigenten vår, ${conductor}` : 'dirigenten vår',
   });

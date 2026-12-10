@@ -1,8 +1,8 @@
 # Sveltia CMS singleton, merged into config.yml. See the cms-config-url links in index.html.
 
 # The CMS writes only the fields listed here, so data/forside.json holds nothing else.
-# «Hvem er vi?» is about the choir, so its photo and text are under «Om koret» (choir.yml), and the conductor's paragraph
-# under «Dirigent». The hint of bookingText says so, as Sveltia has no description for a singleton.
+# The text of «Hvem er vi?» is about the choir, so it is under «Om koret» (choir.yml), and the conductor's paragraph
+# under «Dirigent». The hint of aboutImage says so, as Sveltia has no description for a singleton.
 singletons:
   - name: forside
     label: Forside
@@ -33,6 +33,15 @@ singletons:
         hint: >-
           Vises i Google under navnet på siden og når siden deles. Hold den under 160 tegn, ellers kutter Google den.
         widget: text
+      - name: aboutImage
+        label: Bilde ved «Hvem er vi?»
+        collapsed: true
+        hint: >-
+          Vises ved «Hvem er vi?» på forsiden, klippet til formen av blomsten i logoen, og forteller Google hvordan
+          koret ser ut. Bare midten av bildet vises, så sørg for at koret er der. Teksten ved «Hvem er vi?» endres
+          under «Om koret», og avsnittet om dirigenten under «Dirigent».
+        widget: object
+        fields: *photo
       - name: bookingImage
         label: Bilde for booking
         collapsed: true
@@ -45,8 +54,7 @@ singletons:
         label: Tekst ved «Konserter og opptredener»
         hint: >-
           Teksten under «Konserter og opptredener» på forsiden. Knappen «Booking» til kontaktsiden kommer etter den.
-          Lenker til andre nettsider åpnes i en ny fane. «Hvem er vi?» lenger opp på forsiden står ikke her: bildet og
-          teksten endres under «Om koret», og avsnittet om dirigenten under «Dirigent».
+          Lenker til andre nettsider åpnes i en ny fane.
         widget: markdown
         # Text and links only: the section has its own photo and heading, and images in the text are left out.
         editor_components: []

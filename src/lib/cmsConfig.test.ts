@@ -53,11 +53,11 @@ describe('CMS configuration', () => {
     expect(config.singletons.map((singleton) => singleton.name)).toEqual([
       'choir',
       'conductor',
+      'forside',
       'aktuelt',
       'arrangementer',
       'kontakt',
       'opptak',
-      'forside',
     ]);
   });
 

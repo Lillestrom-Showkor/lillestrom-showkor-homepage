@@ -21,7 +21,7 @@ export default function ContactPage() {
       <article>
         <PageBanner title="Kontakt Lillestrøm Showkor" photo={info.kontakt.banner} />
         <PageContent className={style.columns}>
-          {/* Edited in the CMS under «Kontakt-siden»: a first paragraph, then a heading and text for each topic. */}
+          {/* Edited in the CMS under «Kontakt»: a first paragraph, then a heading and text for each topic. */}
           <PostContent className={style.topics} content={parsePageText(info.kontakt.text)} />
           <FormCard title="Send oss en melding">
             <ContactForm subject="Henvendelse Lillestrøm Showkor" id={'form'} />
