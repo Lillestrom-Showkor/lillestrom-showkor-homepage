@@ -9,7 +9,16 @@ import { parse } from 'yaml';
  * sign in. The configuration is split over the files public/admin/index.html links to, merged here as Sveltia does.
  */
 
-type Field = { name: string; widget?: string; collection?: string; search_fields?: string[]; fields?: Field[] };
+type Field = {
+  name: string;
+  widget?: string;
+  collection?: string;
+  search_fields?: string[];
+  fields?: Field[];
+  buttons?: string[];
+  choose_url?: boolean;
+  maxlength?: number;
+};
 type Config = {
   collections: { name: string; fields: Field[] }[];
   singletons: { name: string; file: string; fields: Field[] }[];
@@ -40,6 +49,16 @@ function allFields(fields: Field[]): Field[] {
   return fields.flatMap((field) => [field, ...allFields(field.fields ?? [])]);
 }
 
+/** Every field in the CMS, in collections and singletons, named like `posts.body` or `forside.heroImage.src`. */
+const everyField = [...config.collections, ...config.singletons].flatMap((entry) => {
+  const named = (fields: Field[], prefix: string): { name: string; field: Field }[] =>
+    fields.flatMap((field) => [
+      { name: `${prefix}.${field.name}`, field },
+      ...named(field.fields ?? [], `${prefix}.${field.name}`),
+    ]);
+  return named(entry.fields, entry.name);
+});
+
 const relations = config.collections.flatMap((collection) =>
   allFields(collection.fields)
     .filter((field) => field.widget === 'relation')
@@ -66,6 +85,32 @@ describe('CMS configuration', () => {
     expect(target).toBeDefined();
     const names = target!.fields.map((targetField) => targetField.name);
     for (const searched of field.search_fields ?? []) expect(names).toContain(searched);
+  });
+
+  // «Overskrift 1» gave the page a second main heading next to its title. The site shows a `#` as a second-level
+  // heading anyway (src/lib/markdown.ts), but the editor should not offer what the page won't show.
+  it.each(everyField.filter(({ field }) => field.widget === 'markdown'))(
+    'text field $name offers no «Overskrift 1»',
+    ({ field }) => {
+      expect(field.buttons).toBeDefined();
+      expect(field.buttons).not.toContain('heading-one');
+      expect(field.buttons).toContain('heading-two');
+    },
+  );
+
+  // A picture on another website can disappear or change without anyone here noticing.
+  it.each(everyField.filter(({ field }) => field.widget === 'image'))(
+    'image field $name takes no web address',
+    ({ field }) => {
+      expect(field.choose_url).toBe(false);
+    },
+  );
+
+  // Google cuts a description after about 160 characters.
+  it.each(
+    everyField.filter(({ name }) => /^\w+\.description$/.test(name)).filter(({ field }) => field.widget === 'text'),
+  )('description $name is at most 160 characters', ({ field }) => {
+    expect(field.maxlength).toBe(160);
   });
 
   // The CMS writes only the fields it knows, so a key in the file that it doesn't know is lost on the next save.

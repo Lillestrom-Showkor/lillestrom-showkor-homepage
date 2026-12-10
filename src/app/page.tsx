@@ -89,7 +89,7 @@ function FeaturedEventSection({
   const tickets = over ? null : showsTicketSummary(showTickets);
   const buy = over ? null : sharedTicketLink(showTickets);
   const excerpt = post?.excerpt ?? event.excerpt;
-  const more = post !== null ? `/posts/${post.slug}` : eventPath(event);
+  const more = post !== null ? `/aktuelt/${post.slug}` : eventPath(event);
   const title = post?.title ?? event.name;
   return (
     <IndexSection
@@ -205,10 +205,10 @@ export default async function Index() {
           imageSrc={{ src: featuredPost.image, ...(featuredPost.imageSize ?? { width: 256, height: 256 }) }}
           imageAlt={featuredPost.imageAlt ?? featuredPost.title}
           imageLeft={sections.post.imageLeft}
-          title={<Link href={`/posts/${featuredPost.slug}`}>{featuredPost.title}</Link>}
+          title={<Link href={`/aktuelt/${featuredPost.slug}`}>{featuredPost.title}</Link>}
         >
           <p>{featuredPost.excerpt}</p>
-          <Link href={`/posts/${featuredPost.slug}`}>
+          <Link href={`/aktuelt/${featuredPost.slug}`}>
             {'Les mer...'}
             {/* Says which post, for screen readers; the visible words come first, for voice control. */}
             <span className="visually-hidden">{` om ${featuredPost.title}`}</span>

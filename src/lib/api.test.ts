@@ -1,8 +1,9 @@
 import fs from 'fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getEventPage } from './api';
+import { getAllPosts, getEventPage } from './api';
 import { getAllEvents } from './events';
+import info from './info';
 
 describe('getEventPage', () => {
   // Builds the page data for every event in data/events/, so a broken image or description stops the tests as it
@@ -65,5 +66,15 @@ describe('getAllPosts', () => {
     first.reverse();
     const second = await getAllPosts();
     expect(second.map((post) => post.date)).toEqual([...second.map((post) => post.date)].sort().reverse());
+  });
+});
+
+// A post shows on the site as soon as it is published, whatever its date, so a date after today would be wrong on
+// Aktuelt and the front page until that day. Set the date to today, and publish the post on the day it should show.
+describe('the posts in data/posts/', () => {
+  it('are not dated after today', async () => {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: info.timeZone }).format(new Date());
+    const future = (await getAllPosts()).filter((post) => post.date.slice(0, 10) > today).map((post) => post.slug);
+    expect(future, `Posts dated after today (${today})`).toEqual([]);
   });
 });

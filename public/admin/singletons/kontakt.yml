@@ -19,6 +19,8 @@ singletons:
           - name: src
             label: Bilde
             widget: image
+            # Only pictures uploaded here: one on another website can disappear or change.
+            choose_url: false
           - name: alt
             label: Beskrivelse av bildet
             hint: >-
@@ -30,11 +32,14 @@ singletons:
         hint: >-
           Vises i Google under navnet på siden og når siden deles. Hold den under 160 tegn, ellers kutter Google den.
         widget: text
+        maxlength: 160
       - name: text
         label: Tekst
         hint: >-
           Teksten ved siden av skjemaet. Det første avsnittet vises litt større. Bruk «Overskrift 2» for hvert emne folk
           kan skrive om, med en kort tekst under.
         widget: markdown
+        # Without «Overskrift 1»: the page's title is its only main heading. A `#` is shown as «Overskrift 2».
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, heading-five, heading-six, quote, bulleted-list, numbered-list]
         # Text, headings and links only: the page has its own banner, and images in the text are left out.
         editor_components: []

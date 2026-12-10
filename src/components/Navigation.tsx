@@ -13,22 +13,15 @@ import { navCurrent } from 'src/lib/navigation';
 
 type NavItemProps = {
   path: string;
-  /** Where the pages under the item live, when not under `path` alone, like posts under Aktuelt. */
-  sections?: string[];
   title: string;
   currentPath: string | null;
   onClose?: () => void;
 };
 
-const NavItem = ({ path, sections, title, currentPath, onClose }: NavItemProps) => (
+const NavItem = ({ path, title, currentPath, onClose }: NavItemProps) => (
   <li className={style.item}>
     {/* Closing matters for the current page's link, which doesn't load a new page. */}
-    <Link
-      href={path}
-      aria-current={navCurrent(path, currentPath, sections)}
-      data-label={title}
-      onClick={() => onClose?.()}
-    >
+    <Link href={path} aria-current={navCurrent(path, currentPath)} data-label={title} onClick={() => onClose?.()}>
       {title}
     </Link>
   </li>
@@ -91,13 +84,7 @@ export const Navigation = ({ id, className, isOpen, onClose }: NavigationProps) 
       <Image className={style.navtitle} src={logo} alt="" width={64} />
       <ul className={style.menu}>
         <NavItem path="/" currentPath={currentPath} title={'Hjem'} onClose={onClose} />
-        <NavItem
-          path="/aktuelt"
-          sections={['/aktuelt', '/posts']}
-          currentPath={currentPath}
-          title={'Aktuelt'}
-          onClose={onClose}
-        />
+        <NavItem path="/aktuelt" currentPath={currentPath} title={'Aktuelt'} onClose={onClose} />
         <NavItem path="/arrangementer" currentPath={currentPath} title={'Arrangementer'} onClose={onClose} />
         <NavItem path="/kontakt" currentPath={currentPath} title={'Kontakt'} onClose={onClose} />
         <NavItem path="/opptak" currentPath={currentPath} title={'Opptak'} onClose={onClose} />

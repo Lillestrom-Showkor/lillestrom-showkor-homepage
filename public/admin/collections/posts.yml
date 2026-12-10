@@ -16,7 +16,7 @@ collections:
     # absolute `/images/posts/<slug>/file.jpg`, which src/lib/markdown.ts accepts as is.
     media_folder: /public/images/posts/{{filename}}
     public_folder: /images/posts/{{filename}}
-    preview_path: posts/{{filename}}
+    preview_path: aktuelt/{{filename}}
     # Newest first, grouped by year, until the editor picks another order or grouping.
     sortable_fields:
       fields: [date, title]
@@ -36,6 +36,8 @@ collections:
         widget: string
       - name: date
         label: Dato
+        hint: >-
+          Innlegget vises med en gang det er publisert, så bruk dagens dato. En senere dato stopper publiseringen.
         widget: datetime
         type: date
         format: YYYY-MM-DD
@@ -46,6 +48,8 @@ collections:
           Valgfritt. Vises øverst i innlegget, i oversikten på Aktuelt og forsiden, og når innlegget deles. Uten bilde
           her brukes det første bildet i teksten.
         widget: image
+        # Only pictures uploaded here: one on another website can disappear or change.
+        choose_url: false
         required: false
       - name: imageAlt
         label: Bildebeskrivelse
@@ -80,4 +84,6 @@ collections:
       - name: body
         label: Tekst
         widget: markdown
+        # Without «Overskrift 1»: the page's title is its only main heading. A `#` is shown as «Overskrift 2».
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, heading-five, heading-six, quote, bulleted-list, numbered-list]
         editor_components: [image, gallery, youtube]

@@ -27,17 +27,21 @@ const nextConfig = {
       // The first page of posts is /aktuelt itself, so it has one address.
       { source: '/aktuelt/side/1', destination: '/aktuelt', permanent: true },
       // Posts renamed after they were published: when their date changed, or to keep the address to plain letters.
+      // They go straight to the new address under /aktuelt, so before the rule for all of /posts below.
       {
         source: '/posts/2026-12-05-julekonserten',
-        destination: '/posts/2026-12-06-julekonserten',
+        destination: '/aktuelt/2026-12-06-julekonserten',
         permanent: true,
       },
       {
         // Matched against the address as browsers send it, with ø percent-encoded.
         source: '/posts/2024-05-30-byfesten-lillestr%C3%B8m',
-        destination: '/posts/2024-05-30-byfesten-lillestrom',
+        destination: '/aktuelt/2024-05-30-byfesten-lillestrom',
         permanent: true,
       },
+      // Posts were under /posts until December 2026.
+      { source: '/posts/:slug', destination: '/aktuelt/:slug', permanent: true },
+      { source: '/posts', destination: '/aktuelt', permanent: true },
     ];
   },
   // The CMS is a static page in public/admin. Next doesn't serve index.html for a folder path.

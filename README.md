@@ -4,7 +4,7 @@ Her er koden til hjemmesiden til Lillestrøm Showkor. Siden er laget i Next.js, 
 
 ## Innlegg og bilder
 
-Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`. Filnavnet blir adressen til innlegget (`/posts/<filnavn>`), så bruk bare små bokstaver a–z, tall og bindestrek: `lillestrom`, ikke `lillestrøm`. CMS-et lager slike navn av seg selv, og en test stopper et filnavn med andre tegn.
+Innlegg ligger som markdown-filer i `data/posts/`, med navn på formen `ÅÅÅÅ-MM-DD-slug.md`. Filnavnet blir adressen til innlegget (`/aktuelt/<filnavn>`), så bruk bare små bokstaver a–z, tall og bindestrek: `lillestrom`, ikke `lillestrøm`. CMS-et lager slike navn av seg selv, og en test stopper et filnavn med andre tegn.
 
 Bilder til et innlegg legges i en egen mappe med samme navn som innlegget: `public/images/posts/<slug>/`.
 I markdown kan du da bruke bare filnavnet, og bildene vises i den rekkefølgen de står i teksten:
@@ -137,7 +137,9 @@ Innlegg kan også skrives i [Sveltia CMS](https://sveltiacms.app/) på `/admin`.
   2. Under «Repository access», velg «Only select repositories» og dette repoet (Lillestrom-Showkor/lillestrom-showkor-homepage).
   3. Trykk «Generate token», kopier tokenen og lim den inn i CMS-et.
 - Hvert nytt eller endret innlegg blir en egen gren og pull request, som må godkjennes og flettes inn før det publiseres.
-- Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien.
+- Bilder lastes opp til `public/images/posts/<slug>/` og lenkes med hele stien. Bilder fra andre nettsider kan ikke brukes: de kan forsvinne eller endres uten at noen her merker det, så testene stopper dem.
+- Et innlegg vises med en gang det er publisert, så det kan ikke ha en dato frem i tid: testene stopper det.
+- `#` i en tekst vises som «Overskrift 2», fordi sidens tittel er den eneste hovedoverskriften. CMS-et viser derfor ikke «Overskrift 1».
 - Bilder som lastes opp, skaleres ned så de er høyst 2560 piksler brede og 1440 piksler høye, og lagres som WebP. GIF og SVG lastes opp som de er.
 - YouTube-videoer settes inn med «YouTube-video» i Sett inn-menyen, og bildegallerier med «Bildegalleri».
 - CMS-et følger språket i nettleseren. Er det ikke på norsk, velg Norsk bokmål under Settings i kontomenyen (bildet ditt øverst til høyre).

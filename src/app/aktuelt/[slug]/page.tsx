@@ -25,18 +25,18 @@ export function generateStaticParams() {
   return getPostSlugs().map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<'/posts/[slug]'>) {
+export async function generateMetadata({ params }: PageProps<'/aktuelt/[slug]'>) {
   const { post } = await getPost((await params).slug);
   return pageMetadata({
     title: post.title,
     description: post.excerpt,
-    path: `/posts/${post.slug}`,
+    path: `/aktuelt/${post.slug}`,
     image: { src: post.image, ...post.imageSize, alt: post.imageAlt ?? post.title },
     article: { publishedTime: post.date },
   });
 }
 
-export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
+export default async function PostPage({ params }: PageProps<'/aktuelt/[slug]'>) {
   const { post, events } = await getPost((await params).slug);
   // All events count, not only the post's, so each event gets the same colour as on the events page.
   const eventCards = postEventCards(post.events, [...events.values()]);

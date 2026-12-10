@@ -22,6 +22,8 @@ singletons:
           - name: src
             label: Bilde
             widget: image
+            # Only pictures uploaded here: one on another website can disappear or change.
+            choose_url: false
           - name: alt
             label: Beskrivelse av bildet
             hint: >-
@@ -33,6 +35,7 @@ singletons:
         hint: >-
           Vises i Google under navnet på siden og når siden deles. Hold den under 160 tegn, ellers kutter Google den.
         widget: text
+        maxlength: 160
       - name: aboutImage
         label: Bilde ved «Hvem er vi?»
         collapsed: true
@@ -56,6 +59,8 @@ singletons:
           Teksten under «Konserter og opptredener» på forsiden. Knappen «Booking» til kontaktsiden kommer etter den.
           Lenker til andre nettsider åpnes i en ny fane.
         widget: markdown
+        # Without «Overskrift 1»: the page's title is its only main heading. A `#` is shown as «Overskrift 2».
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, heading-five, heading-six, quote, bulleted-list, numbered-list]
         # Text and links only: the section has its own photo and heading, and images in the text are left out.
         editor_components: []
       - name: joinImage
@@ -72,5 +77,7 @@ singletons:
           Teksten under «Bli med i koret?» på forsiden. Etter den kommer når og hvor vi øver (fra «Om koret»), en
           oppfordring om å melde seg på og knappen «Opptak». Lenker til andre nettsider åpnes i en ny fane.
         widget: markdown
+        # Without «Overskrift 1»: the page's title is its only main heading. A `#` is shown as «Overskrift 2».
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, heading-five, heading-six, quote, bulleted-list, numbered-list]
         # Text and links only: the section has its own photo and heading, and images in the text are left out.
         editor_components: []

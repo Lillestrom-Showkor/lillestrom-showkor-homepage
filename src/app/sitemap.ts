@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const latestPostDate = allPosts[0]?.date;
 
   const posts: MetadataRoute.Sitemap = allPosts.map((post) => ({
-    url: url(`/posts/${encodeURIComponent(post.slug)}`),
+    url: url(`/aktuelt/${encodeURIComponent(post.slug)}`),
     lastModified: post.date,
   }));
 

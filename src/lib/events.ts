@@ -3,6 +3,8 @@ import { join } from 'path';
 import { parse } from 'yaml';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { VFile } from 'vfile';
+import type { Root } from 'mdast';
 
 import {
   type default as EventType,
@@ -15,6 +17,7 @@ import {
   ticketSales,
 } from 'src/types/event';
 import { withTimeZoneOffset } from './structuredData';
+import { firstParagraphText, remarkDateLines } from './markdownText';
 
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
@@ -40,19 +43,12 @@ function webAddress(value: unknown, field: string, where: string): string | null
   return address;
 }
 
-type MarkdownNode = { type: string; value?: string; children?: MarkdownNode[] };
-
-function plainText(node: MarkdownNode): string {
-  return node.value ?? (node.children ?? []).map(plainText).join('');
-}
-
 /** The text of the first paragraph of a Markdown text, without formatting, or null if it has none. */
 export function firstParagraph(markdown: string | null): string | null {
   if (markdown === null) return null;
-  const tree = unified().use(remarkParse).parse(markdown) as MarkdownNode;
-  const paragraph = tree.children?.find((node) => node.type === 'paragraph');
-  const result = paragraph ? plainText(paragraph).replace(/\s+/g, ' ').trim() : '';
-  return result !== '' ? result : null;
+  const processor = unified().use(remarkParse).use(remarkDateLines);
+  const file = new VFile(markdown);
+  return firstParagraphText(processor.runSync(processor.parse(file), file) as Root) || null;
 }
 
 /** The ticket prices of an event, from a list of `{ group, amount }`. */

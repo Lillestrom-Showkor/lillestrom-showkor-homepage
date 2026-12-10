@@ -157,7 +157,7 @@ export function eventsPageJsonLd(events: (Omit<EventShow, 'description'> & { new
 }
 
 export function postJsonLd(post: Omit<PostType, 'content'>) {
-  const url = absoluteUrl(`/posts/${post.slug}`);
+  const url = absoluteUrl(`/aktuelt/${post.slug}`);
   const image = absoluteUrl(post.image);
   const article = {
     '@type': 'BlogPosting',
