@@ -7,8 +7,13 @@ import { localImageSize } from 'src/lib/markdown';
 
 import style from 'src/styles/components/PageBanner.module.scss';
 
-/** The pages with a banner, each with its photo under «Toppbilder» in the CMS (`pageBanners` in settings). */
-export type BannerPage = keyof typeof info.pageBanners;
+/**
+ * The photo of each page with a banner, from the CMS: Aktuelt's under «Aktuelt», the others' under «Toppbilder» in
+ * «Innstillinger».
+ */
+const banners = { ...info.pageBanners, aktuelt: info.aktuelt.banner };
+
+export type BannerPage = keyof typeof banners;
 
 type PageBannerProps = {
   /** The page's heading, shown on the faded bottom of the photo, or under it on phones. */
@@ -21,7 +26,7 @@ type PageBannerProps = {
  * content below in a PageContent.
  */
 export default async function PageBanner({ title, page }: PageBannerProps) {
-  const photo = info.pageBanners[page];
+  const photo = banners[page];
   const image = { ...photo, ...(await localImageSize(photo.src)) };
   return (
     <header className={style.banner}>

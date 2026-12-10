@@ -3,15 +3,10 @@
   "language": "nb",
   "locale": "nb_NO",
   "timeZone": "Europe/Oslo",
-  "logo": "/images/logo/logo.png",
   "shareImage": {
     "src": "/images/logo/share.png",
     "width": 1200,
     "height": 630,
-    "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
-  },
-  "defaultPostImage": {
-    "src": "/images/logo/share.png",
     "alt": "Logoen til Lillestrøm Showkor på lyseblå bakgrunn"
   }
 }
