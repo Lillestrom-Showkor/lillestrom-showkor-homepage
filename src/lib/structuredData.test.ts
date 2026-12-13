@@ -150,7 +150,7 @@ describe('eventPageJsonLd', () => {
     ]);
   });
 
-  it('marks a sold out event, and one that needs no ticket as free', () => {
+  it('marks a sold out event, and one that needs no ticket as free with the price 0', () => {
     expect(events(pageJsonLd({ ...details, ticketSale: 'soldOut' }, null))[0]).toHaveProperty('offers', {
       '@type': 'Offer',
       url: 'https://www.hoopla.no/varkonsert',
@@ -158,7 +158,7 @@ describe('eventPageJsonLd', () => {
     });
     const free = events(pageJsonLd({ ...event, ticketSale: 'free' }, null))[0];
     expect(free).toHaveProperty('isAccessibleForFree', true);
-    expect(free).not.toHaveProperty('offers');
+    expect(free).toHaveProperty('offers', { '@type': 'Offer', price: 0, priceCurrency: 'NOK' });
   });
 });
 

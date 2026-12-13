@@ -112,9 +112,11 @@ function supporterJsonLd({ name, logo, url }: Supporter) {
 
 /**
  * How tickets are sold, as schema.org offers, one for each price: online at `ticketUrl`, only at the door, or sold
- * out. Null when the event says nothing about tickets, needs none, or sells none.
+ * out. An event that needs no ticket has one offer with the price 0, as Google wants for free events. Null when the
+ * event says nothing about tickets, or sells none.
  */
 function eventOffers(event: Pick<EventType, 'ticketUrl' | 'ticketSale' | 'prices'>) {
+  if (event.ticketSale === 'free') return { '@type': 'Offer', price: 0, priceCurrency: 'NOK' };
   const availability =
     event.ticketSale === 'soldOut'
       ? 'https://schema.org/SoldOut'
