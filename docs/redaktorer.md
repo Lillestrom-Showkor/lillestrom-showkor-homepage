@@ -54,6 +54,8 @@ Et arrangement har én eller flere forestillinger, for eksempel kl. 15 og kl. 19
 - Har forestillingene ulikt program, ulike priser eller ulik plakat, lag heller et nytt arrangement for hver.
 - To forestillinger med samme starttid og sted stopper publiseringen, fordi den trolig er lagt inn to ganger.
 
+Fyll gjerne ut «Slutter» når du vet sluttiden: den vises på arrangementets side, og Google ber om den.
+
 En forestilling er over når sluttiden er passert, eller ved midnatt etter startdagen hvis den ikke har sluttid. Når den siste er over, flyttes arrangementet til «Tidligere arrangementer». Det kan ta opptil et døgn.
 
 ### Klokkeslett ikke bestemt ennå

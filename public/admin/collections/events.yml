@@ -72,7 +72,7 @@ collections:
             required: false
           - name: end
             label: Slutter
-            hint: Valgfritt. Uten klokkeslett (krysset over) teller bare datoen.
+            hint: 'Valgfritt, men fyll det gjerne ut: det vises på arrangementets side, og Google ber om det.'
             widget: datetime
             format: YYYY-MM-DDTHH:mm
             required: false
