@@ -2,7 +2,7 @@ name: 'Åpen øvelse og opptak 2027'
 shows:
   - start: '2027-01-05T18:30'
     timeUnknown: false
-    end: ''
+    end: '2027-01-05T21:00'
     place: null
     ticketUrl: ''
     ticketSale: ''
@@ -35,3 +35,4 @@ ticketUrl: ''
 ticketSale: 'free'
 prices: []
 facebookUrl: ''
+supporters: []
