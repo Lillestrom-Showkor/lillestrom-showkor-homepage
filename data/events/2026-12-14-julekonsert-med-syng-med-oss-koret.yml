@@ -2,7 +2,10 @@ name: 'Julekonsert med "Syng med oss"-koret'
 shows:
   - start: '2026-12-14T17:30'
     timeUnknown: false
-    end: ''
+    end: '2026-12-14T18:45'
+    place: null
+    ticketUrl: ''
+    ticketSale: ''
 location: 'Skårer kirke'
 address: 'Løkenåsveien 35'
 postalCode: '1473'
@@ -26,3 +29,4 @@ prices:
   - group: 'Ledsager'
     amount: 0
 facebookUrl: 'https://www.facebook.com/events/1661161015556173'
+supporters: []
