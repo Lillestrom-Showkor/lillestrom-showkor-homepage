@@ -56,6 +56,14 @@ describe('redirects', () => {
     for (const slug of getPostSlugs()) expect(redirect(`/aktuelt/${slug}`)).toBeUndefined();
   });
 
+  // Next answers these with a 500, which Search Console reports as a server error.
+  it('sends the routes’ own names, like /aktuelt/[slug], to the list of posts or events', () => {
+    expect(redirect('/aktuelt/%5Bslug%5D')).toEqual({ destination: '/aktuelt', permanent: true });
+    expect(redirect('/aktuelt/side/%5Bpage%5D')).toEqual({ destination: '/aktuelt', permanent: true });
+    expect(redirect('/arrangementer/%5Bslug%5D')).toEqual({ destination: '/arrangementer', permanent: true });
+    expect(redirect('/posts/%5Bslug%5D')).toEqual({ destination: '/aktuelt', permanent: true });
+  });
+
   // A redirect to a post that was later renamed or deleted would end in a 404.
   it('sends every post address to a post that exists', () => {
     const slugs = new Set(getPostSlugs());
