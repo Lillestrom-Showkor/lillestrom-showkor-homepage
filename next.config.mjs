@@ -39,6 +39,13 @@ const nextConfig = {
         destination: '/aktuelt/2024-05-30-byfesten-lillestrom',
         permanent: true,
       },
+      // The routes' own names, with the brackets percent-encoded as browsers send them. Next answered these with a
+      // 500 (it loops on them) and the post previews once put them in every page's data, so search engines
+      // found them. Send them to the list rather than leave Search Console reporting server errors.
+      { source: '/aktuelt/%5Bslug%5D', destination: '/aktuelt', permanent: true },
+      { source: '/aktuelt/side/%5Bpage%5D', destination: '/aktuelt', permanent: true },
+      { source: '/arrangementer/%5Bslug%5D', destination: '/arrangementer', permanent: true },
+      { source: '/posts/%5Bslug%5D', destination: '/aktuelt', permanent: true },
       // Posts were under /posts until December 2026.
       { source: '/posts/:slug', destination: '/aktuelt/:slug', permanent: true },
       { source: '/posts', destination: '/aktuelt', permanent: true },
